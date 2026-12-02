@@ -3,14 +3,6 @@
 \name{as_orchestra_manifest.survkit}
 \alias{as_orchestra_manifest.survkit}
 \title{Emit survkit results as orchestra manifests}
-\arguments{
-\item{x}{A survkit result (see Description).}
-
-\item{...}{Not used.}
-
-\item{run_id}{\code{NULL}, or a single string naming the run. When \code{NULL}, an
-identifier is derived from the payload hash.}
-}
 \value{
 An \code{orchestraManifest::orchestra_manifest}.
 }
@@ -41,6 +33,10 @@ reason.
 }
 
 \code{metadata$grounding} is \code{orchestraManifest::GROUNDING_UNVERIFIED}.
+
+Call \code{orchestraManifest::as_orchestra_manifest(x, run_id = NULL)} with a
+survkit result \code{x}. \code{run_id} is \code{NULL}, or a single string naming the run;
+when \code{NULL}, an identifier is derived from the payload hash.
 }
 \examples{
 \dontshow{if (requireNamespace("orchestraManifest", quietly = TRUE)) withAutoprint(\{ # examplesIf}

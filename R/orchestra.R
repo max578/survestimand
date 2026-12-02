@@ -29,10 +29,9 @@
 #'
 #' `metadata$grounding` is `orchestraManifest::GROUNDING_UNVERIFIED`.
 #'
-#' @param x A survkit result (see Description).
-#' @param ... Not used.
-#' @param run_id `NULL`, or a single string naming the run. When `NULL`, an
-#'   identifier is derived from the payload hash.
+#' Call `orchestraManifest::as_orchestra_manifest(x, run_id = NULL)` with a
+#' survkit result `x`. `run_id` is `NULL`, or a single string naming the run;
+#' when `NULL`, an identifier is derived from the payload hash.
 #'
 #' @returns An `orchestraManifest::orchestra_manifest`.
 #'
