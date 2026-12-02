@@ -38,8 +38,10 @@ Suggests:
     testthat (>= 3.0.0),
     knitr,
     rmarkdown,
-    sandwich
+    sandwich,
+    orchestraManifest (>= 0.2.0)
 Config/testthat/edition: 3
+Additional_repositories: https://max578.r-universe.dev
 VignetteBuilder: knitr
 URL: https://github.com/max578/survkit, https://max578.github.io/survkit/
 BugReports: https://github.com/max578/survkit/issues

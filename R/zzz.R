@@ -18,6 +18,13 @@
     registerS3method("print", cls, get(paste0("print.", cls)),
                      envir = baseenv())
   }
+  # The orchestra manifest methods need orchestraManifest, which is optional:
+  # register now if it is loaded, otherwise when it loads.
+  if (isNamespaceLoaded("orchestraManifest")) {
+    .survkit_register_orchestra_methods()
+  }
+  setHook(packageEvent("orchestraManifest", "onLoad"),
+          .survkit_register_orchestra_methods)
   invisible(NULL)
 }
 
