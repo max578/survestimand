@@ -16,7 +16,9 @@
 #' @param data A data frame.
 #' @param method Character registry key (default `"weibull"`); see
 #'   [survkit_methods()].
-#' @param ... Passed to the backend estimator.
+#' @param ... Passed to the backend estimator. `weights` and `id` are read as
+#'   the backend reads them: a bare name is a column of `data`, and a vector
+#'   with one value per row of `data` is used as given.
 #' @param check_power Logical; run the events-per-variable gate (default `TRUE`).
 #' @param warn_underpowered Logical; warn when the gate flags the model
 #'   under-powered (default `TRUE`). Ignored when `on_underpowered =
@@ -46,6 +48,8 @@ survkit <- function(formula, data, method = "weibull", ...,
   on_underpowered <- match.arg(on_underpowered)
   spec <- .survkit_lookup(method)
   .survkit_require(spec$backend, method)
+  dots <- .survkit_eval_dots(match.call(expand.dots = FALSE)$...,
+                             data, parent.frame())
 
   power <- if (isTRUE(check_power)) {
     survkit_power(formula, data)
@@ -61,7 +65,7 @@ survkit <- function(formula, data, method = "weibull", ...,
     }
   }
 
-  res <- spec$fit(formula, data, ...)
+  res <- do.call(spec$fit, c(list(formula, data), dots))
   survkit_fit(
     method = method, kind = res$kind, backend = res$backend, fit = res$raw,
     coefficients = res$coef %||% numeric(0), vcov = res$vcov,

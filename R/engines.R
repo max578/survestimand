@@ -23,6 +23,36 @@
        ratio_type = ratio_type, aux_pars = aux_pars)
 }
 
+# Call a backend as `fun(formula = formula, data = data, ...)`, with `fun` a
+# quoted name such as `quote(survival::coxph)`. coxph, flexsurvreg, survfit,
+# coxme and flexsurvcure read `weights` and `id` from their own call, so a value
+# forwarded through `...` reaches them as `..1`; ic_par takes them as values.
+.survkit_call_backend <- function(fun, formula, data, ...) {
+  args <- list(...)
+  pass <- intersect(names(args), c("weights", "id"))
+  pass <- pass[!vapply(args[pass], is.null, logical(1L))]
+  call_env <- new.env(parent = environment(formula))
+  if (length(pass) > 0L) {
+    # The values live under reserved names in a child of the formula's
+    # environment, and the call names them: model.frame() looks in `data` and
+    # then the formula's environment, an ordinary argument in the calling frame,
+    # so both readings resolve. The child holds only these vectors, not `data`.
+    var_env <- new.env(parent = environment(formula))
+    for (nm in pass) {
+      sym <- paste0(".survkit_", nm)
+      assign(sym, args[[nm]], envir = var_env)
+      args[[nm]] <- as.name(sym)
+    }
+    environment(formula) <- var_env
+    call_env <- new.env(parent = var_env)
+  }
+  call_env$formula <- formula
+  call_env$data <- data
+  eval(as.call(c(list(fun, formula = quote(formula), data = quote(data)),
+                 args)),
+       call_env)
+}
+
 # The baseline distribution-parameter names of a flexsurv fit (e.g. `shape`,
 # `scale`). These are the auxiliary parameters, separated from covariate effects
 # by the tidier; covariate coefficients that model an ancillary parameter (named
@@ -68,7 +98,8 @@
   force(dist)
   ratio <- .survkit_aft_ratio_type(dist)
   function(formula, data, ...) {
-    raw <- flexsurv::flexsurvreg(formula, data = data, dist = dist, ...)
+    raw <- .survkit_call_backend(quote(flexsurv::flexsurvreg), formula, data,
+                                  dist = dist, ...)
     .survkit_normalise(raw, "parametric", "flexsurv", formula, data,
                        ratio_type = ratio, aux_pars = .survkit_flexsurv_aux(raw))
   }
@@ -78,7 +109,8 @@
 # the spline scale: proportional hazards, proportional odds, or a normal (probit)
 # link.
 .survkit_fit_spline <- function(formula, data, k = 2L, scale = "hazard", ...) {
-  raw <- flexsurv::flexsurvspline(formula, data = data, k = k, scale = scale, ...)
+  raw <- .survkit_call_backend(quote(flexsurv::flexsurvspline), formula, data,
+                                k = k, scale = scale, ...)
   ratio <- switch(scale, hazard = "HR", odds = "OR", normal = "probit",
                   NA_character_)
   .survkit_normalise(raw, "spline", "flexsurv", formula, data,
@@ -88,7 +120,8 @@
 # Cox proportional hazards (survival). `model = TRUE` retains the model frame so
 # survival curves and scoring on new data work after the fit closure returns.
 .survkit_fit_cox <- function(formula, data, ...) {
-  raw <- survival::coxph(formula, data = data, model = TRUE, ...)
+  raw <- .survkit_call_backend(quote(survival::coxph), formula, data,
+                                model = TRUE, ...)
   .survkit_normalise(raw, "cox", "survival", formula, data, ratio_type = "HR")
 }
 
@@ -142,7 +175,8 @@
            labels[special], offsets)
   fit_formula <- stats::reformulate(rhs, response = formula[[2L]],
                                     env = fit_env)
-  raw <- survival::coxph(fit_formula, data = data, model = TRUE, ...)
+  raw <- .survkit_call_backend(quote(survival::coxph), fit_formula, data,
+                                model = TRUE, ...)
   out <- .survkit_normalise(raw, "cox", "survival", formula, data,
                             ratio_type = "HR")
   names(out$coef) <- design_names
@@ -177,7 +211,7 @@
 # non-parametric baseline the model-based fits are read against. No coefficients;
 # the fitted curve lives in the raw survfit object.
 .survkit_fit_km <- function(formula, data, ...) {
-  raw <- survival::survfit(formula, data = data, ...)
+  raw <- .survkit_call_backend(quote(survival::survfit), formula, data, ...)
   counts <- .survkit_counts(formula, data)
   list(raw = raw, coef = numeric(0), vcov = NULL, loglik = NA_real_,
        n = counts$n, n_events = counts$n_events, kind = "nonparametric",
@@ -188,14 +222,15 @@
 # Mixed-effects Cox / frailty (coxme); formula carries the random term, e.g.
 # `Surv(t, d) ~ x + (1 | block)`.
 .survkit_fit_frailty <- function(formula, data, ...) {
-  raw <- coxme::coxme(formula, data = data, ...)
+  raw <- .survkit_call_backend(quote(coxme::coxme), formula, data, ...)
   .survkit_normalise(raw, "frailty", "coxme", formula, data, ratio_type = "HR")
 }
 
 # Competing risks -- cause-specific hazard (survival): the user encodes the cause
 # of interest in the Surv() status; this is a Cox fit for that cause.
 .survkit_fit_cause_specific <- function(formula, data, ...) {
-  raw <- survival::coxph(formula, data = data, model = TRUE, ...)
+  raw <- .survkit_call_backend(quote(survival::coxph), formula, data,
+                                model = TRUE, ...)
   .survkit_normalise(raw, "competing", "survival", formula, data,
                      ratio_type = "HR")
 }
@@ -223,8 +258,9 @@
 # Recurrent events -- Andersen-Gill (survival); the response is a counting-process
 # `Surv(start, stop, status)`. Note the event count sums status over intervals,
 # not subjects.
-.survkit_fit_andersen_gill <- function(formula, data, id = NULL, ...) {
-  raw <- survival::coxph(formula, data = data, id = id, model = TRUE, ...)
+.survkit_fit_andersen_gill <- function(formula, data, ...) {
+  raw <- .survkit_call_backend(quote(survival::coxph), formula, data,
+                                model = TRUE, ...)
   .survkit_normalise(raw, "recurrent", "survival", formula, data,
                      ratio_type = "HR")
 }
@@ -234,7 +270,8 @@
 # mixture-cure covariate effects mix a cure-fraction logistic with a latency
 # distribution, so no single ratio type is declared.
 .survkit_fit_cure <- function(formula, data, dist = "weibull", ...) {
-  raw <- flexsurvcure::flexsurvcure(formula, data = data, dist = dist, ...)
+  raw <- .survkit_call_backend(quote(flexsurvcure::flexsurvcure), formula, data,
+                                dist = dist, ...)
   .survkit_normalise(raw, "cure", "flexsurvcure", formula, data,
                      ratio_type = NA_character_,
                      aux_pars = .survkit_flexsurv_aux(raw))
@@ -243,7 +280,8 @@
 # Interval-censored (icenReg) -- backend optional; discoverable, informative
 # error until installed. The covariate interpretation follows the model type.
 .survkit_fit_interval <- function(formula, data, model = "ph", dist = "weibull", ...) {
-  raw <- icenReg::ic_par(formula, data = data, model = model, dist = dist, ...)
+  raw <- .survkit_call_backend(quote(icenReg::ic_par), formula, data,
+                                model = model, dist = dist, ...)
   ratio <- switch(model, ph = "HR", po = "OR", aft = "TR", NA_character_)
   aux <- tryCatch(names(raw$baseline), error = function(e) character(0))
   .survkit_normalise(raw, "interval", "icenReg", formula, data,

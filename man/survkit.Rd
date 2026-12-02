@@ -22,7 +22,9 @@ survkit(
 \item{method}{Character registry key (default \code{"weibull"}); see
 \code{\link[=survkit_methods]{survkit_methods()}}.}
 
-\item{...}{Passed to the backend estimator.}
+\item{...}{Passed to the backend estimator. \code{weights} and \code{id} are read as
+the backend reads them: a bare name is a column of \code{data}, and a vector
+with one value per row of \code{data} is used as given.}
 
 \item{check_power}{Logical; run the events-per-variable gate (default \code{TRUE}).}
 

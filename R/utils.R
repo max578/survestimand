@@ -14,6 +14,34 @@
   }
 }
 
+# Evaluate the extra arguments of a fit. `weights` and `id` follow the modelling
+# convention: a bare name is a column of `data`, anything else is evaluated in
+# the caller's frame. They are evaluated here so the engines receive values,
+# never `...` promises a backend that reads its own call cannot see through.
+.survkit_eval_dots <- function(exprs, data, env) {
+  nms <- names(exprs) %||% character(length(exprs))
+  out <- vector("list", length(exprs))
+  names(out) <- names(exprs)
+  for (i1 in seq_along(exprs)) {
+    if (nms[i1] %in% c("weights", "id")) {
+      val <- eval(exprs[[i1]], data, env)
+      .survkit_check_row_arg(val, nms[i1], nrow(data))
+    } else {
+      val <- eval(exprs[[i1]], env)
+    }
+    out[i1] <- list(val)
+  }
+  out
+}
+
+.survkit_check_row_arg <- function(x, name, n) {
+  if (!is.null(x) && length(x) != n) {
+    stop(sprintf("`%s` has length %d; `data` has %d rows.",
+                 name, length(x), n), call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
 # Require a backend package, with a message that points at the install and the
 # method that needs it.
 .survkit_require <- function(backend, method) {
