@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>A Unified, Extensible Toolkit for Time-to-Event Analysis • survkit</title>
+<title>Survival Models, Standardised Contrasts and Pseudo-Observations • survkit</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="A Unified, Extensible Toolkit for Time-to-Event Analysis">
-<meta name="description" content="One clean interface over the established survival stack (parametric accelerated-failure-time models, Cox proportional hazards, competing risks, recurrent events, frailty, flexible splines and a non-parametric Kaplan-Meier baseline), driven by an extensible method registry so new estimators slot in without an API change. Fits return a single typed object with consistent prediction, summary and tidying methods. On top of the fits sit the estimands of a randomised comparison: arm contrasts of survival and restricted mean survival time, standardised over the sample or from Kaplan-Meier; cumulative incidence and time lost to a cause; pseudo-observation regression (Andersen, Hansen and Klein 2004 &lt;doi:10.1007/s10985-004-4771-0&gt;); the log-rank test and the proportional-hazards check; piecewise-exponential draws turned into standardised quantities; and simulated illness-death data with known true values. Further: cross-method triangulation on one estimand, inverse-probability-of-censoring-weighted predictive scoring, a small-sample power gate that abstains when events are too few, a registry conformance contract, and optional result manifests for composition with a wider analytics stack.">
-<meta property="og:description" content="One clean interface over the established survival stack (parametric accelerated-failure-time models, Cox proportional hazards, competing risks, recurrent events, frailty, flexible splines and a non-parametric Kaplan-Meier baseline), driven by an extensible method registry so new estimators slot in without an API change. Fits return a single typed object with consistent prediction, summary and tidying methods. On top of the fits sit the estimands of a randomised comparison: arm contrasts of survival and restricted mean survival time, standardised over the sample or from Kaplan-Meier; cumulative incidence and time lost to a cause; pseudo-observation regression (Andersen, Hansen and Klein 2004 &lt;doi:10.1007/s10985-004-4771-0&gt;); the log-rank test and the proportional-hazards check; piecewise-exponential draws turned into standardised quantities; and simulated illness-death data with known true values. Further: cross-method triangulation on one estimand, inverse-probability-of-censoring-weighted predictive scoring, a small-sample power gate that abstains when events are too few, a registry conformance contract, and optional result manifests for composition with a wider analytics stack.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Survival Models, Standardised Contrasts and Pseudo-Observations">
+<meta name="description" content="Fits time-to-event models through one interface: Cox proportional hazards and Kaplan-Meier from survival, parametric accelerated failure time, spline and cure models from flexsurv and flexsurvcure, shared frailty from coxme, interval-censored regression from icenReg, and competing-risks and recurrent-event models. Every fit returns one object type with the same prediction, tidying and summary methods, and new estimators are added through a method registry. From a fit it estimates the quantities a randomised comparison reports: survival and restricted mean survival time (RMST) by arm and their differences, standardised over the sample or from Kaplan-Meier, with delta-method or bootstrap intervals; cumulative incidence of a cause and time lost to it; and pseudo-observation regression (Andersen, Hansen and Klein 2004 &lt;doi:10.1007/s10985-004-4771-0&gt;). It also provides the log-rank test, the test of proportional hazards (Grambsch and Therneau 1994 &lt;doi:10.1093/biomet/81.3.515&gt;), a piecewise-exponential layout whose hazard draws give standardised survival quantities, simulated illness-death data with known true values, a comparison of several methods on one RMST, and censoring-weighted prediction scores. Fits with too few events per predictor raise a warning or a typed refusal.">
+<meta property="og:description" content="Fits time-to-event models through one interface: Cox proportional hazards and Kaplan-Meier from survival, parametric accelerated failure time, spline and cure models from flexsurv and flexsurvcure, shared frailty from coxme, interval-censored regression from icenReg, and competing-risks and recurrent-event models. Every fit returns one object type with the same prediction, tidying and summary methods, and new estimators are added through a method registry. From a fit it estimates the quantities a randomised comparison reports: survival and restricted mean survival time (RMST) by arm and their differences, standardised over the sample or from Kaplan-Meier, with delta-method or bootstrap intervals; cumulative incidence of a cause and time lost to it; and pseudo-observation regression (Andersen, Hansen and Klein 2004 &lt;doi:10.1007/s10985-004-4771-0&gt;). It also provides the log-rank test, the test of proportional hazards (Grambsch and Therneau 1994 &lt;doi:10.1093/biomet/81.3.515&gt;), a piecewise-exponential layout whose hazard draws give standardised survival quantities, simulated illness-death data with known true values, a comparison of several methods on one RMST, and censoring-weighted prediction scores. Fits with too few events per predictor raise a warning or a typed refusal.">
 <meta property="og:image" content="https://max578.github.io/survkit/logo.png">
 </head>
 <body>
@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">survkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -58,133 +58,168 @@
 <img src="logo.png" class="logo" alt=""><h1 id="survkit-">survkit <a class="anchor" aria-label="anchor" href="#survkit-"></a>
 </h1>
 </div>
-<blockquote>
-<p>A unified, extensible toolkit for time-to-event analysis: one interface over the established R survival stack, with cross-method triangulation as the consistency check on top.</p>
-</blockquote>
 <!-- badges: start -->
 
-<p><code>survkit</code> puts one clean interface over the established R survival stack — parametric accelerated-failure-time models, Cox proportional hazards, competing risks, recurrent events, frailty, flexible splines, and a non-parametric Kaplan-Meier baseline — driven by an extensible <strong>method registry</strong> so new estimators slot in without an API change. Every fit returns a single typed object with consistent prediction, summary and tidying methods.</p>
-<p>On top of the fits sits the value layer that makes survkit a methodology rather than a wrapper:</p>
-<ul>
-<li>
-<strong>Cross-method triangulation</strong> (<code><a href="reference/survkit_triangulate.html">survkit_triangulate()</a></code>) that reads disagreement between methods as a model-misspecification signal.</li>
-<li>
-<strong>Decision-relevant estimands</strong> — restricted mean survival time (<code><a href="reference/survkit_rmst.html">survkit_rmst()</a></code>) and cumulative incidence (<code><a href="reference/survkit_cuminc.html">survkit_cuminc()</a></code>).</li>
-<li>
-<strong>Predictive scoring</strong> (<code><a href="reference/survkit_score.html">survkit_score()</a></code>) — concordance and the censoring-weighted Brier score with its index of prediction accuracy.</li>
-<li>An <strong>events-per-variable power gate</strong> that flags models too small to identify.</li>
-<li>A <strong>registry conformance contract</strong> (<code><a href="reference/survkit_validate_method.html">survkit_validate_method()</a></code>).</li>
-<li>An optional <strong>ensemble-manifest emitter</strong> for composition with a wider analytics stack.</li>
-</ul>
-<p>It stands alone — siblings are optional (<code>Suggests</code>, behind <code><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace()</a></code> guards) and <code>R CMD check</code> is clean with none installed.</p>
+<p>survkit fits survival models from several R packages through one function and returns every fit as the same kind of object. From a fit it estimates survival and restricted mean survival time (RMST) by arm and the differences between arms, cumulative incidence under competing risks, and pseudo-observation regressions, each with an interval.</p>
+<div class="section level2">
+<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
+</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"survkit"</span>,</span>
+<span>                 repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://max578.r-universe.dev"</span>,</span>
+<span>                           <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>The development version is on GitHub:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"max578/survkit"</span><span class="op">)</span></span></code></pre></div>
+<p>survkit needs only survival and S7. flexsurv, flexsurvcure, coxme and icenReg are optional. A method that needs one of them stops with an error naming the package to install.</p>
+</div>
+<div class="section level2">
+<h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
+</h2>
+<p><code>veteran</code> (from survival) is a randomised trial of two chemotherapies in advanced lung cancer, with 137 patients. Fit a Cox model for treatment and the Karnofsky performance score:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/max578/survkit" class="external-link">survkit</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/veteran.html" class="external-link">veteran</a></span></span>
+<span><span class="va">v</span><span class="op">$</span><span class="va">trt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">v</span><span class="op">$</span><span class="va">trt</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"standard"</span>, <span class="st">"test"</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">cx</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/survkit.html">survkit</a></span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">trt</span> <span class="op">+</span> <span class="va">karno</span>, <span class="va">v</span>, method <span class="op">=</span> <span class="st">"cox"</span><span class="op">)</span></span>
+<span><span class="va">cx</span></span>
+<span><span class="co">#&gt; &lt;survkit_fit&gt; method = cox (cox, via survival)</span></span>
+<span><span class="co">#&gt;   n = 137   events = 128</span></span>
+<span><span class="co">#&gt;   power: ok (64.0 events/predictor)</span></span>
+<span><span class="co">#&gt;   coefficients:</span></span>
+<span><span class="co">#&gt; trttest   karno </span></span>
+<span><span class="co">#&gt;  0.1773 -0.0340</span></span></code></pre></div>
+<p>Next, the RMST to one year (365 days) in each arm, averaged over the covariates of all 137 patients, and the difference between arms. The interval is from a bootstrap that resamples within each arm:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/survkit_contrast.html">survkit_contrast</a></span><span class="op">(</span><span class="va">cx</span>, <span class="va">v</span>, arm <span class="op">=</span> <span class="st">"trt"</span>, tau <span class="op">=</span> <span class="fl">365</span>, n_boot <span class="op">=</span> <span class="fl">200L</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
+<span><span class="co">#&gt; &lt;survkit_contrast&gt; cox, standardised; interval: bootstrap (200 replicates, seed 1)</span></span>
+<span><span class="co">#&gt;   by arm:</span></span>
+<span><span class="co">#&gt;  estimand time      arm estimate    se conf_low conf_high</span></span>
+<span><span class="co">#&gt;      rmst  365 standard    122.4 12.08    97.42     146.0</span></span>
+<span><span class="co">#&gt;      rmst  365     test    107.2 12.42    84.94     132.4</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   contrasts against the reference arm:</span></span>
+<span><span class="co">#&gt;  estimand time  arm reference estimate    se conf_low conf_high</span></span>
+<span><span class="co">#&gt;      rmst  365 test  standard   -15.18 16.51   -44.04     16.82</span></span></code></pre></div>
+<p>The same contrast from a regression of each patient’s pseudo-observation for the RMST on arm and Karnofsky score (Andersen, Hansen and Klein, 2004), with a sandwich variance:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/survkit_pseudo.html">survkit_pseudo</a></span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">trt</span> <span class="op">+</span> <span class="va">karno</span>, <span class="va">v</span>, arm <span class="op">=</span> <span class="st">"trt"</span>,</span>
+<span>               type <span class="op">=</span> <span class="st">"rmst"</span>, time <span class="op">=</span> <span class="fl">365</span><span class="op">)</span></span>
+<span><span class="co">#&gt; &lt;survkit_contrast&gt; pseudo, pseudo-observation regression; interval: sandwich</span></span>
+<span><span class="co">#&gt;   by arm:</span></span>
+<span><span class="co">#&gt;  estimand time      arm estimate    se conf_low conf_high</span></span>
+<span><span class="co">#&gt;      rmst  365 standard    117.2 12.53    92.68     141.8</span></span>
+<span><span class="co">#&gt;      rmst  365     test    114.1 12.45    89.65     138.5</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   contrasts against the reference arm:</span></span>
+<span><span class="co">#&gt;  estimand time  arm reference estimate    se conf_low conf_high</span></span>
+<span><span class="co">#&gt;      rmst  365 test  standard   -3.192 17.74   -37.97     31.59</span></span></code></pre></div>
+<p>The point estimates differ (-15.2 and -3.2 days), and both intervals include zero. The two rest on different assumptions. The Cox contrast assumes proportional hazards, which the Grambsch-Therneau test rejects for the Karnofsky score:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/survkit_ph_check.html">survkit_ph_check</a></span><span class="op">(</span><span class="va">cx</span><span class="op">)</span><span class="op">$</span><span class="va">test</span></span>
+<span><span class="co">#&gt;          term      chisq df      p_value</span></span>
+<span><span class="co">#&gt; trt       trt  0.3071724  1 0.5794204939</span></span>
+<span><span class="co">#&gt; karno   karno 11.9587841  1 0.0005439035</span></span>
+<span><span class="co">#&gt; GLOBAL GLOBAL 13.5769295  2 0.0011266972</span></span></code></pre></div>
+<p>The pseudo-observation regression does not need proportional hazards, but it assumes that censoring does not depend on the covariates.</p>
+<p>The vignette <em>Arm contrasts, competing risks and manifests</em> (<code><a href="articles/orchestra-exemplar.html">vignette("orchestra-exemplar", package = "survkit")</a></code>) repeats this analysis with competing risks and with simulated data whose true effects are known.</p>
+</div>
+<div class="section level2">
+<h2 id="what-is-in-the-package">What is in the package<a class="anchor" aria-label="anchor" href="#what-is-in-the-package"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Group</th>
+<th>Functions</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Fitting</td>
+<td>
+<code><a href="reference/survkit.html">survkit()</a></code> (fit any registered method), <code><a href="reference/survkit_tidy.html">survkit_tidy()</a></code> (coefficients with hazard or time ratios and intervals), <code><a href="reference/survkit_curve.html">survkit_curve()</a></code> and <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> (predicted survival)</td>
+</tr>
+<tr>
+<td>Estimands</td>
+<td>
+<code><a href="reference/survkit_rmst.html">survkit_rmst()</a></code> (restricted mean survival time), <code><a href="reference/survkit_cuminc.html">survkit_cuminc()</a></code> (Aalen-Johansen cumulative incidence)</td>
+</tr>
+<tr>
+<td>Arm contrasts and tests</td>
+<td>
+<code><a href="reference/survkit_contrast.html">survkit_contrast()</a></code> (survival and RMST by arm), <code><a href="reference/survkit_cr_contrast.html">survkit_cr_contrast()</a></code> (cumulative incidence and time lost to a cause), <code><a href="reference/survkit_pseudo.html">survkit_pseudo()</a></code> (pseudo-observation regression), <code><a href="reference/survkit_logrank.html">survkit_logrank()</a></code> (log-rank test, optionally stratified), <code><a href="reference/survkit_ph_check.html">survkit_ph_check()</a></code> (test of proportional hazards and the hazard ratio in time windows)</td>
+</tr>
+<tr>
+<td>Piecewise-exponential models</td>
+<td>
+<code><a href="reference/survkit_split.html">survkit_split()</a></code> (follow-up split into intervals for a Poisson model), <code><a href="reference/survkit_from_hazard_draws.html">survkit_from_hazard_draws()</a></code> (draws of interval hazards to draws of standardised survival, RMST and cumulative incidence)</td>
+</tr>
+<tr>
+<td>Simulation</td>
+<td>
+<code><a href="reference/survkit_simulate.html">survkit_simulate()</a></code> (recurrence and death simulated from a data set’s arms and covariates, with the true value of each estimand)</td>
+</tr>
+<tr>
+<td>Triangulation and scoring</td>
+<td>
+<code><a href="reference/survkit_triangulate.html">survkit_triangulate()</a></code> (several methods compared on one estimand), <code><a href="reference/survkit_ic.html">survkit_ic()</a></code> (AIC and BIC), <code><a href="reference/survkit_stack.html">survkit_stack()</a></code> (stacks several event types per subject for a marginal Cox model), <code><a href="reference/survkit_score.html">survkit_score()</a></code> (concordance, censoring-weighted Brier score), <code><a href="reference/survkit_power.html">survkit_power()</a></code> (events-per-predictor check)</td>
+</tr>
+<tr>
+<td>The method registry</td>
+<td>
+<code><a href="reference/survkit_methods.html">survkit_methods()</a></code>, <code><a href="reference/survkit_register.html">survkit_register()</a></code>, <code><a href="reference/survkit_contract.html">survkit_contract()</a></code>, <code><a href="reference/survkit_validate_method.html">survkit_validate_method()</a></code>
+</td>
+</tr>
+<tr>
+<td>Composition</td>
+<td>
+<code>as_orchestra_manifest()</code> methods (results written as manifests with a hash of their numbers; needs orchestraManifest), <code><a href="reference/as_survkit_manifest.html">as_survkit_manifest()</a></code> and <code><a href="reference/survkit_manifest.html">survkit_manifest()</a></code> (draws of parameters and predicted survival)</td>
+</tr>
+<tr>
+<td>Refusals</td>
+<td>
+<code><a href="reference/survkit_refusal.html">survkit_refusal()</a></code>, <code><a href="reference/is_survkit_refusal.html">is_survkit_refusal()</a></code> (the result returned when a method cannot give an estimate, and a test for it)</td>
+</tr>
+</tbody>
+</table>
+<p><code><a href="reference/survkit_methods.html">survkit_methods()</a></code> lists the registered methods: Kaplan-Meier, Cox and ridge-penalised Cox; exponential, Weibull, gamma, generalised gamma, Gompertz, log-normal and log-logistic accelerated failure time models; Royston-Parmar splines; mixture cure; shared frailty; Fine-Gray and cause-specific hazards for competing risks; Andersen-Gill for recurrent events; and interval-censored regression.</p>
+</div>
 <div class="section level2">
 <h2 id="related-packages">Related packages<a class="anchor" aria-label="anchor" href="#related-packages"></a>
 </h2>
 <ul>
 <li>
-<a href="https://CRAN.R-project.org/package=survival" class="external-link">survival</a> holds the core routines: <code>Surv</code> objects, Kaplan-Meier and Aalen-Johansen curves, Cox models and parametric accelerated failure time models.</li>
+<a href="https://CRAN.R-project.org/package=survival" class="external-link">survival</a> provides <code>Surv</code> objects, Kaplan-Meier and Aalen-Johansen curves, Cox models and parametric accelerated failure time models.</li>
 <li>
 <a href="https://CRAN.R-project.org/package=flexsurv" class="external-link">flexsurv</a> fits flexible parametric survival models, including Royston-Parmar splines and any user-defined distribution, and parametric multi-state models.</li>
 <li>
 <a href="https://CRAN.R-project.org/package=censored" class="external-link">censored</a> adds survival engines (parametric, semi-parametric and tree-based) to the parsnip modelling interface.</li>
 </ul>
-<p>survkit fits its models with survival and, when installed, flexsurv, cmprsk, coxme, flexsurvcure and icenReg, and returns every fit in one object type. It then compares the same question across methods, warns when there are too few events for the model, and reports restricted mean survival, cumulative incidence and prediction scores through one set of functions.</p>
+<p>survkit fits its models with survival and, when installed, flexsurv, flexsurvcure, coxme and icenReg, and adds arm contrasts, competing-risks contrasts, pseudo-observation regression and simulation.</p>
 </div>
 <div class="section level2">
-<h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
+<h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># from a local clone</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install</span><span class="op">(</span><span class="st">"survkit"</span><span class="op">)</span></span></code></pre></div>
-<p><code>survival</code> is the only modelling dependency; <code>flexsurv</code>, <code>cmprsk</code>, <code>coxme</code>, <code>flexsurvcure</code> and <code>icenReg</code> are optional backends, pulled only when a method needs them.</p>
+<p><code>citation("survkit")</code> gives:</p>
+<blockquote>
+<p>Moldovan, M. (2026). survkit: Survival Models, Standardised Contrasts and Pseudo-Observations. R package version 0.2.2. <a href="https://github.com/max578/survkit" class="external-link uri">https://github.com/max578/survkit</a></p>
+</blockquote>
 </div>
 <div class="section level2">
-<h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
+<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/max578/survkit" class="external-link">survkit</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># what can it fit?</span></span>
-<span><span class="fu"><a href="reference/survkit_methods.html">survkit_methods</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># a Weibull accelerated-failure-time model</span></span>
-<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/survkit.html">survkit</a></span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>, <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/lung.html" class="external-link">lung</a></span>,</span>
-<span>               method <span class="op">=</span> <span class="st">"weibull"</span><span class="op">)</span></span>
-<span><span class="va">fit</span></span>
-<span><span class="fu"><a href="reference/survkit_tidy.html">survkit_tidy</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>                      <span class="co"># estimates, ratios, CIs</span></span>
-<span><span class="fu"><a href="reference/survkit_curve.html">survkit_curve</a></span><span class="op">(</span><span class="va">fit</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">300</span>, <span class="fl">500</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Cox proportional hazards on the same data</span></span>
-<span><span class="va">cox</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/survkit.html">survkit</a></span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>, <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/lung.html" class="external-link">lung</a></span>,</span>
-<span>               method <span class="op">=</span> <span class="st">"cox"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># competing risks (Fine-Gray subdistribution hazard)</span></span>
-<span><span class="co"># event is a factor: first level = censoring</span></span>
-<span><span class="va">mg</span> <span class="op">&lt;-</span> <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/mgus2.html" class="external-link">mgus2</a></span></span>
-<span><span class="va">mg</span><span class="op">$</span><span class="va">etime</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">mg</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">pstat</span> <span class="op">==</span> <span class="fl">1</span>, <span class="va">ptime</span>, <span class="va">futime</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">mg</span><span class="op">$</span><span class="va">event</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">mg</span>, <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">pstat</span> <span class="op">==</span> <span class="fl">1</span>, <span class="st">"pcm"</span>,</span>
-<span>                            <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">death</span> <span class="op">==</span> <span class="fl">1</span>, <span class="st">"death"</span>, <span class="st">"censor"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>                            levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"censor"</span>, <span class="st">"pcm"</span>, <span class="st">"death"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/survkit.html">survkit</a></span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">etime</span>, <span class="va">event</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>, <span class="va">mg</span>, method <span class="op">=</span> <span class="st">"fine_gray"</span>,</span>
-<span>        cause <span class="op">=</span> <span class="st">"pcm"</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="the-small-sample-gate">The small-sample gate<a class="anchor" aria-label="anchor" href="#the-small-sample-gate"></a>
-</h2>
-<p>Survival models identify from <em>events</em>, not rows. <code><a href="reference/survkit.html">survkit()</a></code> runs an events-per-variable check on every fit and warns when a model is under-powered, so you can simplify, penalise, or abstain rather than trust over-fit estimates:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">small_data</span> <span class="op">&lt;-</span> <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/lung.html" class="external-link">lung</a></span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">25</span>, <span class="op">]</span></span>
-<span><span class="fu"><a href="reference/survkit_power.html">survkit_power</a></span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">ph.ecog</span>, <span class="va">small_data</span><span class="op">)</span></span>
-<span><span class="co">#&gt; $verdict        "underpowered"</span></span>
-<span><span class="co">#&gt; $events_per_variable  7.3</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="triangulate-across-methods">Triangulate across methods<a class="anchor" aria-label="anchor" href="#triangulate-across-methods"></a>
-</h2>
-<p>Fit the same question under several methods and let their disagreement flag a model worth a closer look:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/survkit_triangulate.html">survkit_triangulate</a></span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>, <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/lung.html" class="external-link">lung</a></span>,</span>
-<span>                    methods <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"weibull"</span>, <span class="st">"cox"</span>, <span class="st">"km"</span><span class="op">)</span>, tau <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
-<span><span class="co">#&gt; &lt;survkit_triangulation&gt; methods: weibull, cox, km</span></span>
-<span><span class="co">#&gt;   restricted mean at tau = 500</span></span>
-<span><span class="co">#&gt;    method tau     rmst</span></span>
-<span><span class="co">#&gt;   weibull 500 311.6</span></span>
-<span><span class="co">#&gt;       cox 500 312.7</span></span>
-<span><span class="co">#&gt;        km 500 310.3</span></span>
-<span><span class="co">#&gt;   verdict: agreement -- methods concur within threshold</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="decision-relevant-summaries">Decision-relevant summaries<a class="anchor" aria-label="anchor" href="#decision-relevant-summaries"></a>
-</h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/survkit.html">survkit</a></span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span>, <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/lung.html" class="external-link">lung</a></span>, method <span class="op">=</span> <span class="st">"km"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/survkit_rmst.html">survkit_rmst</a></span><span class="op">(</span><span class="va">fit</span>, tau <span class="op">=</span> <span class="fl">365</span><span class="op">)</span>                 <span class="co"># restricted mean survival time</span></span>
-<span><span class="fu"><a href="reference/survkit_score.html">survkit_score</a></span><span class="op">(</span><span class="va">cox</span>, <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/lung.html" class="external-link">lung</a></span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">400</span>, <span class="fl">600</span><span class="op">)</span><span class="op">)</span>  <span class="co"># C-index, Brier, IPA</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="extending-it">Extending it<a class="anchor" aria-label="anchor" href="#extending-it"></a>
-</h2>
-<p>A new estimator is one registry call — no change to <code><a href="reference/survkit.html">survkit()</a></code>:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/survkit_register.html">survkit_register</a></span><span class="op">(</span><span class="st">"my_method"</span>, kind <span class="op">=</span> <span class="st">"parametric"</span>, backend <span class="op">=</span> <span class="st">"somepkg"</span>,</span>
-<span>                 fit <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">formula</span>, <span class="va">data</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
-<span>                   <span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu">somepkg</span><span class="fu">::</span><span class="fu">fit</span><span class="op">(</span><span class="va">formula</span>, <span class="va">data</span>, <span class="va">...</span><span class="op">)</span></span>
-<span>                   <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>raw <span class="op">=</span> <span class="va">raw</span>, coef <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">raw</span><span class="op">)</span>, vcov <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">raw</span><span class="op">)</span>,</span>
-<span>                        loglik <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">raw</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>                        n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span>, n_events <span class="op">=</span> <span class="cn">NA_integer_</span>,</span>
-<span>                        kind <span class="op">=</span> <span class="st">"parametric"</span>, backend <span class="op">=</span> <span class="st">"somepkg"</span><span class="op">)</span></span>
-<span>                 <span class="op">}</span><span class="op">)</span></span></code></pre></div>
+<p>Andersen, P. K., Hansen, M. G., &amp; Klein, J. P. (2004). Regression analysis of restricted mean survival time based on pseudo-observations. <em>Lifetime Data Analysis</em>, 10(4), 335-350. <a href="https://doi.org/10.1007/s10985-004-4771-0" class="external-link uri">https://doi.org/10.1007/s10985-004-4771-0</a></p>
 </div>
 <div class="section level2">
 <h2 id="contributing">Contributing<a class="anchor" aria-label="anchor" href="#contributing"></a>
 </h2>
 <p>Bug reports and suggestions are welcome through the <a href="https://github.com/max578/survkit/issues" class="external-link">issue tracker</a>.</p>
-</div>
-<div class="section level2">
-<h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
-</h2>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"survkit"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="licence">Licence<a class="anchor" aria-label="anchor" href="#licence"></a>

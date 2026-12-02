@@ -11,6 +11,10 @@ estimator produced it.
 library(survkit)
 ```
 
+This vignette covers fitting, prediction and the summaries of a single
+fit. The second vignette, *Arm contrasts, competing risks and
+manifests*, covers the comparison of two arms.
+
 ## What can it fit?
 
 The method registry is the catalogue. Each row is an estimator;
@@ -163,11 +167,9 @@ abstain rather than trust over-fit estimates.
 
 ## Visualising a fit
 
-The step curve is the picture the summary numbers are drawn from.
-Fitting a Kaplan-Meier baseline and plotting it against age group shows
-why: the two groups’ curves separate early and stay separated, which is
-the pattern a Cox or Weibull regression on `age` is trying to summarise
-as one hazard ratio or time ratio.
+The Kaplan-Meier curves show what a single hazard ratio or time ratio
+would summarise. Here the lung-cancer patients are split at the median
+age:
 
 ``` r
 
@@ -183,22 +185,32 @@ legend("bottomleft", legend = levels(lung2$age_group),
       col = c("#1b9e77", "#d95f02"), lwd = 2, bty = "n")
 ```
 
-![Kaplan-Meier survival by age group (lung cancer trial). The confidence
-bands are pointwise 95 percent intervals. The older group's curve sits
-below the younger group's for the whole follow-up, so a single
-time-invariant hazard or time ratio is a defensible summary here -- the
-curves neither cross nor
-converge.](survkit_files/figure-html/fig-km-1.png)
+![Kaplan-Meier survival by age group in the lung-cancer data, with
+pointwise 95 percent confidence bands. The older group does worse in the
+first 150 days; from about 200 days the two curves run close
+together.](survkit_files/figure-html/fig-km-1.png)
 
-Kaplan-Meier survival by age group (lung cancer trial). The confidence
-bands are pointwise 95 percent intervals. The older group’s curve sits
-below the younger group’s for the whole follow-up, so a single
-time-invariant hazard or time ratio is a defensible summary here – the
-curves neither cross nor converge.
+Kaplan-Meier survival by age group in the lung-cancer data, with
+pointwise 95 percent confidence bands. The older group does worse in the
+first 150 days; from about 200 days the two curves run close together.
 
-The two curves separate within the first 100 days and the gap holds out
-to the point where the risk set is too thin to say more – there is no
-crossing that would signal a genuinely time-varying age effect.
+The older group’s survival falls faster in the first 150 days, after
+which the curves come together and cross. The log-rank test does not
+separate the groups:
+
+``` r
+
+survkit_logrank(survival::Surv(time, status) ~ age_group, lung2)
+#> <survkit_logrank>
+#>    group   n observed expected o_minus_e
+#>  younger 106       73    78.49     -5.49
+#>    older 122       92    86.51      5.49
+#> 
+#>   chi-squared = 0.7361 on 1 df, p = 0.3909
+```
+
+A single hazard ratio for age group would average an early difference
+with a later absence of one.
 
 ## Competing risks
 
@@ -257,7 +269,7 @@ pcm_y <- stats::approx(pcm$time, pcm$cif, xout = grid_t, method = "constant",
 death_y <- stats::approx(death$time, death$cif, xout = grid_t,
                          method = "constant", rule = 2)$y
 plot(grid_t, pcm_y + death_y, type = "s", col = "#7570b3", lwd = 2,
-    xlab = "Days", ylab = "Cumulative incidence",
+    xlab = "Months", ylab = "Cumulative incidence",
     main = "Stacked cumulative incidence: pcm and death",
     ylim = c(0, max(pcm_y + death_y)))
 lines(grid_t, pcm_y, type = "s", col = "#1b9e77", lwd = 2)
@@ -265,18 +277,14 @@ legend("topleft", legend = c("pcm", "pcm + death"),
       col = c("#1b9e77", "#7570b3"), lwd = 2, bty = "n")
 ```
 
-![Aalen-Johansen cumulative incidence of plasma-cell malignancy and
-death, stacked so the top line is the overall failure probability. Death
-dominates the overall event probability throughout follow-up, and pcm's
-cumulative incidence rises far more slowly -- exactly the separation the
-Fine-Gray hazard above is
-summarising.](survkit_files/figure-html/fig-cif-1.png)
+![Aalen-Johansen cumulative incidence of plasma-cell malignancy (pcm)
+and death, stacked so the top line is the probability of either event.
+Most events are deaths; the cumulative incidence of pcm stays below
+0.2.](survkit_files/figure-html/fig-cif-1.png)
 
-Aalen-Johansen cumulative incidence of plasma-cell malignancy and death,
-stacked so the top line is the overall failure probability. Death
-dominates the overall event probability throughout follow-up, and pcm’s
-cumulative incidence rises far more slowly – exactly the separation the
-Fine-Gray hazard above is summarising.
+Aalen-Johansen cumulative incidence of plasma-cell malignancy (pcm) and
+death, stacked so the top line is the probability of either event. Most
+events are deaths; the cumulative incidence of pcm stays below 0.2.
 
 ## Decision-relevant summaries
 
@@ -324,64 +332,68 @@ survkit_score(cox, survival::lung, times = c(200, 400, 600))
 
 ## Triangulating across methods
 
-Fitting the same question several ways is the consistency check survkit
-is built for: methods that make different distributional assumptions
-about the same hazard should still land near the same restricted mean
-survival time. When they disagree by more than a `threshold` relative
-spread, the fit is flagged – either because the shape of the hazard has
-been misspecified by at least one of the methods, or because the
-compared quantities are not actually the same estimand (a marginal curve
-compared against a curve at a reference covariate profile, for
-instance). A flag is a prompt to check which of the two it is, not a
-verdict on its own:
+[`survkit_triangulate()`](https://max578.github.io/survkit/reference/survkit_triangulate.md)
+fits the same model under several methods and compares them on one
+quantity: the restricted mean survival time of the whole sample, with
+each model-based fit standardised over the rows of the data. The methods
+are flagged when the spread of their estimates exceeds `threshold`
+standard errors of the Kaplan-Meier estimate (default 2).
 
 ``` r
 
 tri <- survkit_triangulate(survival::Surv(time, status) ~ age + sex,
                            survival::lung,
                            methods = c("weibull", "cox", "km"), tau = 500)
-tri$rmst
-#>    method tau     rmst estimand
-#> 1 weibull 500 309.7616 marginal
-#> 2     cox 500 310.8768 marginal
-#> 3      km 500 310.3344 marginal
-tri$flagged
-#> [1] FALSE
+tri
+#> <survkit_triangulation> methods: weibull, cox, km; estimand: marginal
+#>   restricted mean at tau = 500
+#>   method tau     rmst estimand
+#>  weibull 500 309.7616 marginal
+#>      cox 500 310.8768 marginal
+#>       km 500 310.3344 marginal
+#> 
+#>   disagreement (flag: spread > 2 Kaplan-Meier standard errors):
+#>  quantity   spread    relative scale_se  spread_se flagged
+#>      rmst 1.115257 0.003593844 11.24601 0.09916913   FALSE
+#> 
+#>   verdict: agreement -- methods concur within threshold
 ```
 
-Plotting each method’s restricted mean as a point, with the disagreement
-band drawn at `threshold` around their mean, makes the same table easier
-to read at a glance – this “triangulation fan” is the single picture
-that would have shown a real disagreement immediately, rather than
-requiring a table lookup:
+In the plot the shaded band is as wide as the flag threshold and centred
+on the midpoint of the estimates. The methods are flagged when they
+cannot all fit inside it.
 
 ``` r
 
-band_half <- tri$threshold * mean(tri$rmst$rmst) / 2
-band_mid <- mean(tri$rmst$rmst)
-plot(seq_len(nrow(tri$rmst)), tri$rmst$rmst, pch = 19, cex = 1.4,
-    col = "#1b9e77", xaxt = "n", xlab = "Method", ylab = "RMST (days)",
-    xlim = c(0.5, nrow(tri$rmst) + 0.5),
-    ylim = range(c(tri$rmst$rmst, band_mid - band_half, band_mid + band_half)),
-    main = sprintf("Triangulated RMST at tau = %d", tri$tau))
-axis(1, at = seq_len(nrow(tri$rmst)), labels = tri$rmst$method)
-rect(0.5, band_mid - band_half, nrow(tri$rmst) + 0.5, band_mid + band_half,
-    col = grDevices::adjustcolor("#7570b3", alpha.f = 0.15), border = NA)
-abline(h = band_mid, lty = 2, col = "#7570b3")
+est <- tri$rmst$rmst
+mid <- mean(range(est))
+half <- tri$threshold *
+  tri$disagreement$scale_se[tri$disagreement$quantity == "rmst"] / 2
+plot(seq_along(est), est, type = "n", xaxt = "n", xlab = "Method",
+     ylab = "RMST (days)", xlim = c(0.5, length(est) + 0.5),
+     ylim = mid + c(-1.5, 1.5) * half,
+     main = sprintf("RMST to %g days by method", tri$tau))
+rect(0.5, mid - half, length(est) + 0.5, mid + half,
+     col = grDevices::adjustcolor("#7570b3", alpha.f = 0.15), border = NA)
+abline(h = mid, lty = 2, col = "#7570b3")
+points(seq_along(est), est, pch = 19, cex = 1.4, col = "#1b9e77")
+axis(1, at = seq_along(est), labels = tri$rmst$method)
 ```
 
-![Triangulation fan: restricted mean survival time to tau = 500 days
-under three methods, with the shaded band spanning the mean plus or
-minus half the relative-spread threshold. All three estimates fall
-inside the band, matching the printed \`flagged = FALSE\` verdict above
--- weibull, Cox and Kaplan-Meier concur within tolerance on this
-fit.](survkit_files/figure-html/fig-fan-1.png)
+![Restricted mean survival time to 500 days under three methods. The
+shaded band is two Kaplan-Meier standard errors wide; all three
+estimates fall inside it, so the methods are not
+flagged.](survkit_files/figure-html/fig-fan-1.png)
 
-Triangulation fan: restricted mean survival time to tau = 500 days under
-three methods, with the shaded band spanning the mean plus or minus half
-the relative-spread threshold. All three estimates fall inside the band,
-matching the printed `flagged = FALSE` verdict above – weibull, Cox and
-Kaplan-Meier concur within tolerance on this fit.
+Restricted mean survival time to 500 days under three methods. The
+shaded band is two Kaplan-Meier standard errors wide; all three
+estimates fall inside it, so the methods are not flagged.
+
+Agreement on this quantity does not show that a model is right:
+standardised Weibull and Cox fits estimate the marginal restricted mean
+well even when their hazard model is wrong.
+[`survkit_ph_check()`](https://max578.github.io/survkit/reference/survkit_ph_check.md)
+tests the shape of the hazard.
 
 ## Extending the toolkit
 

@@ -1,5 +1,27 @@
 # Changelog
 
+## survkit 0.2.2
+
+- The README introduces the package as it now stands: installation from
+  r-universe, a worked example on `veteran` (a Cox fit, a standardised
+  restricted mean survival time contrast and a pseudo-observation
+  regression) and a table of the functions.
+- DESCRIPTION has a new Title, and its Description names the optional
+  modelling packages and cites Grambsch and Therneau (1994). The
+  citation entry carries the new Title.
+- “Getting started” vignette: the triangulation section describes the
+  flag introduced in 0.2.0 (spread in Kaplan-Meier standard errors),
+  where its plot had drawn the band from the 0.1.0 rule (relative
+  spread). The text beside the Kaplan-Meier plot by age group now
+  matches the plot (the curves cross, and the log-rank p-value is 0.39),
+  and the cumulative incidence plot labels its time axis in months.
+- The help pages for [`predict()`](https://rdrr.io/r/stats/predict.html)
+  on a fit and for the orchestra manifest methods describe their
+  arguments in the text. They had an argument list without a usage
+  section, which R-devel’s check reports.
+- cmprsk is no longer in Suggests: no code, test or vignette used it.
+- No change to code, tests or results.
+
 ## survkit 0.2.1
 
 - DESCRIPTION gains `Remotes: max578/orchestraManifest`, so installers

@@ -1,24 +1,13 @@
 # Predict from the raw backend fit
 
-Delegate to [`stats::predict()`](https://rdrr.io/r/stats/predict.html)
-on the backend object underlying a
+`predict(object, ...)` on a
 [survkit_fit](https://max578.github.io/survkit/reference/survkit_fit.md)
-(e.g. `predict.coxph()`, `predict.survreg()`), passing `...` straight
-through. For a backend-independent survival, hazard or quantile
-prediction on a common time grid, use
+calls [`stats::predict()`](https://rdrr.io/r/stats/predict.html) on the
+backend fit inside it (e.g. `predict.coxph()`, `predict.survreg()`) and
+passes `...` to it unchanged. For a backend-independent survival, hazard
+or quantile prediction on a common time grid, use
 [`survkit_curve()`](https://max578.github.io/survkit/reference/survkit_curve.md)
 instead.
-
-## Arguments
-
-- object:
-
-  A
-  [survkit_fit](https://max578.github.io/survkit/reference/survkit_fit.md).
-
-- ...:
-
-  Passed to the backend's `predict` method.
 
 ## Value
 

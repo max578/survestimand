@@ -44,20 +44,9 @@ detect later changes.
 `metadata$grounding` is
 [`orchestraManifest::GROUNDING_UNVERIFIED`](https://rdrr.io/pkg/orchestraManifest/man/GROUNDING_UNVERIFIED.html).
 
-## Arguments
-
-- x:
-
-  A survkit result (see Description).
-
-- ...:
-
-  Not used.
-
-- run_id:
-
-  `NULL`, or a single string naming the run. When `NULL`, an identifier
-  is derived from the payload hash.
+Call `orchestraManifest::as_orchestra_manifest(x, run_id = NULL)` with a
+survkit result `x`. `run_id` is `NULL`, or a single string naming the
+run; when `NULL`, an identifier is derived from the payload hash.
 
 ## Value
 

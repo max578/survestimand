@@ -23,7 +23,10 @@ reason.
 A legacy survkit_manifest emits &quot;parameters&quot; with its draws.
 
 
-metadata$grounding is orchestraManifest::GROUNDING_UNVERIFIED."><meta property="og:description" content="Methods for orchestraManifest::as_orchestra_manifest(), registered when
+metadata$grounding is orchestraManifest::GROUNDING_UNVERIFIED.
+Call orchestraManifest::as_orchestra_manifest(x, run_id = NULL) with a
+survkit result x. run_id is NULL, or a single string naming the run;
+when NULL, an identifier is derived from the payload hash."><meta property="og:description" content="Methods for orchestraManifest::as_orchestra_manifest(), registered when
 orchestraManifest is installed (survkit does not depend on it). Each turns a
 survkit result into an orchestraManifest::orchestra_manifest whose
 data_hash lets orchestraManifest::verify_manifest() detect later changes.
@@ -47,7 +50,10 @@ reason.
 A legacy survkit_manifest emits &quot;parameters&quot; with its draws.
 
 
-metadata$grounding is orchestraManifest::GROUNDING_UNVERIFIED."><meta property="og:image" content="https://max578.github.io/survkit/logo.png"></head><body>
+metadata$grounding is orchestraManifest::GROUNDING_UNVERIFIED.
+Call orchestraManifest::as_orchestra_manifest(x, run_id = NULL) with a
+survkit result x. run_id is NULL, or a single string naming the run;
+when NULL, an identifier is derived from the payload hash."><meta property="og:image" content="https://max578.github.io/survkit/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -55,7 +61,7 @@ metadata$grounding is orchestraManifest::GROUNDING_UNVERIFIED."><meta property="
 
     <a class="navbar-brand me-2" href="../index.html">survkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -108,26 +114,12 @@ emits an abstained manifest with an empty <code>params</code> and the refusal's
 reason.</p></li>
 <li><p>A legacy <a href="survkit_manifest.html">survkit_manifest</a> emits <code>"parameters"</code> with its draws.</p></li>
 </ul><p><code>metadata$grounding</code> is <code><a href="https://rdrr.io/pkg/orchestraManifest/man/GROUNDING_UNVERIFIED.html" class="external-link">orchestraManifest::GROUNDING_UNVERIFIED</a></code>.</p>
+<p>Call <code>orchestraManifest::as_orchestra_manifest(x, run_id = NULL)</code> with a
+survkit result <code>x</code>. <code>run_id</code> is <code>NULL</code>, or a single string naming the run;
+when <code>NULL</code>, an identifier is derived from the payload hash.</p>
     </div>
 
 
-    <div class="section level2">
-    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
-
-
-<dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>A survkit result (see Description).</p></dd>
-
-
-<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Not used.</p></dd>
-
-
-<dt id="arg-run-id">run_id<a class="anchor" aria-label="anchor" href="#arg-run-id"></a></dt>
-<dd><p><code>NULL</code>, or a single string naming the run. When <code>NULL</code>, an
-identifier is derived from the payload hash.</p></dd>
-
-</dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An <code><a href="https://rdrr.io/pkg/orchestraManifest/man/orchestra_manifest.html" class="external-link">orchestraManifest::orchestra_manifest</a></code>.</p>

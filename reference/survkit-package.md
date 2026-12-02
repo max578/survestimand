@@ -1,18 +1,26 @@
-# survkit: A Unified, Extensible Toolkit for Time-to-Event Analysis
+# survkit: Survival Models, Standardised Contrasts and Pseudo-Observations
 
-One clean interface over the established survival stack (parametric
-accelerated-failure-time models, Cox proportional hazards, competing
-risks, recurrent events, frailty, flexible splines and a non-parametric
-Kaplan-Meier baseline), driven by an extensible method registry so new
-estimators slot in without an API change. Fits return a single typed
-object with consistent prediction, summary and tidying methods. On top
-of the fits sit the value layer: cross-method triangulation that reads
-disagreement as a misspecification signal, restricted mean survival time
-and cumulative incidence, inverse-probability-of-censoring-weighted
-predictive scoring, a small-sample power gate that abstains when events
-are too few to identify the model, a registry conformance contract, and
-an optional emitter to an ensemble-manifest contract for composition
-with a wider analytics stack.
+Fits time-to-event models through one interface: Cox proportional
+hazards and Kaplan-Meier from 'survival', parametric accelerated failure
+time, spline and cure models from 'flexsurv' and 'flexsurvcure', shared
+frailty from 'coxme', interval-censored regression from 'icenReg', and
+competing-risks and recurrent-event models. Every fit returns one object
+type with the same prediction, tidying and summary methods, and new
+estimators are added through a method registry. From a fit it estimates
+the quantities a randomised comparison reports: survival and restricted
+mean survival time (RMST) by arm and their differences, standardised
+over the sample or from Kaplan-Meier, with delta-method or bootstrap
+intervals; cumulative incidence of a cause and time lost to it; and
+pseudo-observation regression (Andersen, Hansen and Klein 2004
+[doi:10.1007/s10985-004-4771-0](https://doi.org/10.1007/s10985-004-4771-0)
+). It also provides the log-rank test, the test of proportional hazards
+(Grambsch and Therneau 1994
+[doi:10.1093/biomet/81.3.515](https://doi.org/10.1093/biomet/81.3.515)
+), a piecewise-exponential layout whose hazard draws give standardised
+survival quantities, simulated illness-death data with known true
+values, a comparison of several methods on one RMST, and
+censoring-weighted prediction scores. Fits with too few events per
+predictor raise a warning or a typed refusal.
 
 ## See also
 

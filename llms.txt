@@ -1,48 +1,141 @@
 # survkit
 
-> A unified, extensible toolkit for time-to-event analysis: one
-> interface over the established R survival stack, with cross-method
-> triangulation as the consistency check on top.
+survkit fits survival models from several R packages through one
+function and returns every fit as the same kind of object. From a fit it
+estimates survival and restricted mean survival time (RMST) by arm and
+the differences between arms, cumulative incidence under competing
+risks, and pseudo-observation regressions, each with an interval.
 
-`survkit` puts one clean interface over the established R survival stack
-— parametric accelerated-failure-time models, Cox proportional hazards,
-competing risks, recurrent events, frailty, flexible splines, and a
-non-parametric Kaplan-Meier baseline — driven by an extensible **method
-registry** so new estimators slot in without an API change. Every fit
-returns a single typed object with consistent prediction, summary and
-tidying methods.
+## Installation
 
-On top of the fits sits the value layer that makes survkit a methodology
-rather than a wrapper:
+``` r
 
-- **Cross-method triangulation**
-  ([`survkit_triangulate()`](https://max578.github.io/survkit/reference/survkit_triangulate.md))
-  that reads disagreement between methods as a model-misspecification
-  signal.
-- **Decision-relevant estimands** — restricted mean survival time
-  ([`survkit_rmst()`](https://max578.github.io/survkit/reference/survkit_rmst.md))
-  and cumulative incidence
-  ([`survkit_cuminc()`](https://max578.github.io/survkit/reference/survkit_cuminc.md)).
-- **Predictive scoring**
-  ([`survkit_score()`](https://max578.github.io/survkit/reference/survkit_score.md))
-  — concordance and the censoring-weighted Brier score with its index of
-  prediction accuracy.
-- An **events-per-variable power gate** that flags models too small to
-  identify.
-- A **registry conformance contract**
-  ([`survkit_validate_method()`](https://max578.github.io/survkit/reference/survkit_validate_method.md)).
-- An optional **ensemble-manifest emitter** for composition with a wider
-  analytics stack.
+install.packages("survkit",
+                 repos = c("https://max578.r-universe.dev",
+                           "https://cloud.r-project.org"))
+```
 
-It stands alone — siblings are optional (`Suggests`, behind
-[`requireNamespace()`](https://rdrr.io/r/base/ns-load.html) guards) and
-`R CMD check` is clean with none installed.
+The development version is on GitHub:
+
+``` r
+
+# install.packages("pak")
+pak::pak("max578/survkit")
+```
+
+survkit needs only survival and S7. flexsurv, flexsurvcure, coxme and
+icenReg are optional. A method that needs one of them stops with an
+error naming the package to install.
+
+## Example
+
+`veteran` (from survival) is a randomised trial of two chemotherapies in
+advanced lung cancer, with 137 patients. Fit a Cox model for treatment
+and the Karnofsky performance score:
+
+``` r
+
+library(survkit)
+
+v <- survival::veteran
+v$trt <- factor(v$trt, levels = 1:2, labels = c("standard", "test"))
+
+cx <- survkit(survival::Surv(time, status) ~ trt + karno, v, method = "cox")
+cx
+#> <survkit_fit> method = cox (cox, via survival)
+#>   n = 137   events = 128
+#>   power: ok (64.0 events/predictor)
+#>   coefficients:
+#> trttest   karno 
+#>  0.1773 -0.0340
+```
+
+Next, the RMST to one year (365 days) in each arm, averaged over the
+covariates of all 137 patients, and the difference between arms. The
+interval is from a bootstrap that resamples within each arm:
+
+``` r
+
+survkit_contrast(cx, v, arm = "trt", tau = 365, n_boot = 200L, seed = 1L)
+#> <survkit_contrast> cox, standardised; interval: bootstrap (200 replicates, seed 1)
+#>   by arm:
+#>  estimand time      arm estimate    se conf_low conf_high
+#>      rmst  365 standard    122.4 12.08    97.42     146.0
+#>      rmst  365     test    107.2 12.42    84.94     132.4
+#> 
+#>   contrasts against the reference arm:
+#>  estimand time  arm reference estimate    se conf_low conf_high
+#>      rmst  365 test  standard   -15.18 16.51   -44.04     16.82
+```
+
+The same contrast from a regression of each patient’s pseudo-observation
+for the RMST on arm and Karnofsky score (Andersen, Hansen and Klein,
+2004), with a sandwich variance:
+
+``` r
+
+survkit_pseudo(survival::Surv(time, status) ~ trt + karno, v, arm = "trt",
+               type = "rmst", time = 365)
+#> <survkit_contrast> pseudo, pseudo-observation regression; interval: sandwich
+#>   by arm:
+#>  estimand time      arm estimate    se conf_low conf_high
+#>      rmst  365 standard    117.2 12.53    92.68     141.8
+#>      rmst  365     test    114.1 12.45    89.65     138.5
+#> 
+#>   contrasts against the reference arm:
+#>  estimand time  arm reference estimate    se conf_low conf_high
+#>      rmst  365 test  standard   -3.192 17.74   -37.97     31.59
+```
+
+The point estimates differ (-15.2 and -3.2 days), and both intervals
+include zero. The two rest on different assumptions. The Cox contrast
+assumes proportional hazards, which the Grambsch-Therneau test rejects
+for the Karnofsky score:
+
+``` r
+
+survkit_ph_check(cx)$test
+#>          term      chisq df      p_value
+#> trt       trt  0.3071724  1 0.5794204939
+#> karno   karno 11.9587841  1 0.0005439035
+#> GLOBAL GLOBAL 13.5769295  2 0.0011266972
+```
+
+The pseudo-observation regression does not need proportional hazards,
+but it assumes that censoring does not depend on the covariates.
+
+The vignette *Arm contrasts, competing risks and manifests*
+([`vignette("orchestra-exemplar", package = "survkit")`](https://max578.github.io/survkit/articles/orchestra-exemplar.md))
+repeats this analysis with competing risks and with simulated data whose
+true effects are known.
+
+## What is in the package
+
+| Group | Functions |
+|----|----|
+| Fitting | [`survkit()`](https://max578.github.io/survkit/reference/survkit.md) (fit any registered method), [`survkit_tidy()`](https://max578.github.io/survkit/reference/survkit_tidy.md) (coefficients with hazard or time ratios and intervals), [`survkit_curve()`](https://max578.github.io/survkit/reference/survkit_curve.md) and [`predict()`](https://rdrr.io/r/stats/predict.html) (predicted survival) |
+| Estimands | [`survkit_rmst()`](https://max578.github.io/survkit/reference/survkit_rmst.md) (restricted mean survival time), [`survkit_cuminc()`](https://max578.github.io/survkit/reference/survkit_cuminc.md) (Aalen-Johansen cumulative incidence) |
+| Arm contrasts and tests | [`survkit_contrast()`](https://max578.github.io/survkit/reference/survkit_contrast.md) (survival and RMST by arm), [`survkit_cr_contrast()`](https://max578.github.io/survkit/reference/survkit_cr_contrast.md) (cumulative incidence and time lost to a cause), [`survkit_pseudo()`](https://max578.github.io/survkit/reference/survkit_pseudo.md) (pseudo-observation regression), [`survkit_logrank()`](https://max578.github.io/survkit/reference/survkit_logrank.md) (log-rank test, optionally stratified), [`survkit_ph_check()`](https://max578.github.io/survkit/reference/survkit_ph_check.md) (test of proportional hazards and the hazard ratio in time windows) |
+| Piecewise-exponential models | [`survkit_split()`](https://max578.github.io/survkit/reference/survkit_split.md) (follow-up split into intervals for a Poisson model), [`survkit_from_hazard_draws()`](https://max578.github.io/survkit/reference/survkit_from_hazard_draws.md) (draws of interval hazards to draws of standardised survival, RMST and cumulative incidence) |
+| Simulation | [`survkit_simulate()`](https://max578.github.io/survkit/reference/survkit_simulate.md) (recurrence and death simulated from a data set’s arms and covariates, with the true value of each estimand) |
+| Triangulation and scoring | [`survkit_triangulate()`](https://max578.github.io/survkit/reference/survkit_triangulate.md) (several methods compared on one estimand), [`survkit_ic()`](https://max578.github.io/survkit/reference/survkit_ic.md) (AIC and BIC), [`survkit_stack()`](https://max578.github.io/survkit/reference/survkit_stack.md) (stacks several event types per subject for a marginal Cox model), [`survkit_score()`](https://max578.github.io/survkit/reference/survkit_score.md) (concordance, censoring-weighted Brier score), [`survkit_power()`](https://max578.github.io/survkit/reference/survkit_power.md) (events-per-predictor check) |
+| The method registry | [`survkit_methods()`](https://max578.github.io/survkit/reference/survkit_methods.md), [`survkit_register()`](https://max578.github.io/survkit/reference/survkit_register.md), [`survkit_contract()`](https://max578.github.io/survkit/reference/survkit_contract.md), [`survkit_validate_method()`](https://max578.github.io/survkit/reference/survkit_validate_method.md) |
+| Composition | `as_orchestra_manifest()` methods (results written as manifests with a hash of their numbers; needs orchestraManifest), [`as_survkit_manifest()`](https://max578.github.io/survkit/reference/as_survkit_manifest.md) and [`survkit_manifest()`](https://max578.github.io/survkit/reference/survkit_manifest.md) (draws of parameters and predicted survival) |
+| Refusals | [`survkit_refusal()`](https://max578.github.io/survkit/reference/survkit_refusal.md), [`is_survkit_refusal()`](https://max578.github.io/survkit/reference/is_survkit_refusal.md) (the result returned when a method cannot give an estimate, and a test for it) |
+
+[`survkit_methods()`](https://max578.github.io/survkit/reference/survkit_methods.md)
+lists the registered methods: Kaplan-Meier, Cox and ridge-penalised Cox;
+exponential, Weibull, gamma, generalised gamma, Gompertz, log-normal and
+log-logistic accelerated failure time models; Royston-Parmar splines;
+mixture cure; shared frailty; Fine-Gray and cause-specific hazards for
+competing risks; Andersen-Gill for recurrent events; and
+interval-censored regression.
 
 ## Related packages
 
-- [survival](https://CRAN.R-project.org/package=survival) holds the core
-  routines: `Surv` objects, Kaplan-Meier and Aalen-Johansen curves, Cox
-  models and parametric accelerated failure time models.
+- [survival](https://CRAN.R-project.org/package=survival) provides
+  `Surv` objects, Kaplan-Meier and Aalen-Johansen curves, Cox models and
+  parametric accelerated failure time models.
 - [flexsurv](https://CRAN.R-project.org/package=flexsurv) fits flexible
   parametric survival models, including Royston-Parmar splines and any
   user-defined distribution, and parametric multi-state models.
@@ -51,126 +144,28 @@ It stands alone — siblings are optional (`Suggests`, behind
   modelling interface.
 
 survkit fits its models with survival and, when installed, flexsurv,
-cmprsk, coxme, flexsurvcure and icenReg, and returns every fit in one
-object type. It then compares the same question across methods, warns
-when there are too few events for the model, and reports restricted mean
-survival, cumulative incidence and prediction scores through one set of
-functions.
+flexsurvcure, coxme and icenReg, and adds arm contrasts, competing-risks
+contrasts, pseudo-observation regression and simulation.
 
-## Install
+## Citation
 
-``` r
+`citation("survkit")` gives:
 
-# from a local clone
-devtools::install("survkit")
-```
+> Moldovan, M. (2026). survkit: Survival Models, Standardised Contrasts
+> and Pseudo-Observations. R package version 0.2.2.
+> <https://github.com/max578/survkit>
 
-`survival` is the only modelling dependency; `flexsurv`, `cmprsk`,
-`coxme`, `flexsurvcure` and `icenReg` are optional backends, pulled only
-when a method needs them.
+## References
 
-## Quick start
-
-``` r
-
-library(survkit)
-
-# what can it fit?
-survkit_methods()
-
-# a Weibull accelerated-failure-time model
-fit <- survkit(survival::Surv(time, status) ~ age + sex, survival::lung,
-               method = "weibull")
-fit
-survkit_tidy(fit)                      # estimates, ratios, CIs
-survkit_curve(fit, times = c(100, 300, 500))
-
-# Cox proportional hazards on the same data
-cox <- survkit(survival::Surv(time, status) ~ age + sex, survival::lung,
-               method = "cox")
-
-# competing risks (Fine-Gray subdistribution hazard)
-# event is a factor: first level = censoring
-mg <- survival::mgus2
-mg$etime <- with(mg, ifelse(pstat == 1, ptime, futime))
-mg$event <- with(mg, factor(ifelse(pstat == 1, "pcm",
-                            ifelse(death == 1, "death", "censor")),
-                            levels = c("censor", "pcm", "death")))
-survkit(survival::Surv(etime, event) ~ age + sex, mg, method = "fine_gray",
-        cause = "pcm")
-```
-
-## The small-sample gate
-
-Survival models identify from *events*, not rows.
-[`survkit()`](https://max578.github.io/survkit/reference/survkit.md)
-runs an events-per-variable check on every fit and warns when a model is
-under-powered, so you can simplify, penalise, or abstain rather than
-trust over-fit estimates:
-
-``` r
-
-small_data <- survival::lung[1:25, ]
-survkit_power(survival::Surv(time, status) ~ age + sex + ph.ecog, small_data)
-#> $verdict        "underpowered"
-#> $events_per_variable  7.3
-```
-
-## Triangulate across methods
-
-Fit the same question under several methods and let their disagreement
-flag a model worth a closer look:
-
-``` r
-
-survkit_triangulate(survival::Surv(time, status) ~ age + sex, survival::lung,
-                    methods = c("weibull", "cox", "km"), tau = 500)
-#> <survkit_triangulation> methods: weibull, cox, km
-#>   restricted mean at tau = 500
-#>    method tau     rmst
-#>   weibull 500 311.6
-#>       cox 500 312.7
-#>        km 500 310.3
-#>   verdict: agreement -- methods concur within threshold
-```
-
-## Decision-relevant summaries
-
-``` r
-
-fit <- survkit(survival::Surv(time, status) ~ age, survival::lung, method = "km")
-survkit_rmst(fit, tau = 365)                 # restricted mean survival time
-survkit_score(cox, survival::lung, times = c(200, 400, 600))  # C-index, Brier, IPA
-```
-
-## Extending it
-
-A new estimator is one registry call — no change to
-[`survkit()`](https://max578.github.io/survkit/reference/survkit.md):
-
-``` r
-
-survkit_register("my_method", kind = "parametric", backend = "somepkg",
-                 fit = function(formula, data, ...) {
-                   raw <- somepkg::fit(formula, data, ...)
-                   list(raw = raw, coef = coef(raw), vcov = vcov(raw),
-                        loglik = as.numeric(logLik(raw)),
-                        n = nrow(data), n_events = NA_integer_,
-                        kind = "parametric", backend = "somepkg")
-                 })
-```
+Andersen, P. K., Hansen, M. G., & Klein, J. P. (2004). Regression
+analysis of restricted mean survival time based on pseudo-observations.
+*Lifetime Data Analysis*, 10(4), 335-350.
+<https://doi.org/10.1007/s10985-004-4771-0>
 
 ## Contributing
 
 Bug reports and suggestions are welcome through the [issue
 tracker](https://github.com/max578/survkit/issues).
-
-## Citation
-
-``` r
-
-citation("survkit")
-```
 
 ## Licence
 

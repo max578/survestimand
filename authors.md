@@ -10,14 +10,14 @@
 Source:
 [`inst/CITATION`](https://github.com/max578/survkit/blob/main/inst/CITATION)
 
-Moldovan, M. (2026). survkit: A Unified, Extensible Toolkit for
-Time-to-Event Analysis. R package version 0.2.1.
+Moldovan, M. (2026). survkit: Survival Models, Standardised Contrasts
+and Pseudo-Observations. R package version 0.2.2.
 https://github.com/max578/survkit
 
     @Manual{,
-      title = {{survkit}: A Unified, Extensible Toolkit for Time-to-Event Analysis},
+      title = {{survkit}: Survival Models, Standardised Contrasts and Pseudo-Observations},
       author = {Max Moldovan},
       year = {2026},
-      note = {R package version 0.2.1},
+      note = {R package version 0.2.2},
       url = {https://github.com/max578/survkit},
     }
