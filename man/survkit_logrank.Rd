@@ -51,5 +51,8 @@ arising in its consideration. \emph{Cancer Chemotherapy Reports} 1966; 50(3):
 }
 \seealso{
 \code{\link[=survkit_ph_check]{survkit_ph_check()}} for the proportional-hazards check.
+
+Other estimands-and-tests:
+\code{\link[=survkit_ph_check]{survkit_ph_check()}}
 }
 \concept{estimands-and-tests}
