@@ -1,8 +1,72 @@
-# survkit (development version)
+# survkit 0.2.0
+
+The causal survival estimands arrive: arm contrasts that do not rest on
+proportional hazards, competing risks, pseudo-observations, and planted data
+with known truths. Every new function is tested against a reference survkit
+did not produce (survival's own estimators, closed forms, or a second route).
+
+## Breaking changes
+
+* `survkit_triangulate()` now compares every method on one estimand. With
+  `newdata = NULL` the model-based fits are standardised over the sample and
+  compared with the marginal Kaplan-Meier estimate; with a one-row `newdata`
+  the comparison is conditional and Kaplan-Meier is dropped with a warning.
+  In 0.1.0 Weibull was evaluated at the covariate means (0/1 columns at their
+  mean), Cox with 0/1 columns at 0, and Kaplan-Meier marginally, so the flag
+  fired on correctly specified models (false-flag rate 0.72 at log hazard
+  ratio -1 in the diagnosis design; 0.000 now). `threshold` now counts
+  standard errors of the Kaplan-Meier estimate (default 2) instead of a
+  relative spread (0.10). The result gains `estimand`, and the disagreement
+  table gains `scale_se` and `spread_se`. The flag rarely fires on
+  misspecified hazards either, which the help now states.
+
+## New features
+
+* `survkit_logrank()`: the log-rank test, optionally stratified.
+* `survkit_ph_check()`: the Grambsch-Therneau test of proportional hazards
+  for each term, and the hazard ratio in time windows.
+* `survkit_contrast()`: survival at given times and restricted mean survival
+  time (RMST) by arm, and their differences from a reference arm;
+  standardised over the sample for Cox, parametric, spline and cure fits
+  (with the cured-fraction contrast for cure fits), unadjusted for
+  Kaplan-Meier. Intervals by the delta method (Kaplan-Meier) or a seeded
+  bootstrap within arm.
+* `survkit_cr_contrast()`: cumulative incidence of a cause and time lost to
+  it, by arm, from the Aalen-Johansen estimator or standardised from
+  cause-specific Cox models.
+* `survkit_pseudo()`: pseudo-observations for survival, RMST, cumulative
+  incidence and time lost, regressed on arm and covariates with a sandwich
+  (HC0) variance.
+* `survkit_split()` and `survkit_from_hazard_draws()`: a piecewise-exponential
+  Poisson layout, and draws of interval hazards turned into draws of
+  standardised survival, RMST, cumulative incidence and time lost.
+* `survkit_simulate()`: recurrence and death planted on a data set's arms and
+  covariates (piecewise-constant rates, fading and covariate-dependent arm
+  effects, administrative censoring), with each estimand's true value
+  computed by exact integration and by Monte Carlo.
+* `as_orchestra_manifest()` methods (with orchestraManifest installed) for
+  fits, contrasts, triangulations, refusals and the legacy
+  `survkit_manifest`.
+* `survkit_ic()`: AIC and BIC across fits, labelled by likelihood type.
+* `survkit_stack()`: several event types per subject stacked for a marginal
+  Cox model with `strata(etype)` and a cluster identifier.
+* Analysis functions refuse with typed conditions (class
+  `survkit_refusal_<reason>`, `survkit_refusal`, `orchestra_refusal`).
+* New vignette: a worked example on `veteran` and `mgus2`.
+
+## Bug fixes
+
+* `print()` on a `survkit_triangulation` printed a bare list under S7 1.0.0;
+  every S3 print method is now registered against base `print`.
+* `survkit_triangulate()` kept only the first row when a model had only
+  factor covariates; standardisation removes the case.
+
+## Other changes
 
 * The package has a logo.
 * README lists related packages and carries an r-universe badge.
 * CI runs lintr (report-only).
+* Suggests gains orchestraManifest (from max578.r-universe.dev) and sandwich.
 
 # survkit 0.1.0
 

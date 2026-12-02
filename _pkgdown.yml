@@ -17,10 +17,29 @@ reference:
   contents:
   - survkit_rmst
   - survkit_cuminc
+- title: Arm contrasts and tests
+  desc: Effects of assignment, competing risks and the trial's tests.
+  contents:
+  - survkit_contrast
+  - survkit_cr_contrast
+  - survkit_pseudo
+  - survkit_logrank
+  - survkit_ph_check
+- title: Piecewise-exponential models
+  desc: From a Poisson layout to standardised survival quantities.
+  contents:
+  - survkit_split
+  - survkit_from_hazard_draws
+- title: Simulation
+  desc: Planted data with known truths.
+  contents:
+  - survkit_simulate
 - title: Triangulation and scoring
   desc: Cross-method consistency checks.
   contents:
   - survkit_triangulate
+  - survkit_ic
+  - survkit_stack
   - survkit_score
   - survkit_power
 - title: The method registry
@@ -33,6 +52,7 @@ reference:
 - title: Composition
   desc: Emission to the ensemble-manifest contract.
   contents:
+  - as_orchestra_manifest.survkit
   - as_survkit_manifest
   - survkit_manifest
 - title: Refusals

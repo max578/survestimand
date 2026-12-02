@@ -1,6 +1,6 @@
 Package: survkit
 Title: A Unified, Extensible Toolkit for Time-to-Event Analysis
-Version: 0.1.0.9000
+Version: 0.2.0
 Authors@R:
     person("Max", "Moldovan", email = "max.moldovan@gmail.com",
            role = c("aut", "cre"),
@@ -11,13 +11,18 @@ Description: One clean interface over the established survival stack
     non-parametric Kaplan-Meier baseline), driven by an extensible method
     registry so new estimators slot in without an API change. Fits return a
     single typed object with consistent prediction, summary and tidying methods.
-    On top of the fits sit the value layer: cross-method triangulation that
-    reads disagreement as a misspecification signal, restricted mean survival
-    time and cumulative incidence, inverse-probability-of-censoring-weighted
-    predictive scoring, a small-sample power gate that abstains when events are
-    too few to identify the model, a registry conformance contract, and an
-    optional emitter to an ensemble-manifest contract for composition with a
-    wider analytics stack.
+    On top of the fits sit the estimands of a randomised comparison: arm
+    contrasts of survival and restricted mean survival time, standardised over
+    the sample or from Kaplan-Meier; cumulative incidence and time lost to a
+    cause; pseudo-observation regression (Andersen, Hansen and Klein 2004
+    <doi:10.1007/s10985-004-4771-0>); the log-rank test and the
+    proportional-hazards check; piecewise-exponential draws turned into
+    standardised quantities; and simulated illness-death data with known true
+    values. Further: cross-method triangulation on one estimand,
+    inverse-probability-of-censoring-weighted predictive scoring, a
+    small-sample power gate that abstains when events are too few, a registry
+    conformance contract, and optional result manifests for composition with
+    a wider analytics stack.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-AU
