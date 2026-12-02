@@ -1,3 +1,9 @@
+# survkit 0.2.1
+
+* DESCRIPTION gains `Remotes: max578/orchestraManifest`, so installers that
+  resolve Suggests from GitHub (pak, remotes) find the orchestraManifest
+  package. No change to code, tests or results; 0.2.0's estimates stand.
+
 # survkit 0.2.0
 
 The causal survival estimands arrive: arm contrasts that do not rest on
