@@ -93,19 +93,84 @@
 }
 
 # Ridge-penalised Cox (survival): shrinkage for the few-events regime, where the
-# unpenalised partial-likelihood estimates are unreliable. Every predictor enters
-# a single `survival::ridge()` term with a shared penalty; larger `theta` shrinks
-# harder. Dependency-free -- it is still the survival package.
+# unpenalised partial-likelihood estimates are unreliable. The penalised terms
+# enter one `survival::ridge()` term with a shared penalty; larger `theta`
+# shrinks harder. A factor, character or logical term becomes one
+# treatment-contrast column per non-reference level, with the levels fixed at
+# fit time so prediction on new data keeps the coding. `strata()`, `cluster()`
+# and `offset()` terms stay outside the penalty.
 .survkit_fit_cox_ridge <- function(formula, data, theta = 1, ...) {
-  labels <- attr(stats::terms(formula), "term.labels")
-  if (length(labels) == 0L) {
-    stop("cox_ridge needs at least one predictor to penalise.", call. = FALSE)
+  tt <- stats::terms(formula)
+  labels <- attr(tt, "term.labels")
+  special <- grepl("^(survival::)?(strata|cluster)\\(", labels)
+  penalised <- labels[!special]
+  if (length(penalised) == 0L) {
+    .survkit_refuse("not_supported",
+                    "cox_ridge needs at least one predictor to penalise.")
   }
-  rhs <- sprintf("survival::ridge(%s, theta = %g)",
-                 paste(labels, collapse = ", "), theta)
-  fit_formula <- stats::reformulate(rhs, response = deparse(formula[[2L]]))
+  if (any(grepl(":", penalised, fixed = TRUE))) {
+    .survkit_refuse("not_supported", "cox_ridge does not take interaction ",
+                    "terms; write the product as a column of `data`.")
+  }
+
+  # Column spec per penalised term, read from the fitting data ----------------
+  env <- environment(formula) %||% parent.frame()
+  spec <- lapply(penalised, function(lab) {
+    x <- eval(str2lang(lab), data, env)
+    if (is.matrix(x)) {
+      .survkit_refuse("not_supported", "cox_ridge takes one column per ",
+                      "term; `", lab, "` gives a matrix.")
+    }
+    lev <- if (is.factor(x)) {
+      levels(x)
+    } else if (is.character(x) || is.logical(x)) {
+      sort(unique(as.character(x[!is.na(x)])))
+    }
+    list(label = lab, levels = lev)
+  })
+  design_names <- unlist(lapply(spec, function(s) {
+    if (is.null(s$levels)) s$label else paste0(s$label, s$levels[-1L])
+  }))
+
+  # Fit, with the design builder bound in the formula's environment ----------
+  fit_env <- new.env(parent = env)
+  fit_env$.survkit_rx <- .survkit_ridge_design(spec)
+  offsets <- vapply(attr(tt, "variables")[-1L][attr(tt, "offset")],
+                    deparse1, character(1L))
+  rhs <- c(sprintf("survival::ridge(.survkit_rx(%s), theta = %g)",
+                   paste(penalised, collapse = ", "), theta),
+           labels[special], offsets)
+  fit_formula <- stats::reformulate(rhs, response = formula[[2L]],
+                                    env = fit_env)
   raw <- survival::coxph(fit_formula, data = data, model = TRUE, ...)
-  .survkit_normalise(raw, "cox", "survival", formula, data, ratio_type = "HR")
+  out <- .survkit_normalise(raw, "cox", "survival", formula, data,
+                            ratio_type = "HR")
+  names(out$coef) <- design_names
+  dimnames(out$vcov) <- list(design_names, design_names)
+  out
+}
+
+# The design builder `cox_ridge` places inside `survival::ridge()`: called with
+# the evaluated penalised terms, it returns their columns, factors expanded
+# against the levels recorded in `spec`. A level absent from `spec` is an error.
+.survkit_ridge_design <- function(spec) {
+  function(...) {
+    vals <- list(...)
+    cols <- Map(function(x, s) {
+      if (is.null(s$levels)) {
+        return(matrix(as.numeric(x), ncol = 1L))
+      }
+      f <- factor(as.character(x), levels = s$levels)
+      if (anyNA(f[!is.na(x)])) {
+        stop("`", s$label, "` has a level not seen in the fitting data.",
+             call. = FALSE)
+      }
+      vapply(s$levels[-1L], function(l) as.numeric(f == l),
+             numeric(length(x)))
+    }, vals, spec)
+    m <- do.call(cbind, cols)
+    matrix(m, nrow = length(vals[[1L]]))
+  }
 }
 
 # Kaplan-Meier survival and Nelson-Aalen cumulative hazard (survival): a
