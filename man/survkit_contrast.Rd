@@ -100,6 +100,7 @@ Truncated Data}, 2nd edition. Springer, 2003.
 the pseudo-observation estimator.
 
 Other estimands-and-tests:
+\code{\link[=survkit_cr_contrast]{survkit_cr_contrast()}},
 \code{\link[=survkit_logrank]{survkit_logrank()}},
 \code{\link[=survkit_ph_check]{survkit_ph_check()}}
 }

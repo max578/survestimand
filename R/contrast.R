@@ -381,6 +381,10 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
     arms$conf_low <- arms$conf_high <- NA_real_
     con$se <- con$conf_low <- con$conf_high <- NA_real_
   }
+  arms <- arms[, c("estimand", "time", "arm", "estimate", "se", "conf_low",
+                   "conf_high")]
+  con <- con[, c("estimand", "time", "arm", "reference", "estimate", "se",
+                 "conf_low", "conf_high")]
   rownames(arms) <- rownames(con) <- NULL
   structure(list(arms = arms, contrasts = con, interval = interval,
                  n_boot = if (is.null(boot)) NA_integer_ else boot$n_boot,
