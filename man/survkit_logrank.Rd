@@ -54,6 +54,8 @@ arising in its consideration. \emph{Cancer Chemotherapy Reports} 1966; 50(3):
 
 Other estimands-and-tests:
 \code{\link[=survkit_contrast]{survkit_contrast()}},
-\code{\link[=survkit_ph_check]{survkit_ph_check()}}
+\code{\link[=survkit_cr_contrast]{survkit_cr_contrast()}},
+\code{\link[=survkit_ph_check]{survkit_ph_check()}},
+\code{\link[=survkit_pseudo]{survkit_pseudo()}}
 }
 \concept{estimands-and-tests}

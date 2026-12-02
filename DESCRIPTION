@@ -37,7 +37,8 @@ Suggests:
     MASS,
     testthat (>= 3.0.0),
     knitr,
-    rmarkdown
+    rmarkdown,
+    sandwich
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 URL: https://github.com/max578/survkit, https://max578.github.io/survkit/

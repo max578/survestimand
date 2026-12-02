@@ -102,6 +102,7 @@ the pseudo-observation estimator.
 Other estimands-and-tests:
 \code{\link[=survkit_cr_contrast]{survkit_cr_contrast()}},
 \code{\link[=survkit_logrank]{survkit_logrank()}},
-\code{\link[=survkit_ph_check]{survkit_ph_check()}}
+\code{\link[=survkit_ph_check]{survkit_ph_check()}},
+\code{\link[=survkit_pseudo]{survkit_pseudo()}}
 }
 \concept{estimands-and-tests}
