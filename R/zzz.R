@@ -11,7 +11,16 @@
   # against the local generic rather than base's -- the method never
   # dispatches for a caller in another environment. Register explicitly
   # against base's table so print.survkit_refusal is found from anywhere.
-  registerS3method("print", "survkit_refusal", print.survkit_refusal,
-                    envir = baseenv())
+  # The same holds for every S3 print method in the package, including
+  # print.survkit_triangulation, which 0.1.0 left unregistered (its output
+  # printed as a bare list).
+  for (cls in .survkit_s3_print_classes) {
+    registerS3method("print", cls, get(paste0("print.", cls)),
+                     envir = baseenv())
+  }
   invisible(NULL)
 }
+
+# Classes with an S3 print method, registered against base's print in .onLoad.
+.survkit_s3_print_classes <- c("survkit_refusal", "survkit_triangulation",
+                               "survkit_logrank")
