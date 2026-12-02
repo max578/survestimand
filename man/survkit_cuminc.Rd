@@ -41,10 +41,12 @@ subdistribution hazard.
 Other model-fitting:
 \code{\link[=is_survkit_refusal]{is_survkit_refusal()}},
 \code{\link[=survkit]{survkit()}},
+\code{\link[=survkit_ic]{survkit_ic()}},
 \code{\link[=survkit_power]{survkit_power()}},
 \code{\link[=survkit_refusal]{survkit_refusal()}},
 \code{\link[=survkit_rmst]{survkit_rmst()}},
 \code{\link[=survkit_score]{survkit_score()}},
+\code{\link[=survkit_stack]{survkit_stack()}},
 \code{\link[=survkit_triangulate]{survkit_triangulate()}}
 }
 \concept{model-fitting}
