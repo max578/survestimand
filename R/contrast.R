@@ -235,52 +235,62 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
     } else {
       rep(l, nrow(d))
     }
-    out <- NULL
-    if (identical(fit@kind, "cox")) {
-      sf <- survival::survfit(fit@fit, newdata = d)
-      smat <- matrix(sf$surv, nrow = length(sf$time))
-      sbar <- rowMeans(smat)
-      if (!is.null(times)) {
-        st <- c(1, sbar)[findInterval(times, sf$time) + 1L]
-        out <- rbind(out, data.frame(estimand = "survival", time = times,
-                                     estimate = st))
-      }
-      if (!is.null(tau)) {
-        k <- sf$time <= tau
-        area <- sum(diff(c(0, sf$time[k], tau)) * c(1, sbar[k]))
-        out <- rbind(out, data.frame(estimand = "rmst", time = tau,
-                                     estimate = area))
-      }
-    } else {
-      if (!is.null(times)) {
-        s <- summary(fit@fit, newdata = d, t = times, type = "survival",
-                     ci = FALSE)
-        st <- rowMeans(matrix(vapply(s, function(z) z$est, numeric(length(times))),
-                              nrow = length(times)))
-        out <- rbind(out, data.frame(estimand = "survival", time = times,
-                                     estimate = st))
-      }
-      if (!is.null(tau)) {
-        r <- summary(fit@fit, newdata = d, t = tau, type = "rmst", ci = FALSE)
-        out <- rbind(out, data.frame(estimand = "rmst", time = tau,
-                                     estimate = mean(vapply(r, function(z) z$est,
-                                                            numeric(1)))))
-      }
-      if (cure) {
-        if (!identical(fit@fit$dlist$location, "theta")) {
-          .survkit_refuse("not_supported", "the cure fit's location parameter ",
-                          "is not the cured fraction `theta`.")
-        }
-        th <- stats::predict(fit@fit, newdata = d, type = "link")[[".pred_link"]]
-        out <- rbind(out, data.frame(estimand = "cured_fraction", time = Inf,
-                                     estimate = mean(th)))
-      }
-    }
+    out <- .survkit_std_one(fit, d, times, tau, cure)
     out$arm <- as.character(l)
     out
   })
   out <- do.call(rbind, rows)
   out$estimand <- as.character(out$estimand)
+  out
+}
+
+# Survival at `times`, RMST to `tau` (and the cured fraction) of a model fit,
+# averaged over the rows of `d`.
+.survkit_std_one <- function(fit, d, times, tau, cure = FALSE) {
+  out <- NULL
+  if (fit@kind %in% c("cox", "competing", "recurrent", "frailty")) {
+    if (!inherits(fit@fit, "coxph")) {
+      .survkit_refuse("not_supported", "standardisation needs a coxph fit.")
+    }
+    sf <- survival::survfit(fit@fit, newdata = d)
+    sbar <- rowMeans(matrix(sf$surv, nrow = length(sf$time)))
+    if (!is.null(times)) {
+      out <- rbind(out, data.frame(
+        estimand = "survival", time = times,
+        estimate = c(1, sbar)[findInterval(times, sf$time) + 1L]))
+    }
+    if (!is.null(tau)) {
+      k <- sf$time <= tau
+      out <- rbind(out, data.frame(
+        estimand = "rmst", time = tau,
+        estimate = sum(diff(c(0, sf$time[k], tau)) * c(1, sbar[k]))))
+    }
+    return(out)
+  }
+  # A covariate-free flexsurv fit has one curve; it takes no newdata.
+  if (length(attr(stats::terms(fit@formula), "term.labels")) == 0L) d <- NULL
+  if (!is.null(times)) {
+    s <- summary(fit@fit, newdata = d, t = times, type = "survival", ci = FALSE)
+    st <- rowMeans(matrix(vapply(s, function(z) z$est, numeric(length(times))),
+                          nrow = length(times)))
+    out <- rbind(out, data.frame(estimand = "survival", time = times,
+                                 estimate = st))
+  }
+  if (!is.null(tau)) {
+    r <- summary(fit@fit, newdata = d, t = tau, type = "rmst", ci = FALSE)
+    out <- rbind(out, data.frame(estimand = "rmst", time = tau,
+                                 estimate = mean(vapply(r, function(z) z$est,
+                                                        numeric(1)))))
+  }
+  if (cure) {
+    if (!identical(fit@fit$dlist$location, "theta")) {
+      .survkit_refuse("not_supported", "the cure fit's location parameter ",
+                      "is not the cured fraction `theta`.")
+    }
+    th <- stats::predict(fit@fit, newdata = d, type = "link")[[".pred_link"]]
+    out <- rbind(out, data.frame(estimand = "cured_fraction", time = Inf,
+                                 estimate = mean(th)))
+  }
   out
 }
 
