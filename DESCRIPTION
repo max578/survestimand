@@ -1,28 +1,29 @@
 Package: survkit
-Title: A Unified, Extensible Toolkit for Time-to-Event Analysis
+Title: Survival Models, Standardised Contrasts and Pseudo-Observations
 Version: 0.2.1
 Authors@R:
     person("Max", "Moldovan", email = "max.moldovan@gmail.com",
            role = c("aut", "cre"),
            comment = c(ORCID = "0000-0001-9680-8474"))
-Description: One clean interface over the established survival stack
-    (parametric accelerated-failure-time models, Cox proportional hazards,
-    competing risks, recurrent events, frailty, flexible splines and a
-    non-parametric Kaplan-Meier baseline), driven by an extensible method
-    registry so new estimators slot in without an API change. Fits return a
-    single typed object with consistent prediction, summary and tidying methods.
-    On top of the fits sit the estimands of a randomised comparison: arm
-    contrasts of survival and restricted mean survival time, standardised over
-    the sample or from Kaplan-Meier; cumulative incidence and time lost to a
-    cause; pseudo-observation regression (Andersen, Hansen and Klein 2004
-    <doi:10.1007/s10985-004-4771-0>); the log-rank test and the
-    proportional-hazards check; piecewise-exponential draws turned into
-    standardised quantities; and simulated illness-death data with known true
-    values. Further: cross-method triangulation on one estimand,
-    inverse-probability-of-censoring-weighted predictive scoring, a
-    small-sample power gate that abstains when events are too few, a registry
-    conformance contract, and optional result manifests for composition with
-    a wider analytics stack.
+Description: Fits time-to-event models through one interface: Cox
+    proportional hazards and Kaplan-Meier from 'survival', parametric
+    accelerated failure time, spline and cure models from 'flexsurv' and
+    'flexsurvcure', shared frailty from 'coxme', interval-censored regression
+    from 'icenReg', and competing-risks and recurrent-event models. Every fit
+    returns one object type with the same prediction, tidying and summary
+    methods, and new estimators are added through a method registry. From a
+    fit it estimates the quantities a randomised comparison reports: survival
+    and restricted mean survival time (RMST) by arm and their differences,
+    standardised over the sample or from Kaplan-Meier, with delta-method or
+    bootstrap intervals; cumulative incidence of a cause and time lost to it;
+    and pseudo-observation regression (Andersen, Hansen and Klein 2004
+    <doi:10.1007/s10985-004-4771-0>). It also provides the log-rank test, the
+    test of proportional hazards (Grambsch and Therneau 1994
+    <doi:10.1093/biomet/81.3.515>), a piecewise-exponential layout whose
+    hazard draws give standardised survival quantities, simulated
+    illness-death data with known true values, a comparison of several
+    methods on one RMST, and censoring-weighted prediction scores. Fits with
+    too few events per predictor raise a warning or a typed refusal.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-AU

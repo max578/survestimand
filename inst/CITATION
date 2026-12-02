@@ -2,13 +2,13 @@ citHeader("To cite survkit in publications, use:")
 
 bibentry(
   bibtype  = "Manual",
-  title    = "{survkit}: A Unified, Extensible Toolkit for Time-to-Event Analysis",
+  title    = "{survkit}: Survival Models, Standardised Contrasts and Pseudo-Observations",
   author   = person("Max", "Moldovan"),
   year     = "2026",
   note     = sprintf("R package version %s", meta$Version),
   url      = "https://github.com/max578/survkit",
   textVersion = paste0(
-    "Moldovan, M. (2026). survkit: A Unified, Extensible Toolkit for ",
-    "Time-to-Event Analysis. R package version ", meta$Version, ". ",
+    "Moldovan, M. (2026). survkit: Survival Models, Standardised Contrasts ",
+    "and Pseudo-Observations. R package version ", meta$Version, ". ",
     "https://github.com/max578/survkit")
 )
