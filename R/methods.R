@@ -39,15 +39,13 @@ S7::method(logLik, survkit_fit) <- function(object, ...) {
 
 #' Predict from the raw backend fit
 #'
-#' Delegate to `stats::predict()` on the backend object underlying a
-#' [survkit_fit] (e.g. `predict.coxph()`, `predict.survreg()`), passing `...`
-#' straight through. For a backend-independent survival, hazard or quantile
-#' prediction on a common time grid, use [survkit_curve()] instead.
+#' `predict(object, ...)` on a [survkit_fit] calls `stats::predict()` on the
+#' backend fit inside it (e.g. `predict.coxph()`, `predict.survreg()`) and
+#' passes `...` to it unchanged. For a backend-independent survival, hazard or
+#' quantile prediction on a common time grid, use [survkit_curve()] instead.
 #'
 #' @name predict.survkit_fit
 #' @usage NULL
-#' @param object A [survkit_fit].
-#' @param ... Passed to the backend's `predict` method.
 #' @returns Whatever the backend's `predict` method returns.
 #' @examples
 #' fit <- survkit(survival::Surv(time, status) ~ age + sex, survival::lung,

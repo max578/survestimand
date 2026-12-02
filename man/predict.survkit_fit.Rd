@@ -3,19 +3,14 @@
 \name{predict.survkit_fit}
 \alias{predict.survkit_fit}
 \title{Predict from the raw backend fit}
-\arguments{
-\item{object}{A \link{survkit_fit}.}
-
-\item{...}{Passed to the backend's \code{predict} method.}
-}
 \value{
 Whatever the backend's \code{predict} method returns.
 }
 \description{
-Delegate to \code{stats::predict()} on the backend object underlying a
-\link{survkit_fit} (e.g. \code{predict.coxph()}, \code{predict.survreg()}), passing \code{...}
-straight through. For a backend-independent survival, hazard or quantile
-prediction on a common time grid, use \code{\link[=survkit_curve]{survkit_curve()}} instead.
+\code{predict(object, ...)} on a \link{survkit_fit} calls \code{stats::predict()} on the
+backend fit inside it (e.g. \code{predict.coxph()}, \code{predict.survreg()}) and
+passes \code{...} to it unchanged. For a backend-independent survival, hazard or
+quantile prediction on a common time grid, use \code{\link[=survkit_curve]{survkit_curve()}} instead.
 }
 \examples{
 fit <- survkit(survival::Surv(time, status) ~ age + sex, survival::lung,
