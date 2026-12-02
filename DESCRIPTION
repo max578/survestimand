@@ -36,7 +36,6 @@ Imports:
     survival
 Suggests:
     flexsurv,
-    cmprsk,
     coxme,
     flexsurvcure,
     icenReg,

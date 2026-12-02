@@ -62,7 +62,7 @@ jobs:
           use-public-rspm: true
       # Hard dependencies only for the modelling backends, plus the test and
       # vignette tooling so the suite runs and skips the absent backends. The
-      # optional backends (flexsurv, cmprsk, coxme, flexsurvcure, icenReg) are
+      # optional backends (flexsurv, coxme, flexsurvcure, icenReg) are
       # deliberately not installed: this job proves they are truly optional.
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
