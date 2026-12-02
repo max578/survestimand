@@ -202,12 +202,49 @@ The quantities a decision turns on.
 - [`survkit_cuminc()`](https://max578.github.io/survkit/reference/survkit_cuminc.md)
   : Compute cumulative incidence for competing risks
 
+## Arm contrasts and tests
+
+Effects of assignment, competing risks and the trial’s tests.
+
+- [`survkit_contrast()`](https://max578.github.io/survkit/reference/survkit_contrast.md)
+  : Contrast survival and restricted mean survival between arms
+- [`survkit_cr_contrast()`](https://max578.github.io/survkit/reference/survkit_cr_contrast.md)
+  : Contrast cumulative incidence and time lost to a cause between arms
+- [`survkit_pseudo()`](https://max578.github.io/survkit/reference/survkit_pseudo.md)
+  : Pseudo-observation regression for an arm contrast
+- [`survkit_logrank()`](https://max578.github.io/survkit/reference/survkit_logrank.md)
+  : Log-rank test, optionally stratified
+- [`survkit_ph_check()`](https://max578.github.io/survkit/reference/survkit_ph_check.md)
+  : Check proportional hazards for a Cox fit
+
+## Piecewise-exponential models
+
+From a Poisson layout to standardised survival quantities.
+
+- [`survkit_split()`](https://max578.github.io/survkit/reference/survkit_split.md)
+  : Split follow-up into intervals for a piecewise-exponential Poisson
+  fit
+- [`survkit_from_hazard_draws()`](https://max578.github.io/survkit/reference/survkit_from_hazard_draws.md)
+  : Standardised survival quantities from draws of piecewise-exponential
+  hazards
+
+## Simulation
+
+Planted data with known truths.
+
+- [`survkit_simulate()`](https://max578.github.io/survkit/reference/survkit_simulate.md)
+  : Simulate recurrence and death with known causal truths
+
 ## Triangulation and scoring
 
 Cross-method consistency checks.
 
 - [`survkit_triangulate()`](https://max578.github.io/survkit/reference/survkit_triangulate.md)
   : Triangulate a survival question across methods
+- [`survkit_ic()`](https://max578.github.io/survkit/reference/survkit_ic.md)
+  : Compare fits by AIC and BIC
+- [`survkit_stack()`](https://max578.github.io/survkit/reference/survkit_stack.md)
+  : Stack several event types per subject for a marginal Cox model
 - [`survkit_score()`](https://max578.github.io/survkit/reference/survkit_score.md)
   : Score a fit's predictions
 - [`survkit_power()`](https://max578.github.io/survkit/reference/survkit_power.md)
@@ -230,6 +267,8 @@ The extension point and its contract.
 
 Emission to the ensemble-manifest contract.
 
+- [`as_orchestra_manifest.survkit`](https://max578.github.io/survkit/reference/as_orchestra_manifest.survkit.md)
+  : Emit survkit results as orchestra manifests
 - [`as_survkit_manifest()`](https://max578.github.io/survkit/reference/as_survkit_manifest.md)
   : Emit an ensemble manifest from a fitted model
 - [`survkit_manifest()`](https://max578.github.io/survkit/reference/survkit_manifest.md)
@@ -248,5 +287,7 @@ The typed result returned when a method declines to answer.
 
 ### All vignettes
 
+- [Arm contrasts, competing risks and manifests: a worked
+  example](https://max578.github.io/survkit/articles/orchestra-exemplar.md):
 - [Getting started with
   survkit](https://max578.github.io/survkit/articles/survkit.md):

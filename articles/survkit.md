@@ -341,10 +341,10 @@ tri <- survkit_triangulate(survival::Surv(time, status) ~ age + sex,
                            survival::lung,
                            methods = c("weibull", "cox", "km"), tau = 500)
 tri$rmst
-#>    method tau     rmst
-#> 1 weibull 500 311.5567
-#> 2     cox 500 312.7260
-#> 3      km 500 310.3344
+#>    method tau     rmst estimand
+#> 1 weibull 500 309.7616 marginal
+#> 2     cox 500 310.8768 marginal
+#> 3      km 500 310.3344 marginal
 tri$flagged
 #> [1] FALSE
 ```
