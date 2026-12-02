@@ -64,6 +64,7 @@ on weighted residuals. \emph{Biometrika} 1994; 81(3): 515-526.
 \code{\link[=survkit_logrank]{survkit_logrank()}}.
 
 Other estimands-and-tests:
+\code{\link[=survkit_contrast]{survkit_contrast()}},
 \code{\link[=survkit_logrank]{survkit_logrank()}}
 }
 \concept{estimands-and-tests}
