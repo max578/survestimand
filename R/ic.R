@@ -119,8 +119,8 @@ survkit_stack <- function(data, events, id = NULL) {
   keep <- setdiff(names(data), unlist(events))
   clash <- intersect(keep, c("etype", "time", "status"))
   if (length(clash)) {
-    .survkit_refuse("name_clash", "`data` already has the column(s) ",
-                    paste(clash, collapse = ", "), " that the stacked data adds.")
+    .survkit_refuse("name_clash", "`data` already has columns that the stacked ",
+                    "data adds: ", paste(clash, collapse = ", "), ".")
   }
   parts <- lapply(names(events), function(e) {
     data.frame(data[keep], etype = e, time = data[[events[[e]][1L]]],

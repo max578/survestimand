@@ -1,10 +1,6 @@
 # -- Log-rank test ------------------------------------------------------------
-# The trial's own comparison: observed against expected events in each group,
-# summed over the distinct event times (Mantel 1966; Peto & Peto 1972), with an
-# optional stratification in which the observed-minus-expected vectors and their
-# hypergeometric variances are summed over strata before the quadratic form.
-# Written from the formula, not by calling survival::survdiff, so the test suite
-# can check it against survdiff as an independent reference.
+# Written from the formula, not through survival::survdiff, so survdiff can
+# check it.
 
 #' Log-rank test, optionally stratified
 #'

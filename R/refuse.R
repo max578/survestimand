@@ -1,11 +1,6 @@
 # -- Typed refusals for the analysis verbs --------------------------------------
-# The power gate returns its refusal as a value (see abstention.R). The analysis
-# verbs added in 0.2.0 meet a different case: an input that would give a number
-# with no defined meaning (Kaplan-Meier asked for a conditional profile, an arm
-# that is not in the model, a horizon past the data). They signal a condition
-# carrying the same classes, so a caller catches it with `tryCatch()` and
-# recognises it with [is_survkit_refusal()], and the orchestra emitter turns it
-# into an abstained manifest.
+# Signalled as conditions with the classes of the power-gate refusal, so
+# is_survkit_refusal() and the manifest emitter recognise both.
 
 # Signal a typed refusal. `reason` is a short machine-readable code.
 .survkit_refuse <- function(reason, ...) {

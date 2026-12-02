@@ -352,9 +352,8 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   code
 }
 
-# Build the arms and contrasts tables with intervals. `arms` has estimand,
-# time, arm, estimate, se (delta SEs or NA); `boot` is NULL or the bootstrap
-# result whose columns follow the rows of `arms`.
+# Arms and contrasts tables with intervals; the columns of `boot$mat` follow
+# the rows of `arms`.
 .survkit_finish_contrast <- function(arms, lv, interval, conf_level, boot = NULL) {
   z <- stats::qnorm(1 - (1 - conf_level) / 2)
   alpha <- (1 - conf_level) / 2
