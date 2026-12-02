@@ -46,6 +46,8 @@ Suggests:
     sandwich,
     orchestraManifest (>= 0.2.0)
 Config/testthat/edition: 3
+Remotes:
+    max578/orchestraManifest
 Additional_repositories: https://max578.r-universe.dev
 VignetteBuilder: knitr
 URL: https://github.com/max578/survkit, https://max578.github.io/survkit/
