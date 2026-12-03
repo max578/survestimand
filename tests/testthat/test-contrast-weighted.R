@@ -53,3 +53,16 @@ test_that("unit weights give the unweighted standardised contrast", {
     survkit_contrast(a, v, arm = "trt", tau = 300, interval = "none")$arms,
     survkit_contrast(b, v, arm = "trt", tau = 300, interval = "none")$arms)
 })
+
+test_that("frequency-weighted cure standardisation equals the expanded data", {
+  skip_if_not_installed("flexsurvcure")
+  d <- .fx_cure_weighted()
+  de <- d[rep(seq_len(nrow(d)), d$fw), ]
+  a <- survkit(survival::Surv(time, status) ~ x + z, d, method = "cure",
+               weights = fw)
+  b <- survkit(survival::Surv(time, status) ~ x + z, de, method = "cure")
+  ra <- survkit_contrast(a, d, arm = "x", times = 2, tau = 4, interval = "none")
+  rb <- survkit_contrast(b, de, arm = "x", times = 2, tau = 4, interval = "none")
+  expect_true("cured_fraction" %in% ra$arms$estimand)
+  expect_equal(ra$arms$estimate, rb$arms$estimate, tolerance = 1e-6)
+})

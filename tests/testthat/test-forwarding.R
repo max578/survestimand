@@ -114,3 +114,16 @@ test_that("fine_gray refuses caller weights and id", {
     class = "survkit_refusal_not_supported"
   )
 })
+
+test_that("cure weights by column name and by vector equal a direct flexsurvcure call", {
+  skip_if_not_installed("flexsurvcure")
+  d <- .fx_cure_weighted()
+  ref <- flexsurvcure::flexsurvcure(survival::Surv(time, status) ~ x, data = d,
+                                    dist = "weibull", weights = fw)
+  by_name <- survkit(survival::Surv(time, status) ~ x, d, method = "cure",
+                     weights = fw)
+  by_vec <- survkit(survival::Surv(time, status) ~ x, d, method = "cure",
+                    weights = d$fw)
+  expect_equal(coef(by_name@fit), coef(ref), tolerance = 1e-8)
+  expect_equal(coef(by_vec@fit), coef(ref), tolerance = 1e-8)
+})

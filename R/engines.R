@@ -274,9 +274,14 @@
 # discoverable, with an informative error until the backend is installed. The
 # mixture-cure covariate effects mix a cure-fraction logistic with a latency
 # distribution, so no single ratio type is declared.
-.survkit_fit_cure <- function(formula, data, dist = "weibull", ...) {
+.survkit_fit_cure <- function(formula, data, dist = "weibull", weights = NULL,
+                              ...) {
+  # flexsurvcure 1.3.3 takes its starting values from `data` cut to the events
+  # and looks `weights` up again there, so the weights must be a column of
+  # `data` (the call names `.survkit_weights`, which `data` then supplies).
+  if (!is.null(weights)) data$.survkit_weights <- weights
   raw <- .survkit_call_backend(quote(flexsurvcure::flexsurvcure), formula, data,
-                                dist = dist, ...)
+                                dist = dist, weights = weights, ...)
   .survkit_normalise(raw, "cure", "flexsurvcure", formula, data,
                      ratio_type = NA_character_,
                      aux_pars = .survkit_flexsurv_aux(raw))

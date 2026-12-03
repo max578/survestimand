@@ -22,3 +22,19 @@
 .fx_bladder <- function() {
   survival::bladder2
 }
+
+# Mixture cure: a planted cured fraction that rises with `x` and `z`, Weibull
+# latency, uniform censoring, and frequency weights `fw` that depend on `z`, so
+# a weighted average over rows differs from an unweighted one.
+.fx_cure_weighted <- function() {
+  .survkit_with_seed(11L, {
+    n <- 300L
+    x <- stats::rbinom(n, 1L, 0.5)
+    z <- stats::rnorm(n)
+    cured <- stats::rbinom(n, 1L, stats::plogis(-0.5 + x + z)) == 1L
+    t <- ifelse(cured, Inf, stats::rweibull(n, 1.5, 2))
+    cz <- stats::runif(n, 0, 8)
+    data.frame(time = pmin(t, cz), status = as.integer(t <= cz), x = x,
+               z = z, fw = ifelse(z > 0, 3L, 1L))
+  })
+}
