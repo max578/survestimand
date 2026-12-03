@@ -11,12 +11,18 @@
 #' **Standardised (model-based) fits.** For a Cox, parametric, spline or cure
 #' fit, every row of `data` is assigned arm \eqn{a}, its survival curve
 #' \eqn{\hat S(t \mid x_i, a)} is predicted, and the curves are averaged:
-#' \eqn{\hat S_a(t) = n^{-1} \sum_i \hat S(t \mid x_i, a)}. The RMST of arm
+#' \eqn{\hat S_a(t) = n^{-1} \sum_i \hat S(t \mid x_i, a)}. A fit made with
+#' `weights` averages with them,
+#' \eqn{\hat S_a(t) = \sum_i w_i \hat S(t \mid x_i, a) / \sum_i w_i}, so
+#' frequency weights give the contrast of the expanded data and sampling or
+#' inverse-probability weights standardise to the population they describe.
+#' The RMST of arm
 #' \eqn{a} is the area under \eqn{\hat S_a} on \eqn{[0, \tau]}. Under
 #' randomisation these are the survival and RMST the sample would have had if
 #' everyone had been assigned \eqn{a}; their differences are causal effects of
 #' assignment when the model is right. For a cure fit the cured fraction of
-#' each arm, \eqn{n^{-1} \sum_i \hat\pi(x_i, a)}, is contrasted as well.
+#' each arm, \eqn{n^{-1} \sum_i \hat\pi(x_i, a)} (weighted in the same way), is
+#' contrasted as well.
 #'
 #' **Unadjusted (Kaplan-Meier).** For a fit with `method = "km"`, each arm's
 #' Kaplan-Meier curve is computed from `data`, with the fit's `weights`, the
@@ -280,15 +286,21 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
 }
 
 # Survival at `times`, RMST to `tau` (and the cured fraction) of a model fit,
-# averaged over the rows of `d`.
+# averaged over the rows of `d`, with the fit's weights when it has them.
 .survkit_std_one <- function(fit, d, times, tau, cure = FALSE) {
   out <- NULL
+  w <- d$.survkit_w
+  # Average over rows: the columns of `m` (curves), or the elements of `x`.
+  avg_cols <- function(m) {
+    if (is.null(w)) rowMeans(m) else drop(m %*% w) / sum(w)
+  }
+  avg <- function(x) if (is.null(w)) mean(x) else sum(x * w) / sum(w)
   if (fit@kind %in% c("cox", "competing", "recurrent", "frailty")) {
     if (!inherits(fit@fit, "coxph")) {
       .survkit_refuse("not_supported", "standardisation needs a coxph fit.")
     }
     sf <- survival::survfit(fit@fit, newdata = d)
-    sbar <- rowMeans(matrix(sf$surv, nrow = length(sf$time)))
+    sbar <- avg_cols(matrix(sf$surv, nrow = length(sf$time)))
     if (!is.null(times)) {
       out <- rbind(out, data.frame(
         estimand = "survival", time = times,
@@ -303,10 +315,13 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
     return(out)
   }
   # A covariate-free flexsurv fit has one curve; it takes no newdata.
-  if (length(attr(stats::terms(fit@formula), "term.labels")) == 0L) d <- NULL
+  if (length(attr(stats::terms(fit@formula), "term.labels")) == 0L) {
+    d <- NULL
+    w <- NULL
+  }
   if (!is.null(times)) {
     s <- summary(fit@fit, newdata = d, t = times, type = "survival", ci = FALSE)
-    st <- rowMeans(matrix(vapply(s, function(z) z$est, numeric(length(times))),
+    st <- avg_cols(matrix(vapply(s, function(z) z$est, numeric(length(times))),
                           nrow = length(times)))
     out <- rbind(out, data.frame(estimand = "survival", time = times,
                                  estimate = st))
@@ -314,8 +329,8 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   if (!is.null(tau)) {
     r <- summary(fit@fit, newdata = d, t = tau, type = "rmst", ci = FALSE)
     out <- rbind(out, data.frame(estimand = "rmst", time = tau,
-                                 estimate = mean(vapply(r, function(z) z$est,
-                                                        numeric(1)))))
+                                 estimate = avg(vapply(r, function(z) z$est,
+                                                       numeric(1)))))
   }
   if (cure) {
     if (!identical(fit@fit$dlist$location, "theta")) {
@@ -324,7 +339,7 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
     }
     th <- stats::predict(fit@fit, newdata = d, type = "link")[[".pred_link"]]
     out <- rbind(out, data.frame(estimand = "cured_fraction", time = Inf,
-                                 estimate = mean(th)))
+                                 estimate = avg(th)))
   }
   out
 }

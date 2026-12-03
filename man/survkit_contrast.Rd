@@ -61,12 +61,18 @@ Kaplan-Meier fit gives the unadjusted contrast.
 \strong{Standardised (model-based) fits.} For a Cox, parametric, spline or cure
 fit, every row of \code{data} is assigned arm \eqn{a}, its survival curve
 \eqn{\hat S(t \mid x_i, a)} is predicted, and the curves are averaged:
-\eqn{\hat S_a(t) = n^{-1} \sum_i \hat S(t \mid x_i, a)}. The RMST of arm
+\eqn{\hat S_a(t) = n^{-1} \sum_i \hat S(t \mid x_i, a)}. A fit made with
+\code{weights} averages with them,
+\eqn{\hat S_a(t) = \sum_i w_i \hat S(t \mid x_i, a) / \sum_i w_i}, so
+frequency weights give the contrast of the expanded data and sampling or
+inverse-probability weights standardise to the population they describe.
+The RMST of arm
 \eqn{a} is the area under \eqn{\hat S_a} on \eqn{[0, \tau]}. Under
 randomisation these are the survival and RMST the sample would have had if
 everyone had been assigned \eqn{a}; their differences are causal effects of
 assignment when the model is right. For a cure fit the cured fraction of
-each arm, \eqn{n^{-1} \sum_i \hat\pi(x_i, a)}, is contrasted as well.
+each arm, \eqn{n^{-1} \sum_i \hat\pi(x_i, a)} (weighted in the same way), is
+contrasted as well.
 
 \strong{Unadjusted (Kaplan-Meier).} For a fit with \code{method = "km"}, each arm's
 Kaplan-Meier curve is computed from \code{data}, with the fit's \code{weights}, the
