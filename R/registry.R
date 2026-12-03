@@ -87,7 +87,9 @@ survkit_methods <- function() {
   for (nm in names(parametric)) {
     survkit_register(nm, "parametric", "flexsurv",
       fit = .survkit_make_flexsurv(parametric[[nm]]),
-      note = sprintf("parametric AFT, flexsurvreg(dist = '%s')", parametric[[nm]]))
+      note = sprintf("parametric %s, flexsurvreg(dist = '%s')",
+                     if (.survkit_aft_ratio_type(parametric[[nm]]) == "HR") "PH" else "AFT",
+                     parametric[[nm]]))
   }
   survkit_register("spline", "spline", "flexsurv",
     fit = .survkit_fit_spline, note = "Royston-Parmar flexible spline")

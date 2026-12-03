@@ -7,9 +7,10 @@ Authors@R:
            comment = c(ORCID = "0000-0001-9680-8474"))
 Description: Fits time-to-event models through one interface: Cox
     proportional hazards and Kaplan-Meier from 'survival', parametric
-    accelerated failure time, spline and cure models from 'flexsurv' and
-    'flexsurvcure', shared frailty from 'coxme', interval-censored regression
-    from 'icenReg', and competing-risks and recurrent-event models. Every fit
+    (accelerated failure time and proportional hazards), spline and cure
+    models from 'flexsurv' and 'flexsurvcure', shared frailty from 'coxme',
+    interval-censored regression from 'icenReg', competing-risks models, and
+    the Andersen-Gill model for recurrent events. Every fit
     returns one object type with the same prediction, tidying and summary
     methods, and new estimators are added through a method registry. From a
     fit it estimates the quantities a randomised comparison reports: survival
