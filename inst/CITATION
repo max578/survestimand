@@ -1,14 +1,14 @@
-citHeader("To cite survkit in publications, use:")
+citHeader("To cite survestimand in publications, use:")
 
 bibentry(
   bibtype  = "Manual",
-  title    = "{survkit}: Survival Models, Standardised Contrasts and Pseudo-Observations",
+  title    = "{survestimand}: Survival Models, Standardised Contrasts and Pseudo-Observations",
   author   = person("Max", "Moldovan"),
   year     = "2026",
   note     = sprintf("R package version %s", meta$Version),
-  url      = "https://github.com/max578/survkit",
+  url      = "https://github.com/max578/survestimand",
   textVersion = paste0(
-    "Moldovan, M. (2026). survkit: Survival Models, Standardised Contrasts ",
+    "Moldovan, M. (2026). survestimand: Survival Models, Standardised Contrasts ",
     "and Pseudo-Observations. R package version ", meta$Version, ". ",
-    "https://github.com/max578/survkit")
+    "https://github.com/max578/survestimand")
 )

@@ -12,9 +12,9 @@ Fits time-to-event models through one interface: Cox proportional hazards and Ka
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/max578/survkit}
-  \item \url{https://max578.github.io/survkit/}
-  \item Report bugs at \url{https://github.com/max578/survkit/issues}
+  \item \url{https://github.com/max578/survestimand}
+  \item \url{https://max578.github.io/survestimand/}
+  \item Report bugs at \url{https://github.com/max578/survestimand/issues}
 }
 
 }

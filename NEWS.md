@@ -1,3 +1,52 @@
+# survestimand 0.1.0
+
+First release under the new name. It follows survkit 0.2.2, whose entries
+below keep the old names.
+
+## Breaking changes
+
+* The package is renamed from survkit to survestimand. `survkit()` is now
+  `survestimand()`, and every other `survkit_*` function is now `sest_*`
+  (for example `sest_contrast()`, `sest_rmst()`), as are
+  `as_sest_manifest()`, `is_sest_refusal()` and the refusal classes
+  (`sest_refusal_<reason>`). The old names are gone, with no aliases.
+* `survkit_triangulate()` is removed. In simulations with a misspecified
+  model it flagged at most 6.5 % of replicates (0 % at the default
+  threshold), so it did not detect misfit.
+
+## Bug fixes
+
+* `method = "cox_ridge"` codes factors as treatment-contrast dummies.
+  Previously a factor was penalised as a single numeric column.
+* `weights` and `id` are evaluated in `data` and passed to every method.
+  Andersen-Gill no longer picks up an unrelated column called `id`.
+* `subset` is applied before the power check.
+* `method = "cure"` accepts `weights`. `method = "fine_gray"` stops with an
+  error when given `weights` or `id`.
+* Bootstrap intervals from `sest_contrast()` refit each replicate with the
+  original weights, spline `k` and ridge `theta`, which were previously
+  ignored.
+* `sest_contrast()` uses the fit's weights for both Kaplan-Meier and
+  standardised model contrasts, and bootstraps by subject when the fit has
+  an `id`. It stops with an error for counting-process `(start, stop]`
+  responses and for Kaplan-Meier fits stratified by anything other than the
+  arm.
+* `sest_power()` counts model parameters, not formula terms: a 4-level
+  factor counts 3.
+* `sest_power()` and `sest_score()` work on formulas with `strata()` or
+  `cluster()` without attaching survival. Previously the power check
+  returned "unknown" and `sest_score()` failed on stratified Cox fits.
+* `sest_rmst()` for parametric fits gains a `seed` argument and returns a
+  standard error.
+* `as_sest_manifest(seed = )` no longer changes the global random-number
+  state.
+* These cases now stop with a classed error instead of returning a wrong
+  result or an error from the underlying package: `sest_rmst()` and
+  `sest_score()` on competing-risk fits, `sest_ph_check()` on fits with a
+  clustered (robust) variance, `sest_rmst()` and `sest_curve()` on frailty
+  and interval-censored fits, and `weights`, `id` or `subset` passed to
+  `sest_cr_contrast()`.
+
 # survkit 0.2.2
 
 * The README introduces the package as it now stands: installation from

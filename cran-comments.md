@@ -12,10 +12,10 @@
 
 | NOTE | Category | Justification |
 | --- | --- | --- |
-| checking CRAN incoming feasibility ... NOTE: New submission | intrinsic | First submission of survkit. |
+| checking CRAN incoming feasibility ... NOTE: New submission | intrinsic | First submission of survestimand. |
 | checking CRAN incoming feasibility ... NOTE: Unknown, possibly misspelled, fields in DESCRIPTION: 'Remotes' | deferred with reason | The field lets GitHub-based installers find orchestraManifest; it is removed from the submitted tarball. |
 | checking CRAN incoming feasibility ... NOTE: Suggests or Enhances not in mainstream repositories: orchestraManifest | intrinsic | orchestraManifest is optional. It is listed in Additional_repositories (https://max578.r-universe.dev), every use is behind `requireNamespace()`, and the check passes without it. |
-| checking CRAN incoming feasibility ... NOTE: Found the following (possibly) invalid URLs: https://max578.github.io/survkit/ (Status: 404) | deferred with reason | The package website is built to the gh-pages branch and will be served once GitHub Pages is enabled for the repository, before submission. |
+| checking CRAN incoming feasibility ... NOTE: Found the following (possibly) invalid URLs: https://max578.github.io/survestimand/ (Status: 404) | deferred with reason | The package website is built to the gh-pages branch and will be served once GitHub Pages is enabled for the repository, before submission. |
 
 The check without optional backends gave the same result plus one
 environmental note, "checking HTML version of manual ... Skipping checking

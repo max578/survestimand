@@ -51,6 +51,6 @@ Remotes:
     max578/orchestraManifest
 Additional_repositories: https://max578.r-universe.dev
 VignetteBuilder: knitr
-URL: https://github.com/max578/survkit, https://max578.github.io/survkit/
-BugReports: https://github.com/max578/survkit/issues
+URL: https://github.com/max578/survestimand, https://max578.github.io/survestimand/
+BugReports: https://github.com/max578/survestimand/issues
 Config/roxygen2/version: 8.1.0

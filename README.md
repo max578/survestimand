@@ -2,11 +2,11 @@
 
 <!-- badges: start -->
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
-[![R-CMD-check](https://github.com/max578/survkit/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/max578/survkit/actions/workflows/R-CMD-check.yaml)
-[![Codecov test coverage](https://codecov.io/gh/max578/survkit/graph/badge.svg)](https://app.codecov.io/gh/max578/survkit)
-[![r-universe](https://max578.r-universe.dev/badges/survkit)](https://max578.r-universe.dev/survkit)
+[![R-CMD-check](https://github.com/max578/survestimand/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/max578/survestimand/actions/workflows/R-CMD-check.yaml)
+[![Codecov test coverage](https://codecov.io/gh/max578/survestimand/graph/badge.svg)](https://app.codecov.io/gh/max578/survestimand)
+[![r-universe](https://max578.r-universe.dev/badges/survestimand)](https://max578.r-universe.dev/survestimand)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![pkgdown](https://github.com/max578/survkit/actions/workflows/pkgdown.yaml/badge.svg)](https://max578.github.io/survkit/)
+[![pkgdown](https://github.com/max578/survestimand/actions/workflows/pkgdown.yaml/badge.svg)](https://max578.github.io/survestimand/)
 <!-- badges: end -->
 
 survestimand fits survival models from several R packages through one function
@@ -27,7 +27,7 @@ The development version is on GitHub:
 
 ```r
 # install.packages("pak")
-pak::pak("max578/survkit")
+pak::pak("max578/survestimand")
 ```
 
 survestimand needs only survival and S7. flexsurv, flexsurvcure, coxme and
@@ -156,7 +156,7 @@ contrasts, pseudo-observation regression and simulation.
 
 > Moldovan, M. (2026). survestimand: Survival Models, Standardised Contrasts and
 > Pseudo-Observations. R package version 0.1.0.
-> https://github.com/max578/survkit
+> https://github.com/max578/survestimand
 
 ## References
 
@@ -167,7 +167,7 @@ Data Analysis*, 10(4), 335-350. <https://doi.org/10.1007/s10985-004-4771-0>
 ## Contributing
 
 Bug reports and suggestions are welcome through the
-[issue tracker](https://github.com/max578/survkit/issues).
+[issue tracker](https://github.com/max578/survestimand/issues).
 
 ## Licence
 
