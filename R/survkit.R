@@ -69,7 +69,7 @@ survkit <- function(formula, data, method = "weibull", ...,
   }
 
   res <- do.call(spec$fit, c(list(formula, data), ev$dots))
-  survkit_fit(
+  out <- survkit_fit(
     method = method, kind = res$kind, backend = res$backend, fit = res$raw,
     coefficients = res$coef %||% numeric(0), vcov = res$vcov,
     loglik = res$loglik %||% NA_real_,
@@ -77,5 +77,8 @@ survkit <- function(formula, data, method = "weibull", ...,
     n_events = as.integer(res$n_events %||% NA_integer_),
     ratio_type = res$ratio_type %||% NA_character_,
     aux_pars = res$aux_pars %||% character(0),
-    power = power, formula = formula, call = match.call())
+    power = power, formula = formula)
+  # Set after construction: the S7 constructor drops a property named `call`.
+  out@call <- match.call()
+  out
 }

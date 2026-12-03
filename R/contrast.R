@@ -90,6 +90,7 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
       length(attr(stats::terms(fit@fit), "specials")$strata) > 0L) {
     .survkit_refuse("not_supported", "stratified Cox fits are not supported.")
   }
+  data <- .survkit_attach_weights(fit, data, parent.frame())
   prep <- .survkit_arm_prep(fit@formula, data, arm, reference, times, tau,
                             need_in_model = !is_km)
   data <- prep$data
@@ -294,15 +295,41 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   out
 }
 
+# The fit's weights as a `.survkit_w` column of `data`, read from the fit's call
+# the way survkit() read them, so they follow the rows through the bootstrap. A
+# fit made with `subset` is refused: its rows cannot be recovered from `data`.
+.survkit_attach_weights <- function(fit, data, env) {
+  cl <- fit@call
+  if (!is.null(cl$subset)) {
+    .survkit_refuse("not_supported", "the fit was made with `subset`; fit on ",
+                    "the subset rows as `data` and pass the same rows here.")
+  }
+  if (is.null(cl$weights)) {
+    return(data)
+  }
+  w <- eval(cl$weights, data, env)
+  if (length(w) != nrow(data)) {
+    .survkit_refuse("bad_argument", sprintf(paste0(
+      "the fit's `weights` give %d values; `data` has %d rows."),
+      length(w), nrow(data)))
+  }
+  data$.survkit_w <- w
+  data
+}
+
 # Refit a survkit model on new data with the original call's extra arguments.
+# Weights come from the `.survkit_w` column, so a resampled row keeps its own.
 .survkit_refit <- function(fit, data) {
   cl <- as.list(fit@call)[-1L]
   drop <- c("formula", "data", "method", "check_power", "warn_underpowered",
-            "on_underpowered")
+            "on_underpowered", "weights", "id", "subset")
   nm <- names(cl) %||% rep("", length(cl))
   extra <- cl[nzchar(nm) & !nm %in% drop]
   env <- environment(fit@formula) %||% globalenv()
   extra <- lapply(extra, eval, envir = env)
+  if (".survkit_w" %in% names(data)) {
+    extra$weights <- as.name(".survkit_w")
+  }
   do.call(survkit, c(list(formula = fit@formula, data = data,
                           method = fit@method, check_power = FALSE), extra))
 }
