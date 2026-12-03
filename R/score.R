@@ -51,6 +51,10 @@
 #' @seealso [survkit_curve()] for the predictions scored here.
 #' @export
 survkit_score <- function(fit, data, times) {
+  if (identical(fit@kind, "competing")) {
+    .survkit_refuse("not_supported", "competing-risk fits are not scored: the ",
+                    "C-index and Brier score here assume a single event type.")
+  }
   resp <- stats::model.response(
     stats::model.frame(.survkit_surv_formula(fit@formula), data))
   rc <- .survkit_right_censored(resp)

@@ -78,3 +78,13 @@ test_that("a non-positive horizon is rejected", {
   expect_error(survkit_rmst(km, tau = -1), "positive")
   expect_error(survkit_rmst(km, tau = c(1, 2)), "single")
 })
+
+test_that("competing-risk fits are refused by the restricted mean", {
+  mg <- .fx_mgus()
+  cs <- survkit(survival::Surv(etime, pstat) ~ age, mg,
+                method = "cause_specific", warn_underpowered = FALSE)
+  fg <- survkit(survival::Surv(etime, event) ~ age, mg,
+                method = "fine_gray", cause = "pcm", warn_underpowered = FALSE)
+  expect_error(survkit_rmst(cs, tau = 100), class = "survkit_refusal_not_supported")
+  expect_error(survkit_rmst(fg, tau = 100), class = "survkit_refusal_not_supported")
+})

@@ -98,6 +98,11 @@ survkit_cuminc <- function(formula, data, ...) {
 #' @export
 survkit_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
   .survkit_check_tau(tau)
+  if (identical(fit@kind, "competing")) {
+    .survkit_refuse("not_supported", "a competing-risk fit has no survival ",
+                    "curve to integrate: use survkit_cuminc() for cumulative ",
+                    "incidence and survkit_cr_contrast() for contrasts.")
+  }
   if (!is.numeric(seed) || length(seed) != 1L || is.na(seed)) {
     .survkit_refuse("bad_argument", "`seed` must be a single integer.")
   }

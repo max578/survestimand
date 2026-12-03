@@ -29,7 +29,8 @@ test_that("scoring rejects a multi-state (non-right-censored) response", {
   mg <- .fx_mgus()
   fg <- survkit(survival::Surv(etime, event) ~ age, mg, method = "fine_gray",
                 cause = "pcm", warn_underpowered = FALSE)
-  expect_error(survkit_score(fg, mg, times = 60), "right-censored")
+  expect_error(survkit_score(fg, mg, times = 60),
+               class = "survkit_refusal_not_supported")
 })
 
 test_that("scoring a fit with strata() needs survival only through the formula", {
@@ -39,4 +40,16 @@ test_that("scoring a fit with strata() needs survival only through the formula",
   sc <- survkit_score(survkit(f, vet, method = "cox"), vet, times = c(50, 100))
   ref <- survkit_score(survkit(fq, vet, method = "cox"), vet, times = c(50, 100))
   expect_equal(sc, ref)
+})
+
+test_that("competing-risk fits are refused by the score", {
+  mg <- .fx_mgus()
+  cs <- survkit(survival::Surv(etime, pstat) ~ age, mg,
+                method = "cause_specific", warn_underpowered = FALSE)
+  fg <- survkit(survival::Surv(etime, event) ~ age, mg,
+                method = "fine_gray", cause = "pcm", warn_underpowered = FALSE)
+  expect_error(survkit_score(cs, mg, times = 100),
+               class = "survkit_refusal_not_supported")
+  expect_error(survkit_score(fg, mg, times = 100),
+               class = "survkit_refusal_not_supported")
 })
