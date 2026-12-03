@@ -45,7 +45,8 @@ for the Cox method.}
 
 \item{n_boot, seed, conf_level}{As for \code{\link[=survkit_contrast]{survkit_contrast()}}.}
 
-\item{...}{Passed to \code{survival::coxph()} (for example \code{ties}).}
+\item{...}{Passed to \code{survival::coxph()} (for example \code{ties}). \code{weights},
+\code{id} and \code{subset} are refused.}
 }
 \value{
 A \code{survkit_contrast} list as from \code{\link[=survkit_contrast]{survkit_contrast()}}, with

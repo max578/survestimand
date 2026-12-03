@@ -39,7 +39,8 @@
 #'   `"none"`. The default is `"delta"` for Aalen-Johansen and `"bootstrap"`
 #'   for the Cox method.
 #' @param n_boot,seed,conf_level As for [survkit_contrast()].
-#' @param ... Passed to `survival::coxph()` (for example `ties`).
+#' @param ... Passed to `survival::coxph()` (for example `ties`). `weights`,
+#'   `id` and `subset` are refused.
 #'
 #' @returns A `survkit_contrast` list as from [survkit_contrast()], with
 #'   estimands `"cif"` and `"time_lost"` and an extra element `cause`.
@@ -67,6 +68,12 @@ survkit_cr_contrast <- function(formula, data, arm, cause, times = NULL,
                                 n_boot = 200L, seed = 1L, conf_level = 0.95,
                                 ...) {
   method <- match.arg(method)
+  row_args <- intersect(...names(), c("weights", "id", "subset"))
+  if (length(row_args) > 0L) {
+    .survkit_refuse("not_supported", "`", row_args[1L], "` is not supported ",
+                    "here: each bootstrap sample resamples rows, and an ",
+                    "argument indexed by row would not follow them.")
+  }
   is_aj <- identical(method, "aalen_johansen")
   interval <- interval %||% if (is_aj) "delta" else "bootstrap"
   interval <- match.arg(interval, c("bootstrap", "delta", "none"))

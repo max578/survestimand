@@ -105,3 +105,21 @@ test_that("the bootstrap runs for the Cox method and refusals are typed", {
                class = "survkit_refusal")
   expect_output(print(r), "cause: pcm")
 })
+
+test_that("counting-process data and row arguments in ... are refused", {
+  d <- .fx_mg()
+  d$start <- 0
+  expect_error(
+    survkit_cr_contrast(survival::Surv(start, etime, event) ~ sex, d,
+                        arm = "sex", cause = "pcm", times = 60),
+    class = "survkit_refusal_bad_response")
+  d$w <- 1
+  for (a in list(list(weights = d$w), list(id = d$id), list(subset = d$age > 50))) {
+    expect_error(
+      do.call(survkit_cr_contrast, c(list(
+        survival::Surv(etime, event) ~ sex + age, d, arm = "sex",
+        cause = "pcm", times = 60, method = "cause_specific_cox",
+        interval = "none"), a)),
+      class = "survkit_refusal_not_supported")
+  }
+})
