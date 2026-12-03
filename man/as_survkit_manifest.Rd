@@ -23,7 +23,8 @@ as_survkit_manifest(
 \item{newdata}{Optional single covariate profile (one row) for the survival
 outputs. Required for the per-draw survival ensemble.}
 
-\item{seed}{Optional integer RNG seed (recorded in the manifest).}
+\item{seed}{Optional integer RNG seed (recorded in the manifest). The
+caller's random-number state is restored.}
 }
 \value{
 A \link{survkit_manifest} object.

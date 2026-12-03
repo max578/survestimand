@@ -12,6 +12,19 @@ test_that("a parameters-only manifest is a draw ensemble with provenance", {
   expect_identical(m@method, "weibull")
 })
 
+test_that("a seeded manifest is reproducible and leaves the caller's RNG alone", {
+  skip_if_not_installed("flexsurv")
+  fit <- survkit(survival::Surv(time, status) ~ age, .fx_lung(),
+                 method = "weibull", warn_underpowered = FALSE)
+  set.seed(99)
+  before <- .Random.seed
+  m <- as_survkit_manifest(fit, n_draws = 20L, seed = 3L)
+  expect_identical(.Random.seed, before)
+  expect_identical(as_survkit_manifest(fit, n_draws = 20L, seed = 3L)@params,
+                   m@params)
+  expect_identical(m@seed, 3L)
+})
+
 test_that("a parametric fit yields a genuine per-draw survival ensemble", {
   skip_if_not_installed("flexsurv")
   skip_if_not_installed("MASS")

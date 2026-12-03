@@ -29,7 +29,8 @@
 #'   (default) emits a parameters-only manifest.
 #' @param newdata Optional single covariate profile (one row) for the survival
 #'   outputs. Required for the per-draw survival ensemble.
-#' @param seed Optional integer RNG seed (recorded in the manifest).
+#' @param seed Optional integer RNG seed (recorded in the manifest). The
+#'   caller's random-number state is restored.
 #'
 #' @returns A [survkit_manifest] object.
 #'
@@ -42,7 +43,11 @@
 #' @export
 as_survkit_manifest <- function(fit, n_draws = 200L, times = NULL,
                                  newdata = NULL, seed = NULL) {
-  if (!is.null(seed)) set.seed(seed)
+  if (!is.null(seed)) {
+    m <- .survkit_with_seed(seed, as_survkit_manifest(fit, n_draws, times, newdata))
+    m@seed <- as.integer(seed)
+    return(m)
+  }
   est <- fit@coefficients
   if (length(est) == 0L) {
     stop("the fit has no coefficients to draw from.", call. = FALSE)
