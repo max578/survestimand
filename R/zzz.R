@@ -27,6 +27,6 @@
 }
 
 # Classes with an S3 print method, registered against base's print in .onLoad.
-.survkit_s3_print_classes <- c("survkit_refusal", "survkit_triangulation",
-                               "survkit_logrank", "survkit_ph_check",
-                               "survkit_contrast", "survkit_simulation")
+.survkit_s3_print_classes <- c("survkit_refusal", "survkit_logrank",
+                               "survkit_ph_check", "survkit_contrast",
+                               "survkit_simulation")

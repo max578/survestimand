@@ -28,7 +28,6 @@
 #'            lognormal = survkit(f, v, method = "lognormal"),
 #'            cox = survkit(f, v, method = "cox"))
 #' @family model-fitting
-#' @seealso [survkit_triangulate()].
 #' @export
 survkit_ic <- function(...) {
   fits <- list(...)

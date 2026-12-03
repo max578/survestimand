@@ -24,8 +24,6 @@ table (\code{estimand}, \code{time}, \code{arm}, \code{reference}, \code{estimat
 \code{conf_low}, \code{conf_high}) and the per-arm table is in
 \code{summary$metrics$arms}. Draws of the contrasts, when the result has them,
 are \code{outputs} (one row per draw).
-\item A \code{survkit_triangulation} emits \code{inferential_target = "consensus"};
-\code{params} holds one row per method and quantity with its estimand.
 \item A survkit refusal (the power-gate value or a caught refusal condition)
 emits an abstained manifest with an empty \code{params} and the refusal's
 reason.

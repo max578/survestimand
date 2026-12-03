@@ -85,20 +85,8 @@ po <- survkit_pseudo(survival::Surv(time, status) ~ trt + karno + celltype,
 po$contrasts
 ```
 
-### Do the models agree?
+### Which parametric model fits best?
 
-`survkit_triangulate()` puts several methods on the same quantity, the
-marginal RMST, and flags them if they differ by more than two standard errors
-of the Kaplan-Meier estimate.
-
-```{r, eval = has_flexsurv}
-survkit_triangulate(survival::Surv(time, status) ~ trt + karno, v,
-                    methods = c("weibull", "lognormal", "cox", "km"), tau = 365)
-```
-
-Agreement on the marginal RMST does not show that a model is right: models
-with the wrong hazard shape often still estimate it well. The
-proportional-hazards check above is the test of the hazard shape.
 `survkit_ic()` compares the parametric fits by AIC.
 
 ```{r, eval = has_flexsurv}

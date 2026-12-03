@@ -189,46 +189,6 @@ covariate-free reference $BS_0$:
 survkit_score(cox, survival::lung, times = c(200, 400, 600))
 ```
 
-## Triangulating across methods
-
-`survkit_triangulate()` fits the same model under several methods and
-compares them on one quantity: the restricted mean survival time of the whole
-sample, with each model-based fit standardised over the rows of the data. The
-methods are flagged when the spread of their estimates exceeds `threshold`
-standard errors of the Kaplan-Meier estimate (default 2).
-
-```{r}
-tri <- survkit_triangulate(survival::Surv(time, status) ~ age + sex,
-                           survival::lung,
-                           methods = c("weibull", "cox", "km"), tau = 500)
-tri
-```
-
-In the plot the shaded band is as wide as the flag threshold and centred on
-the midpoint of the estimates. The methods are flagged when they cannot all
-fit inside it.
-
-```{r fig-fan, fig.cap = "Restricted mean survival time to 500 days under three methods. The shaded band is two Kaplan-Meier standard errors wide; all three estimates fall inside it, so the methods are not flagged."}
-est <- tri$rmst$rmst
-mid <- mean(range(est))
-half <- tri$threshold *
-  tri$disagreement$scale_se[tri$disagreement$quantity == "rmst"] / 2
-plot(seq_along(est), est, type = "n", xaxt = "n", xlab = "Method",
-     ylab = "RMST (days)", xlim = c(0.5, length(est) + 0.5),
-     ylim = mid + c(-1.5, 1.5) * half,
-     main = sprintf("RMST to %g days by method", tri$tau))
-rect(0.5, mid - half, length(est) + 0.5, mid + half,
-     col = grDevices::adjustcolor("#7570b3", alpha.f = 0.15), border = NA)
-abline(h = mid, lty = 2, col = "#7570b3")
-points(seq_along(est), est, pch = 19, cex = 1.4, col = "#1b9e77")
-axis(1, at = seq_along(est), labels = tri$rmst$method)
-```
-
-Agreement on this quantity does not show that a model is right: standardised
-Weibull and Cox fits estimate the marginal restricted mean well even when
-their hazard model is wrong. `survkit_ph_check()` tests the shape of the
-hazard.
-
 ## Extending the toolkit
 
 Adding a method is one registry call; the public interface does not change.

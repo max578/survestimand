@@ -20,8 +20,6 @@
 #'   `conf_low`, `conf_high`) and the per-arm table is in
 #'   `summary$metrics$arms`. Draws of the contrasts, when the result has them,
 #'   are `outputs` (one row per draw).
-#' * A `survkit_triangulation` emits `inferential_target = "consensus"`;
-#'   `params` holds one row per method and quantity with its estimand.
 #' * A survkit refusal (the power-gate value or a caught refusal condition)
 #'   emits an abstained manifest with an empty `params` and the refusal's
 #'   reason.
@@ -128,29 +126,6 @@ NULL
     run_id = run_id, seed = x$seed %||% NA_integer_)
 }
 
-.survkit_om_triangulation <- function(x, ..., run_id = NULL) {
-  om <- asNamespace("orchestraManifest")
-  params <- data.frame(method = x$rmst$method, quantity = "rmst",
-                       time = x$rmst$tau, estimate = x$rmst$rmst,
-                       estimand = x$rmst$estimand, stringsAsFactors = FALSE)
-  if (!is.null(x$survival)) {
-    params <- rbind(params, data.frame(
-      method = x$survival$method, quantity = "survival", time = x$survival$time,
-      estimate = x$survival$survival, estimand = x$survival$estimand,
-      stringsAsFactors = FALSE))
-  }
-  flagged <- isTRUE(x$flagged)
-  summ <- om$manifest_summary(
-    headline = if (flagged) "disagreement" else "agreement",
-    abstained = FALSE,
-    metrics = list(flagged = flagged, threshold = x$threshold, tau = x$tau,
-                   estimand = x$estimand, methods = x$methods,
-                   disagreement = x$disagreement))
-  .survkit_om(params = params, outputs = NULL, target = "consensus",
-              method = paste0("triangulate[", paste(x$methods, collapse = ","), "]"),
-              summary = summ, metadata = list(), run_id = run_id)
-}
-
 .survkit_om_refusal <- function(x, ..., run_id = NULL) {
   om <- asNamespace("orchestraManifest")
   reason <- x$reason %||% "refused"
@@ -186,8 +161,6 @@ NULL
   S7::method(generic, survkit_fit) <- .survkit_om_fit
   S7::method(generic, survkit_manifest) <- .survkit_om_legacy
   S7::method(generic, S7::new_S3_class("survkit_contrast")) <- .survkit_om_contrast
-  S7::method(generic, S7::new_S3_class("survkit_triangulation")) <-
-    .survkit_om_triangulation
   S7::method(generic, S7::new_S3_class("survkit_refusal")) <- .survkit_om_refusal
   invisible(TRUE)
 }

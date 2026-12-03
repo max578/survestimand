@@ -34,10 +34,8 @@ reference:
   desc: Planted data with known truths.
   contents:
   - survkit_simulate
-- title: Triangulation and scoring
-  desc: Cross-method consistency checks.
+- title: Model comparison and scoring
   contents:
-  - survkit_triangulate
   - survkit_ic
   - survkit_stack
   - survkit_score

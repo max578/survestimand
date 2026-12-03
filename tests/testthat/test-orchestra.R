@@ -59,14 +59,8 @@ test_that("contrasts emit treatment_effects, with draws when they have them", {
   expect_identical(nrow(mh@outputs), 50L)
 })
 
-test_that("a triangulation emits consensus and refusals emit abstentions", {
+test_that("refusals emit abstentions", {
   skip_if_not_installed("orchestraManifest")
-  skip_if_not_installed("flexsurv")
-  tri <- survkit_triangulate(survival::Surv(time, status) ~ age + sex,
-                             .fx_lung(), tau = 500)
-  mt <- orchestraManifest::as_orchestra_manifest(tri)
-  .om_checks(mt, "consensus")
-  expect_true(all(mt@params$estimand == "marginal"))
   d <- data.frame(time = stats::rexp(20), status = rep(0:1, 10),
                   x1 = stats::rnorm(20), x2 = stats::rnorm(20))
   r <- survkit(survival::Surv(time, status) ~ x1 + x2, d, method = "cox",

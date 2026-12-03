@@ -22,8 +22,8 @@ Description: Fits time-to-event models through one interface: Cox
     test of proportional hazards (Grambsch and Therneau 1994
     <doi:10.1093/biomet/81.3.515>), a piecewise-exponential layout whose
     hazard draws give standardised survival quantities, simulated
-    illness-death data with known true values, a comparison of several
-    methods on one RMST, and censoring-weighted prediction scores. Fits with
+    illness-death data with known true values, information criteria, and
+    censoring-weighted prediction scores. Fits with
     too few events per predictor raise a warning or a typed refusal.
 License: MIT + file LICENSE
 Encoding: UTF-8

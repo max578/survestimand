@@ -61,7 +61,6 @@ Other model-fitting:
 \code{\link[=survkit_refusal]{survkit_refusal()}},
 \code{\link[=survkit_rmst]{survkit_rmst()}},
 \code{\link[=survkit_score]{survkit_score()}},
-\code{\link[=survkit_stack]{survkit_stack()}},
-\code{\link[=survkit_triangulate]{survkit_triangulate()}}
+\code{\link[=survkit_stack]{survkit_stack()}}
 }
 \concept{model-fitting}
