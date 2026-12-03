@@ -20,6 +20,13 @@
 #' a guess. For a counting-process response (recurrent events) the count is the
 #' number of event rows, not the number of distinct subjects.
 #'
+#' The predictor count is the number of parameters the right-hand side asks
+#' the model to estimate: the columns of the fixed-effect model matrix, so a
+#' factor with k levels counts k - 1 and an interaction counts its columns, plus
+#' one variance for each random-effect term such as `(1 | g)`. `strata()` and
+#' `cluster()` terms estimate no coefficient and are not counted. A penalised
+#' spline counts its basis columns, not its effective degrees of freedom.
+#'
 #' @param formula A model formula with a `survival::Surv()` response.
 #' @param data A data frame.
 #' @param min_epv Numeric events-per-variable floor (default `10`).
@@ -44,7 +51,7 @@
 #' @export
 survkit_power <- function(formula, data, min_epv = 10) {
   counts <- .survkit_counts(formula, data)
-  n_pred <- length(attr(stats::terms(formula), "term.labels"))
+  n_pred <- .survkit_n_params(formula, data)
   epv <- if (is.na(counts$n_events) || n_pred == 0L) {
     NA_real_
   } else {
@@ -62,6 +69,24 @@ survkit_power <- function(formula, data, min_epv = 10) {
     } else {
       NA_character_
     })
+}
+
+# Parameters the right-hand side asks a model to estimate: the columns of the
+# fixed-effect model matrix (a factor with k levels is k - 1 columns, an
+# interaction its product), plus one variance per random-effect term
+# `(... | g)`. `strata()` and `cluster()` estimate no coefficient.
+.survkit_n_params <- function(formula, data) {
+  labels <- attr(stats::terms(formula), "term.labels")
+  no_coef <- grepl("^(survival::)?(strata|cluster)\\(", labels)
+  random <- grepl("|", labels, fixed = TRUE)
+  fixed <- labels[!no_coef & !random]
+  n_fixed <- 0L
+  if (length(fixed) > 0L) {
+    rhs <- .survkit_surv_formula(
+      stats::reformulate(fixed, env = environment(formula)))
+    n_fixed <- ncol(stats::model.matrix(rhs, data)) - 1L
+  }
+  as.integer(n_fixed + sum(random))
 }
 
 # -- Typed refusal --------------------------------------------------------

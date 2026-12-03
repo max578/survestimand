@@ -26,6 +26,41 @@ test_that("a multi-state response gives an unknown verdict, not a guess", {
   expect_true(is.na(p$events_per_variable))
 })
 
+test_that("the gate counts parameters, as coxph estimates them, not terms", {
+  vet <- survival::veteran
+  n_coef <- function(f, d) length(stats::coef(survival::coxph(f, d)))
+  # celltype has 4 levels: 3 columns, plus trt, so 4 parameters.
+  f <- survival::Surv(time, status) ~ celltype + trt
+  expect_identical(survkit_power(f, vet)$n_predictors, 4L)
+  expect_identical(survkit_power(f, vet)$n_predictors, n_coef(f, vet))
+  expect_equal(survkit_power(f, vet)$events_per_variable, 128 / 4)
+  f <- survival::Surv(time, status) ~ celltype * trt
+  expect_identical(survkit_power(f, vet)$n_predictors, n_coef(f, vet))
+  # strata() estimates no coefficient.
+  f <- survival::Surv(time, status) ~ trt + strata(celltype)
+  expect_identical(survkit_power(f, vet)$n_predictors, n_coef(f, vet))
+})
+
+test_that("on counting-process data the gate counts events and drops cluster()", {
+  h <- survival::heart
+  f <- survival::Surv(start, stop, event) ~ transplant + age + cluster(id)
+  p <- survkit_power(f, h)
+  expect_identical(p$n_events, as.integer(sum(h$event)))
+  expect_identical(p$n_predictors,
+                   length(stats::coef(survival::coxph(f, h))))
+  fit <- survkit(f, h, method = "cox")
+  expect_identical(fit@n_events, as.integer(sum(h$event)))
+  expect_identical(fit@power$verdict, "ok")
+})
+
+test_that("a random-effect term counts as one parameter, its variance", {
+  d <- .fx_lung()
+  p <- survkit_power(
+    survival::Surv(time, status) ~ age + factor(ph.ecog) + (1 | inst), d)
+  fixed <- ncol(stats::model.matrix(~ age + factor(ph.ecog), d)) - 1L
+  expect_identical(p$n_predictors, fixed + 1L)
+})
+
 test_that("check_power = FALSE skips the gate and never warns", {
   df <- .fx_lung()[1:25, ]
   expect_no_warning(

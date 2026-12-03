@@ -71,10 +71,22 @@
   if (dist %in% c("exp", "gompertz")) "HR" else "TR"
 }
 
+# `formula` with survival's special functions in reach: an environment between
+# the formula and its own environment holds them, so `strata()`, `cluster()` and
+# the rest evaluate without survival attached, as they do inside coxph().
+.survkit_surv_formula <- function(formula) {
+  env <- new.env(parent = environment(formula))
+  for (nm in c("Surv", "strata", "cluster", "pspline", "frailty", "ridge")) {
+    assign(nm, getExportedValue("survival", nm), envir = env)
+  }
+  environment(formula) <- env
+  formula
+}
+
 # Extract n and event count from the Surv() response on the left of `formula`.
 .survkit_counts <- function(formula, data) {
-  resp <- tryCatch(stats::model.response(stats::model.frame(formula, data)),
-                   error = function(e) NULL)
+  resp <- stats::model.response(
+    stats::model.frame(.survkit_surv_formula(formula), data))
   n <- nrow(data)
   n_events <- NA_integer_
   if (inherits(resp, "Surv")) {
