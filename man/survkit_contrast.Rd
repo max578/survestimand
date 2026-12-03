@@ -34,7 +34,8 @@ column). For a model-based fit it must be a variable of the model.}
 \item{reference}{Reference arm level. The default is the first level.}
 
 \item{interval}{\code{"bootstrap"}, \code{"delta"} or \code{"none"}. The default is
-\code{"delta"} for Kaplan-Meier and \code{"bootstrap"} otherwise.}
+\code{"delta"} for Kaplan-Meier without non-integer weights and \code{"bootstrap"}
+otherwise.}
 
 \item{n_boot}{Number of bootstrap replicates.}
 
@@ -68,20 +69,26 @@ assignment when the model is right. For a cure fit the cured fraction of
 each arm, \eqn{n^{-1} \sum_i \hat\pi(x_i, a)}, is contrasted as well.
 
 \strong{Unadjusted (Kaplan-Meier).} For a fit with \code{method = "km"}, each arm's
-Kaplan-Meier curve is computed from \code{data}, with the Greenwood standard error
-for survival and the standard error of the area for the RMST (Klein and
-Moeschberger 2003, section 4.5).
+Kaplan-Meier curve is computed from \code{data}, with the fit's \code{weights}, the
+Greenwood standard error for survival and the standard error of the area for
+the RMST (Klein and Moeschberger 2003, section 4.5). The fit's right-hand
+side must be the arm or \code{1}; a fit that also splits by another variable,
+a \code{strata()} term included, is refused.
 
 \strong{Intervals.} \code{"delta"} (Kaplan-Meier only) treats the arms as independent
-samples and adds the variances. \code{"bootstrap"} resamples rows within arm,
+samples and adds the variances. It treats weights as counts, so with
+non-integer weights it is refused and the default is \code{"bootstrap"}, the
+boundary at which \code{\link[survival:survfit]{survival::survfit()}} moves to a robust variance.
+\code{"bootstrap"} resamples rows (with their weights) within arm,
 refits the model with the same call, and recomputes every quantity: the
 standard error is the bootstrap standard deviation and the interval is the
 percentile interval. It is seeded by \code{seed}, and the caller's random-number
 state is restored afterwards. A replicate whose refit fails is counted and
 reported; more than 10 percent failures is a refusal.
 
-Stratified Cox fits are refused. Horizons beyond the last observed time in
-any arm are refused.
+Stratified Cox fits are refused, and so are fits made with \code{subset} (fit on
+the subset rows as \code{data} instead). Horizons beyond the last observed time
+in any arm are refused.
 }
 \examples{
 v <- survival::veteran

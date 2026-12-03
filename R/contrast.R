@@ -19,20 +19,26 @@
 #' each arm, \eqn{n^{-1} \sum_i \hat\pi(x_i, a)}, is contrasted as well.
 #'
 #' **Unadjusted (Kaplan-Meier).** For a fit with `method = "km"`, each arm's
-#' Kaplan-Meier curve is computed from `data`, with the Greenwood standard error
-#' for survival and the standard error of the area for the RMST (Klein and
-#' Moeschberger 2003, section 4.5).
+#' Kaplan-Meier curve is computed from `data`, with the fit's `weights`, the
+#' Greenwood standard error for survival and the standard error of the area for
+#' the RMST (Klein and Moeschberger 2003, section 4.5). The fit's right-hand
+#' side must be the arm or `1`; a fit that also splits by another variable,
+#' a `strata()` term included, is refused.
 #'
 #' **Intervals.** `"delta"` (Kaplan-Meier only) treats the arms as independent
-#' samples and adds the variances. `"bootstrap"` resamples rows within arm,
+#' samples and adds the variances. It treats weights as counts, so with
+#' non-integer weights it is refused and the default is `"bootstrap"`, the
+#' boundary at which [survival::survfit()] moves to a robust variance.
+#' `"bootstrap"` resamples rows (with their weights) within arm,
 #' refits the model with the same call, and recomputes every quantity: the
 #' standard error is the bootstrap standard deviation and the interval is the
 #' percentile interval. It is seeded by `seed`, and the caller's random-number
 #' state is restored afterwards. A replicate whose refit fails is counted and
 #' reported; more than 10 percent failures is a refusal.
 #'
-#' Stratified Cox fits are refused. Horizons beyond the last observed time in
-#' any arm are refused.
+#' Stratified Cox fits are refused, and so are fits made with `subset` (fit on
+#' the subset rows as `data` instead). Horizons beyond the last observed time
+#' in any arm are refused.
 #'
 #' @param fit A [survkit_fit] of kind `"cox"`, `"parametric"`, `"spline"`,
 #'   `"cure"` or `"nonparametric"` (`method = "km"`).
@@ -44,7 +50,8 @@
 #' @param tau Single horizon for the RMST contrast.
 #' @param reference Reference arm level. The default is the first level.
 #' @param interval `"bootstrap"`, `"delta"` or `"none"`. The default is
-#'   `"delta"` for Kaplan-Meier and `"bootstrap"` otherwise.
+#'   `"delta"` for Kaplan-Meier without non-integer weights and `"bootstrap"`
+#'   otherwise.
 #' @param n_boot Number of bootstrap replicates.
 #' @param seed Integer seed for the bootstrap.
 #' @param conf_level Confidence level.
@@ -80,21 +87,29 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
                     paste(kinds, collapse = ", "), ".")
   }
   is_km <- identical(fit@kind, "nonparametric")
-  interval <- interval %||% if (is_km) "delta" else "bootstrap"
+  data <- .survkit_attach_weights(fit, data, parent.frame())
+  w <- data$.survkit_w
+  frac_w <- !is.null(w) && any(w != round(w), na.rm = TRUE)
+  interval <- interval %||% if (is_km && !frac_w) "delta" else "bootstrap"
   interval <- match.arg(interval, c("bootstrap", "delta", "none"))
   if (identical(interval, "delta") && !is_km) {
     .survkit_refuse("not_supported", "the delta interval is available for ",
                     "Kaplan-Meier only; use interval = \"bootstrap\".")
   }
+  if (identical(interval, "delta") && frac_w) {
+    .survkit_refuse("not_supported", "the delta interval treats weights as ",
+                    "counts; with non-integer weights use ",
+                    "interval = \"bootstrap\".")
+  }
   if (identical(fit@kind, "cox") &&
       length(attr(stats::terms(fit@fit), "specials")$strata) > 0L) {
     .survkit_refuse("not_supported", "stratified Cox fits are not supported.")
   }
-  data <- .survkit_attach_weights(fit, data, parent.frame())
   prep <- .survkit_arm_prep(fit@formula, data, arm, reference, times, tau,
                             need_in_model = !is_km)
   data <- prep$data
   lv <- prep$levels
+  if (is_km) .survkit_check_km_rhs(fit@formula, arm)
   cure <- identical(fit@kind, "cure")
 
   point_fun <- function(f, d) {
@@ -169,6 +184,19 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   list(data = data, levels = lv)
 }
 
+# The Kaplan-Meier contrast compares the arms pooled over everything else, so a
+# fit that also splits by another variable (a strata() term included) is refused.
+.survkit_check_km_rhs <- function(formula, arm) {
+  other <- setdiff(all.vars(formula[[3L]]), arm)
+  if (length(other) > 0L) {
+    .survkit_refuse("not_supported", "the Kaplan-Meier contrast pools over ",
+                    "every variable but the arm, so the fit's `",
+                    paste(other, collapse = "`, `"), "` would be ignored; ",
+                    "fit `~ ", arm, "` or `~ 1`.")
+  }
+  invisible(TRUE)
+}
+
 # The Surv() response of `formula` evaluated on `data`.
 .survkit_response <- function(formula, data) {
   y <- eval(formula[[2L]], data, environment(formula))
@@ -179,11 +207,16 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
 }
 
 # Kaplan-Meier survival at `times` and RMST to `tau`, with Greenwood and
-# area standard errors, for one arm.
-.survkit_km_one <- function(time, status, times, tau) {
-  tj <- sort(unique(time[status == 1L]))
-  n_j <- length(time) - findInterval(tj, sort(time), left.open = TRUE)
-  d_j <- tabulate(match(time[status == 1L], tj), nbins = length(tj))
+# area standard errors, for one arm. With case weights `w`, the numbers at
+# risk and the event counts are weighted sums, as in survival::survfit().
+.survkit_km_one <- function(time, status, times, tau,
+                            w = rep(1, length(time))) {
+  ev <- status == 1L
+  tj <- sort(unique(time[ev]))
+  o <- order(time)
+  at_risk <- rev(cumsum(rev(w[o])))
+  n_j <- at_risk[findInterval(tj, time[o], left.open = TRUE) + 1L]
+  d_j <- as.vector(rowsum(w[ev], time[ev]))
   s <- cumprod(1 - d_j / n_j)
   gw <- cumsum(ifelse(n_j > d_j, d_j / (n_j * (n_j - d_j)), 0))
   s_at <- function(t) c(1, s)[findInterval(t, tj) + 1L]
@@ -214,9 +247,10 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   }
   time <- y[, 1L]
   status <- y[, 2L]
+  w <- data$.survkit_w %||% rep(1, nrow(data))
   rows <- lapply(lv, function(l) {
     i <- data[[arm]] == l
-    r <- .survkit_km_one(time[i], status[i], times, tau)
+    r <- .survkit_km_one(time[i], status[i], times, tau, w[i])
     rbind(
       if (!is.null(r$survival)) cbind(estimand = "survival", r$survival),
       if (!is.null(r$rmst)) cbind(estimand = "rmst", r$rmst))
