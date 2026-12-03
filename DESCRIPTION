@@ -47,6 +47,9 @@ Suggests:
     sandwich,
     orchestraManifest (>= 0.2.0)
 Config/testthat/edition: 3
+Config/rpkg/archetype: A12
+Config/rpkg/validationTier: V2
+Config/rpkg/fittingBackends: survival, flexsurv, flexsurvcure, coxme, icenReg
 Remotes:
     max578/orchestraManifest
 Additional_repositories: https://max578.r-universe.dev
