@@ -11,3 +11,4 @@
 ^\.cursor$
 ^LICENSE\.md$
 ^cran-comments\.md$
+^tools$
