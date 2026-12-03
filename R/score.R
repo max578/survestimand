@@ -103,7 +103,9 @@ sest_score <- function(fit, data, times) {
       requireNamespace("flexsurv", quietly = TRUE)) {
     sm <- summary(fit@fit, newdata = data, t = times, type = "survival",
                   ci = FALSE)
-    return(t(vapply(sm, function(d) d$est, numeric(length(times)))))
+    # One row per subject, one column per time, also when there is one time.
+    return(matrix(vapply(sm, function(d) d$est, numeric(length(times))),
+                  ncol = length(times), byrow = TRUE))
   }
   sf <- .sest_survfit(fit@fit, data)
   ss <- summary(sf, times = times, extend = TRUE)

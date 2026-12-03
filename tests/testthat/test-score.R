@@ -57,3 +57,16 @@ test_that("competing-risk fits are refused by the score", {
   expect_error(sest_score(fg, mg, times = 100),
                class = "sest_refusal_not_supported")
 })
+
+test_that("a parametric fit scored at one horizon keeps one prediction per row", {
+  skip_if_not_installed("flexsurv")
+  # Defect found 2026-12-03: with a single horizon the prediction matrix came
+  # back 1 x n, so every row was scored with the first row's prediction.
+  df <- .fx_lung()
+  fit <- survestimand(survival::Surv(time, status) ~ age + ph.ecog, df,
+                      method = "weibull", warn_underpowered = FALSE)
+  one <- sest_score(fit, df, times = 300)
+  two <- sest_score(fit, df, times = c(300, 500))
+  expect_equal(one, two[1L, ], ignore_attr = TRUE)
+  expect_gt(one$cindex, 0.55)
+})
