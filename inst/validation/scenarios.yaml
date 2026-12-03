@@ -1,0 +1,540 @@
+# inst/validation/scenarios.yaml: the numerical-validation registry.
+#
+# One row per scenario. Each row names the exported function it checks, the
+# data it runs on, the oracle the number is compared with, and the tolerance
+# class. tools/validation_scenarios.R computes every row and writes
+# results/<id>.csv with the columns quantity, value (survestimand) and
+# oracle. README.md beside this file records how the results were made.
+#
+# Oracle classes: M-A closed form, M-B a second derivation written in the
+# generator, M-D an established package on the same data, M-E a simulation
+# with a known truth. Rows of kind stability compare survestimand with
+# itself on transformed data, after the documented back-transformation.
+#
+# A row that overrides its class tolerance states why in
+# tolerance_rationale, with the size of the difference that was measured.
+
+tier: V2
+package_version: "0.1.0"
+generated_on: 2026-12-03
+
+scenarios:
+
+  # --- Kaplan-Meier contrasts (sest_contrast, method "km") ----------------
+
+  - id: km-null-n24-handrolled
+    estimator: sest_contrast
+    dgp: two-arm-exponential
+    n: 24
+    params: {rate: 0.1, hr: 1, follow: 10, times: [2, 5], tau: 5, seed: 20261211}
+    condition: clean
+    kind: correctness
+    oracle_class: M-B
+    oracle_ref: "product-limit survival, Greenwood error, restricted mean and its error by a loop over event times in the generator, and the delta error of each difference"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/km-null-n24-handrolled.csv
+
+  - id: km-moderate-n200-survfit
+    estimator: sest_contrast
+    dgp: two-arm-exponential
+    n: 200
+    params: {rate: 0.1, hr: 0.7, follow: 10, times: [2, 5], tau: 5, seed: 20261212}
+    condition: clean
+    kind: correctness
+    oracle_class: M-D
+    oracle_ref: "survival::survfit per arm: summary() survival and std.err, and the rmean and se(rmean) of the rmean = tau table"
+    same_question: "Kaplan-Meier survival with Greenwood error and the restricted mean with its Klein-Moeschberger error, per arm"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/km-moderate-n200-survfit.csv
+
+  - id: km-strong-n2000-handrolled
+    estimator: sest_contrast
+    dgp: two-arm-exponential
+    n: 2000
+    params: {rate: 0.1, hr: 0.3, follow: 10, times: [2, 5], tau: 5, seed: 20261213}
+    condition: clean
+    kind: correctness
+    oracle_class: M-B
+    oracle_ref: "product-limit loop in the generator, as km-null-n24-handrolled"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/km-strong-n2000-handrolled.csv
+
+  - id: km-missing-covariate-n200-survfit
+    estimator: sest_contrast
+    dgp: two-arm-exponential
+    n: 200
+    params: {rate: 0.1, hr: 0.7, follow: 10, missing_x_rows: 20, seed: 20261214}
+    condition: missing
+    kind: correctness
+    oracle_class: M-D
+    oracle_ref: "survival::survfit on all 200 rows: a covariate outside the arm-only fit must not remove rows"
+    same_question: "as km-moderate-n200-survfit"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/km-missing-covariate-n200-survfit.csv
+
+  - id: km-imbalance-censored-n200-survfit
+    estimator: sest_contrast
+    dgp: two-arm-exponential
+    n: 200
+    params: {rate: 0.1, hr: 0.7, follow: 10, share_arm_b: 0.2, censor_rate: 0.15, times: [2, 4], tau: 4, seed: 20261215}
+    condition: imbalance
+    kind: correctness
+    oracle_class: M-D
+    oracle_ref: "survival::survfit per arm, 80:20 allocation with exponential censoring at 0.15 (about 60 per cent censored)"
+    same_question: "as km-moderate-n200-survfit"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/km-imbalance-censored-n200-survfit.csv
+
+  # --- Null recovery ---------------------------------------------------------
+
+  - id: null-recovery-km-n200
+    estimator: sest_contrast
+    dgp: two-arm-exponential-null
+    n: 200
+    params: {rate: 0.1, hr: 1, censor_rate: 0.05, replicates: 500, seeds: "31001 to 31500"}
+    condition: clean
+    kind: correctness
+    oracle_class: M-E
+    oracle_ref: "true difference 0: mean over 500 replicates of the survival difference at 5 and of the RMST difference to 5 divided by 5"
+    quantity_class: point_direct
+    tolerance: 0.01
+    tolerance_rationale: "absolute bound against a zero truth, three Monte Carlo errors of the replicate mean (largest measured error 0.0034)"
+    result_cache: inst/validation/results/null-recovery-km-n200.csv
+
+  - id: null-recovery-km-n2000
+    estimator: sest_contrast
+    dgp: two-arm-exponential-null
+    n: 2000
+    params: {rate: 0.1, hr: 1, censor_rate: 0.05, replicates: 200, seeds: "32001 to 32200"}
+    condition: clean
+    kind: correctness
+    oracle_class: M-E
+    oracle_ref: "true difference 0, as null-recovery-km-n200 over 200 replicates"
+    quantity_class: point_direct
+    tolerance: 0.005
+    tolerance_rationale: "absolute bound against a zero truth, three Monte Carlo errors of the replicate mean (largest measured error 0.0017)"
+    result_cache: inst/validation/results/null-recovery-km-n2000.csv
+
+  # --- Standardised Cox contrasts ------------------------------------------
+
+  - id: cox-standardised-veteran-ate
+    estimator: sest_contrast
+    dgp: veteran
+    n: 137
+    params: {formula: "arm + karno", times: [90, 180], tau: 365, ties: efron}
+    condition: clean
+    kind: correctness
+    oracle_class: M-D
+    oracle_ref: "riskRegression::ate() G-formula on coxph(ties = 'efron'), the RMST as the area under its curve evaluated at every event time"
+    same_question: "standardised survival and RMST per arm from one Cox model with Efron ties on both sides, on data with tied times"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/cox-standardised-veteran-ate.csv
+
+  - id: cox-standardised-missing-n200-handrolled
+    estimator: sest_contrast
+    dgp: two-arm-exponential-covariate
+    n: 200
+    params: {rate: 0.1, hr: 0.7, beta_x: 0.5, missing_x_rows: 20, times: [2, 5], tau: 6, seed: 20261216}
+    condition: missing
+    kind: correctness
+    oracle_class: M-B
+    oracle_ref: "Breslow baseline hazard and averaged curves written in the generator from the coxph coefficients on the 180 complete rows (no tied event times, so Breslow and Efron coincide)"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/cox-standardised-missing-n200-handrolled.csv
+
+  # --- Standardised parametric contrasts -----------------------------------
+
+  - id: weibull-standardised-n200-standsurv
+    estimator: sest_contrast
+    dgp: two-arm-exponential-covariate
+    n: 200
+    params: {rate: 0.1, hr: 0.7, beta_x: 0.5, times: [2, 5], tau: 5, seed: 20261217}
+    condition: clean
+    kind: correctness
+    oracle_class: M-D
+    oracle_ref: "flexsurv::standsurv() on flexsurvreg(dist = 'weibull'), type survival and rmst"
+    same_question: "survival and RMST averaged over the sample with every row assigned each arm, from one Weibull fit"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/weibull-standardised-n200-standsurv.csv
+
+  - id: exponential-standardised-n200-closed-form
+    estimator: sest_contrast
+    dgp: two-arm-exponential-covariate
+    n: 200
+    params: {rate: 0.1, hr: 0.7, beta_x: 0.5, times: [2, 5], tau: 5, seed: 20261218}
+    condition: clean
+    kind: correctness
+    oracle_class: M-A
+    oracle_ref: "row averages of exp(-rate_i t) and (1 - exp(-rate_i tau)) / rate_i at the fitted rates"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/exponential-standardised-n200-closed-form.csv
+
+  - id: cure-standardised-n400-handrolled
+    estimator: sest_contrast
+    dgp: mixture-cure-weibull
+    n: 400
+    params: {cure_logit: "-0.5 + arm b", weibull_shape: 1.5, weibull_scale: 2, censoring: "uniform(0, 8)", times: [1, 3], tau: 5, seed: 20261205}
+    condition: clean
+    kind: correctness
+    oracle_class: M-B
+    oracle_ref: "from the flexsurvcure coefficients: theta_i + (1 - theta_i) S_u(t), the Weibull restricted mean through the incomplete gamma function, and the averaged cured fraction"
+    quantity_class: point_direct
+    tolerance: 1.0e-6
+    tolerance_rationale: "flexsurv integrates the cure survival curve with integrate() at its default rel.tol, measured 4.2e-8 relative on the RMST rows (1.3e-8 over all rows) against the closed form"
+    result_cache: inst/validation/results/cure-standardised-n400-handrolled.csv
+
+  - id: rmst-exponential-n300-closed-form
+    estimator: sest_rmst
+    dgp: two-arm-exponential
+    n: 300
+    params: {rate: 0.1, hr: 0.6, censor_rate: 0.05, tau: 6, seed: 20261219}
+    condition: clean
+    kind: correctness
+    oracle_class: M-A
+    oracle_ref: "(1 - exp(-rate tau)) / rate at the fitted rate of each arm"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/rmst-exponential-n300-closed-form.csv
+
+  # --- Competing risks -------------------------------------------------------
+
+  - id: cuminc-mgus-cmprsk
+    estimator: sest_cuminc
+    dgp: mgus2
+    n: 1373
+    params: {causes: [pcm, death], groups: sex, times: [60, 120, 240]}
+    condition: clean
+    kind: correctness
+    oracle_class: M-D
+    oracle_ref: "cmprsk::cuminc() by sex with cmprsk::timepoints()"
+    same_question: "Aalen-Johansen cumulative incidence of each cause by group, on data with tied times"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/cuminc-mgus-cmprsk.csv
+
+  - id: cr-aalen-johansen-n400-etm
+    estimator: sest_cr_contrast
+    dgp: illness-death-constant-hazards
+    n: 400
+    params: {rate_ill: 0.15, rate_die: 0.05, hr_ill: 0.6, follow: 8, times: [2, 5], tau: 6, seed: 20261204}
+    condition: clean
+    kind: correctness
+    oracle_class: M-D
+    oracle_ref: "etm::etm() transition probability 0 to 1 per arm, the time lost as the area under that step function"
+    same_question: "Aalen-Johansen cumulative incidence of the first transition and its integral to tau, per arm"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/cr-aalen-johansen-n400-etm.csv
+
+  - id: cr-aalen-johansen-n20000-closed-form
+    estimator: sest_cr_contrast
+    dgp: illness-death-constant-hazards
+    n: 20000
+    params: {rate_ill: 0.15, rate_die: 0.05, hr_ill: 0.6, follow: 8, times: [2, 5], tau: 6, seed: 20261220}
+    condition: clean
+    kind: correctness
+    oracle_class: M-E
+    oracle_ref: "a / k (1 - exp(-k t)) and a / k (tau - (1 - exp(-k tau)) / k), k = a + rate_die"
+    quantity_class: point_direct
+    tolerance: 0.07
+    tolerance_rationale: "sampling error at n = 20,000: three times the largest relative standard error of an arm estimate (0.024), measured difference 0.020 and largest z 2.0, and z from -1.7 to 2.0 over nine seeds"
+    result_cache: inst/validation/results/cr-aalen-johansen-n20000-closed-form.csv
+
+  - id: cr-cause-specific-cox-n400-ate
+    estimator: sest_cr_contrast
+    dgp: illness-death-constant-hazards
+    n: 400
+    params: {formula: "arm + x", times: [2, 5], tau: 6, seed: 20261204}
+    condition: clean
+    kind: correctness
+    oracle_class: M-D
+    oracle_ref: "riskRegression::ate() on a CSC model with product.limit = TRUE, the time lost as the area under its curve at every event time"
+    same_question: "standardised cumulative incidence from cause-specific Cox models with the product-integral survival. With product.limit = FALSE, ate() uses exp(-sum of cumulative hazards) and differs by up to 4e-4"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/cr-cause-specific-cox-n400-ate.csv
+
+  # --- Pseudo-observations -------------------------------------------------
+
+  - id: pseudo-rmst-veteran-pseudomean
+    estimator: sest_pseudo
+    dgp: veteran
+    n: 137
+    params: {type: rmst, time: 180}
+    condition: clean
+    kind: correctness
+    oracle_class: M-D
+    oracle_ref: "pseudo::pseudomean(), the exact leave-one-out jackknife"
+    same_question: "not_the_same_question: survestimand uses the infinitesimal jackknife of survival::pseudo(), the oracle the exact jackknife. They coincide only without censoring before the horizon and without ties"
+    quantity_class: point_direct
+    tolerance: 1.0e-3
+    tolerance_rationale: "infinitesimal against exact jackknife with tied times and censoring, measured 2.7e-4 mean relative difference, largest 0.088 days on pseudo-values near 116"
+    result_cache: inst/validation/results/pseudo-rmst-veteran-pseudomean.csv
+
+  - id: pseudo-survival-n200-pseudosurv
+    estimator: sest_pseudo
+    dgp: two-arm-exponential-covariate
+    n: 200
+    params: {rate: 0.1, hr: 0.7, beta_x: 0.5, censor_rate: 0.05, type: survival, time: 5, seed: 20261221}
+    condition: clean
+    kind: correctness
+    oracle_class: M-D
+    oracle_ref: "pseudo::pseudosurv(), the exact leave-one-out jackknife"
+    same_question: "not_the_same_question: infinitesimal against exact jackknife, as pseudo-rmst-veteran-pseudomean, here with censoring before the horizon and no ties"
+    quantity_class: point_direct
+    tolerance: 2.0e-3
+    tolerance_rationale: "infinitesimal against exact jackknife under censoring, measured 8.4e-4 mean relative difference, largest 0.0028 on pseudo-values in [-0.1, 1.1]"
+    result_cache: inst/validation/results/pseudo-survival-n200-pseudosurv.csv
+
+  - id: pseudo-competing-n400-pseudoci
+    estimator: sest_pseudo
+    dgp: illness-death-constant-hazards
+    n: 400
+    params: {type: [cif, time_lost], cause: ill, time: 5, seed: 20261204}
+    condition: clean
+    kind: correctness
+    oracle_class: M-D
+    oracle_ref: "pseudo::pseudoci() and pseudo::pseudoyl()"
+    same_question: "pseudo-values of the cumulative incidence and the time lost. No censoring before the horizon and no ties, so the infinitesimal and exact jackknife agree"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/pseudo-competing-n400-pseudoci.csv
+
+  - id: pseudo-regression-veteran-hc0
+    estimator: sest_pseudo
+    dgp: veteran
+    n: 137
+    params: {formula: "arm + karno + age", type: rmst, time: 180}
+    condition: clean
+    kind: correctness
+    oracle_class: M-D
+    oracle_ref: "stats::lm() and sandwich::vcovHC(type = 'HC0') on survestimand's pseudo-values, arm means by predict() averaged over the rows"
+    same_question: "least-squares coefficients, HC0 standard errors and standardised arm means of one linear model on the same responses"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/pseudo-regression-veteran-hc0.csv
+
+  # --- Piecewise-exponential draws and splitting -------------------------------
+
+  - id: hazard-draws-piecewise-n200-integral
+    estimator: sest_from_hazard_draws
+    dgp: piecewise-exponential-covariate
+    n: 200
+    params: {cuts: [2, 5], rates: [0.1, 0.2, 0.15], hr: 0.7, beta_x: 0.3, times: [1, 3, 6], tau: 7, seed: 20261222}
+    condition: clean
+    kind: correctness
+    oracle_class: M-B
+    oracle_ref: "mean of exp(-H0(t) exp(lp_i)) over rows, and its integral by stats::integrate() at rel.tol 1e-12"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/hazard-draws-piecewise-n200-integral.csv
+
+  - id: hazard-draws-competing-n100-closed-form
+    estimator: sest_from_hazard_draws
+    dgp: constant-cause-specific-hazards
+    n: 100
+    params: {cuts: [3], h1: 0.15, h2: 0.05, hr: 0.6, times: [1, 4], tau: 6, seed: 20261223}
+    condition: clean
+    kind: correctness
+    oracle_class: M-A
+    oracle_ref: "h1 / h (1 - exp(-h t)) and h1 / h (tau - (1 - exp(-h tau)) / h), the same rates in both intervals"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/hazard-draws-competing-n100-closed-form.csv
+
+  - id: split-veteran-totals
+    estimator: sest_split
+    dgp: veteran
+    n: 137
+    params: {cuts: [30, 90, 180]}
+    condition: clean
+    kind: correctness
+    oracle_class: M-B
+    oracle_ref: "exposure, events and subjects entering each interval, summed from the unsplit data in the generator"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/split-veteran-totals.csv
+
+  # --- Simulation truths -------------------------------------------------------
+
+  - id: simulate-constant-rates-closed-form
+    estimator: sest_simulate
+    dgp: illness-death-constant-rates
+    n: 100
+    params: {recurrence: 0.12, death: 0.04, death_after: 0.35, hr_recurrence: 0.6, times: [4], tau: 6, seed: 20261224}
+    condition: clean
+    kind: correctness
+    oracle_class: M-A
+    oracle_ref: "illness-death closed forms for survival, its restricted mean, recurrence incidence and time lost to recurrence"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/simulate-constant-rates-closed-form.csv
+
+  - id: simulate-piecewise-independent-mc
+    estimator: sest_simulate
+    dgp: illness-death-piecewise
+    n: 200
+    params: {cuts: [2], fade_time: 4, fade_factor: 0.5, arm_modifier_age: 0.015, mc_draws_per_arm: 400000, times: [3], tau: 6, seeds: [20261225, 20261226, 20261227]}
+    condition: clean
+    kind: correctness
+    oracle_class: M-E
+    oracle_ref: "Monte Carlo in the generator that draws each piece's competing exponentials afresh, against the exact truths sest_simulate() returns"
+    quantity_class: point_direct
+    tolerance: 5.0e-3
+    tolerance_rationale: "Monte Carlo error of 400,000 draws per arm, mean relative error 0.0016, measured difference 0.0014 and largest z 1.9"
+    result_cache: inst/validation/results/simulate-piecewise-independent-mc.csv
+
+  # --- Tests, checks and scores ---------------------------------------------
+
+  - id: logrank-veteran-survdiff
+    estimator: sest_logrank
+    dgp: veteran
+    n: 137
+    params: {groups: arm, strata: celltype}
+    condition: clean
+    kind: correctness
+    oracle_class: M-D
+    oracle_ref: "survival::survdiff(), unstratified and with strata(celltype)"
+    same_question: "log-rank statistic, observed and expected counts and variance, plain and stratified"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/logrank-veteran-survdiff.csv
+
+  - id: logrank-tied-three-groups-handrolled
+    estimator: sest_logrank
+    dgp: two-arm-exponential-rounded
+    n: 240
+    params: {groups: 3, times: "rounded up to whole units", seed: 20261228}
+    condition: clean
+    kind: correctness
+    oracle_class: M-B
+    oracle_ref: "observed minus expected and the hypergeometric covariance by a loop over event times in the generator"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/logrank-tied-three-groups-handrolled.csv
+
+  - id: ph-check-veteran-coxzph
+    estimator: sest_ph_check
+    dgp: veteran
+    n: 137
+    params: {formula: "arm + karno + age", transforms: [km, identity, rank, log]}
+    condition: clean
+    kind: correctness
+    oracle_class: M-D
+    oracle_ref: "survival::cox.zph() on the same coxph fit, per-term and global chi-squared for four transforms"
+    same_question: "Grambsch-Therneau score test with the full information matrix, Efron ties"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/ph-check-veteran-coxzph.csv
+
+  - id: score-continuous-n400-riskregression
+    estimator: sest_score
+    dgp: two-arm-exponential-covariate
+    n: 400
+    params: {rate: 0.1, hr: 0.7, beta_x: 0.5, censor_rate: 0.05, times: [2, 5, 8], seed: 20261229}
+    condition: clean
+    kind: correctness
+    oracle_class: M-D
+    oracle_ref: "riskRegression::Score(metrics = 'brier', summary = 'ipa', cens.model = 'km', null.model = TRUE)"
+    same_question: "IPCW Brier score and IPA against the Kaplan-Meier null model, no tied times"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/score-continuous-n400-riskregression.csv
+
+  - id: score-tied-veteran-riskregression
+    estimator: sest_score
+    dgp: veteran
+    n: 137
+    params: {formula: "arm + karno", times: [30, 90, 180]}
+    condition: clean
+    kind: correctness
+    oracle_class: M-D
+    oracle_ref: "riskRegression::Score() as score-continuous-n400-riskregression"
+    same_question: "not_the_same_question at tied times: Score() estimates the censoring distribution with events leaving the risk set before censorings at the same time, survestimand keeps them in it"
+    quantity_class: point_direct
+    tolerance: 1.0e-3
+    tolerance_rationale: "censoring Kaplan-Meier tie convention, reproduced in the generator by moving event times 0.01 earlier, measured 3.5e-4 mean relative difference and largest 1.3e-4 on the Brier score"
+    result_cache: inst/validation/results/score-tied-veteran-riskregression.csv
+
+  - id: tidy-ic-veteran-backends
+    estimator: sest_tidy, sest_ic
+    dgp: veteran
+    n: 137
+    params: {formula: "arm + karno", methods: [cox, weibull]}
+    condition: clean
+    kind: correctness
+    oracle_class: M-D
+    oracle_ref: "survival::coxph and flexsurv::flexsurvreg called directly: coef(), sqrt(diag(vcov())), AIC() and the log-likelihood"
+    same_question: "the same fit read through survestimand and directly from the backend"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/tidy-ic-veteran-backends.csv
+
+  # --- Coverage (F21) ------------------------------------------------------------
+
+  - id: coverage-pseudo-rmst-n200
+    estimator: sest_pseudo
+    dgp: two-arm-exponential
+    n: 200
+    params: {rate: 0.1, hr: 0.7, censor_rate: 0.05, tau: 5, truth: 0.2840, seeds: "40001 to 41000"}
+    condition: clean
+    kind: calibration
+    method: coverage
+    n_sim: 1000
+    oracle_class: M-E
+    oracle_ref: "share of 95 per cent sandwich intervals of the RMST difference to 5 that cover the analytic difference"
+    quantity_class: coverage
+    tolerance: 0.0142
+    tolerance_rationale: "Wilson 95 per cent half-width at n_sim = 1000 and p = 0.95 (0.0135), divided by the estimate because the gate compares relatively"
+    result_cache: inst/validation/results/coverage-pseudo-rmst-n200.csv
+
+  - id: coverage-km-delta-rmst-n200
+    estimator: sest_contrast
+    dgp: two-arm-exponential
+    n: 200
+    params: {rate: 0.1, hr: 0.7, censor_rate: 0.05, tau: 5, truth: 0.2840, seeds: "40001 to 41000"}
+    condition: clean
+    kind: calibration
+    method: coverage
+    n_sim: 1000
+    oracle_class: M-E
+    oracle_ref: "share of 95 per cent delta intervals of the Kaplan-Meier RMST difference to 5 that cover the analytic difference, on the same datasets as coverage-pseudo-rmst-n200"
+    quantity_class: coverage
+    tolerance: 0.0142
+    tolerance_rationale: "Wilson 95 per cent half-width at n_sim = 1000 and p = 0.95 (0.0135), divided by the estimate because the gate compares relatively"
+    result_cache: inst/validation/results/coverage-km-delta-rmst-n200.csv
+
+  # --- Stability (F22): metamorphic invariances on the grid fixtures ------------
+
+  - id: stability-row-permutation
+    estimator: sest_contrast, sest_cr_contrast, sest_pseudo
+    dgp: grid fixtures veteran and mgus
+    n: 137
+    params: {estimators: [km, cox, aalen_johansen, pseudo_rmst], n_mgus: 1373, seed: 20261230}
+    condition: clean
+    kind: stability
+    oracle_class: M-A
+    oracle_ref: "expected: every arm estimate, contrast and standard error unchanged when the rows are permuted"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/stability-row-permutation.csv
+
+  - id: stability-arm-relabel
+    estimator: sest_contrast, sest_cr_contrast, sest_pseudo
+    dgp: grid fixtures veteran and mgus
+    n: 137
+    params: {estimators: [km, cox, aalen_johansen, pseudo_rmst], relabel: "levels renamed and reversed, so the reference arm changes"}
+    condition: clean
+    kind: stability
+    oracle_class: M-A
+    oracle_ref: "expected: arm estimates and standard errors unchanged by arm, contrasts change sign, contrast errors unchanged"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/stability-arm-relabel.csv
+
+  - id: stability-time-rescale
+    estimator: sest_contrast, sest_cr_contrast, sest_pseudo
+    dgp: grid fixtures veteran and mgus
+    n: 137
+    params: {estimators: [km, cox, aalen_johansen, pseudo_rmst], factors: [1.0e+6, 1.0e-6]}
+    condition: clean
+    kind: stability
+    oracle_class: M-A
+    oracle_ref: "expected: with time, landmarks and horizons multiplied by 1e6 or 1e-6, RMST and time lost and their errors scale by the factor, survival and incidence are unchanged"
+    quantity_class: point_direct
+    result_cache: inst/validation/results/stability-time-rescale.csv
+
+  - id: stability-degenerate-shapes-execution-grid
+    estimator: all exported estimators
+    dgp: grid_edge corpus of tools/grid_fixtures.R
+    n: 120
+    params: {edges: "empty, one row, one arm, infinite, NaN, negative, zero and missing times, and the rest of grid_edge_names()"}
+    condition: contamination
+    kind: stability
+    oracle_class: M-A
+    oracle_ref: "expected verdict per cell (a typed refusal or a stated result) as asserted by the execution grid in inst/validation/execution_grid/ledger.csv"
+    quantity_class: point_direct
+    result_cache: inst/validation/execution_grid/ledger.csv
