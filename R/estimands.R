@@ -103,6 +103,7 @@ survkit_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
                     "curve to integrate: use survkit_cuminc() for cumulative ",
                     "incidence and survkit_cr_contrast() for contrasts.")
   }
+  .survkit_check_has_curve(fit)
   if (!is.numeric(seed) || length(seed) != 1L || is.na(seed)) {
     .survkit_refuse("bad_argument", "`seed` must be a single integer.")
   }

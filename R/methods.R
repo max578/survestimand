@@ -153,6 +153,7 @@ survkit_tidy <- function(fit, conf_level = 0.95) {
 survkit_curve <- function(fit, newdata = NULL, times = NULL,
                           type = c("survival", "hazard", "cumhaz", "quantile")) {
   type <- match.arg(type)
+  .survkit_check_has_curve(fit)
 
   # Non-parametric: the raw object is already a survfit.
   if (identical(fit@kind, "nonparametric")) {

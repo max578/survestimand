@@ -12,6 +12,16 @@
   stop(cond)
 }
 
+# Frailty (coxme) and interval-censored (icenReg) fits carry no curve that
+# survfit() or flexsurv can evaluate.
+.survkit_check_has_curve <- function(fit) {
+  if (fit@kind %in% c("frailty", "interval")) {
+    .survkit_refuse("not_supported", "survival curves and restricted means ",
+                    "are not available for ", fit@kind, " fits.")
+  }
+  invisible(TRUE)
+}
+
 # A single positive, finite number.
 .survkit_check_time <- function(x, name) {
   if (!is.numeric(x) || length(x) != 1L || !is.finite(x) || x <= 0) {

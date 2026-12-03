@@ -88,3 +88,25 @@ test_that("competing-risk fits are refused by the restricted mean", {
   expect_error(survkit_rmst(cs, tau = 100), class = "survkit_refusal_not_supported")
   expect_error(survkit_rmst(fg, tau = 100), class = "survkit_refusal_not_supported")
 })
+
+test_that("frailty and interval-censored fits are refused by rmst and curve", {
+  skip_if_not_installed("coxme")
+  fr <- survkit(survival::Surv(time, status) ~ age + (1 | inst), .fx_lung(),
+                method = "frailty", warn_underpowered = FALSE)
+  expect_error(survkit_rmst(fr, tau = 300), class = "survkit_refusal_not_supported")
+  expect_error(survkit_curve(fr, times = 300), class = "survkit_refusal_not_supported")
+  skip_if_not_installed("icenReg")
+  utils::data(miceData, package = "icenReg", envir = environment())
+  ic <- survkit(survival::Surv(l, u, type = "interval2") ~ grp, miceData,
+                method = "interval_censored", warn_underpowered = FALSE)
+  expect_error(survkit_rmst(ic, tau = 300), class = "survkit_refusal_not_supported")
+  expect_error(survkit_curve(ic, times = 300), class = "survkit_refusal_not_supported")
+})
+
+test_that("interval_censored refuses a right-censored response", {
+  skip_if_not_installed("icenReg")
+  expect_error(
+    survkit(survival::Surv(time, status) ~ age, .fx_lung(),
+            method = "interval_censored", warn_underpowered = FALSE),
+    class = "survkit_refusal_bad_response")
+})

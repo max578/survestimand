@@ -302,6 +302,12 @@
 # Interval-censored (icenReg) -- backend optional; discoverable, informative
 # error until installed. The covariate interpretation follows the model type.
 .survkit_fit_interval <- function(formula, data, model = "ph", dist = "weibull", ...) {
+  y <- stats::model.response(
+    stats::model.frame(.survkit_surv_formula(formula), data))
+  if (!inherits(y, "Surv") || !identical(attr(y, "type"), "interval")) {
+    .survkit_refuse("bad_response", "interval_censored needs a ",
+                    "Surv(left, right, type = \"interval2\") response.")
+  }
   raw <- .survkit_call_backend(quote(icenReg::ic_par), formula, data,
                                 model = model, dist = dist, ...)
   ratio <- switch(model, ph = "HR", po = "OR", aft = "TR", NA_character_)
