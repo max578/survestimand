@@ -94,9 +94,13 @@ centred at their sample means. Time is calendar time since randomisation
 assigning everyone that arm), and each non-reference arm minus the
 reference: \code{os_survival} (overall survival at each of \code{times}), \code{os_rmst}
 (restricted mean survival to \code{tau}), \code{rec_cif} (probability of recurrence
-by each of \code{times}, death without recurrence competing) and
+by each of \code{times}, death without recurrence competing),
 \code{rec_time_lost} (time lost to recurrence by \code{tau}, the area under
-\code{rec_cif}).
+\code{rec_cif}), \code{efs_survival} (probability of being alive without recurrence
+at each of \code{times}) and \code{efs_rmst} (restricted mean time alive without
+recurrence to \code{tau}). The probability of being alive after a recurrence is
+\code{os_survival - efs_survival}, and the mean time alive after a recurrence
+is \code{os_rmst - efs_rmst}.
 
 \strong{Two routes.} The exact route evolves the state probabilities through
 each constant-rate piece in closed form and integrates them in closed form.
