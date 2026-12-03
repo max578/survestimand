@@ -4,7 +4,7 @@
 \alias{survkit_rmst}
 \title{Compute the restricted mean survival time}
 \usage{
-survkit_rmst(fit, tau, newdata = NULL)
+survkit_rmst(fit, tau, newdata = NULL, seed = 1L)
 }
 \arguments{
 \item{fit}{A \link{survkit_fit}.}
@@ -13,6 +13,9 @@ survkit_rmst(fit, tau, newdata = NULL)
 
 \item{newdata}{A data frame of covariate profiles for the model-based fits.
 The default is the backend's reference profile.}
+
+\item{seed}{Integer seed for the simulated interval of parametric, spline
+and cure fits. The caller's random-number state is restored.}
 }
 \value{
 A data frame with \code{tau}, \code{group} (or \code{profile}), \code{rmst}, \code{se},
@@ -22,9 +25,10 @@ A data frame with \code{tau}, \code{group} (or \code{profile}), \code{rmst}, \co
 The restricted mean survival time (RMST) to a horizon \code{tau}: the area under
 the survival curve on \verb{[0, tau]}, a decision-relevant summary that stays
 defined when the median is not reached. Parametric, spline and cure fits use
-the backend's own RMST with its delta-method interval; Cox-family and
-non-parametric fits use the area under \code{survival::survfit()} with its standard
-error.
+flexsurv's RMST; its standard error and interval come from 1000 draws of the
+parameters from their asymptotic normal distribution, seeded by \code{seed}.
+Cox-family and non-parametric fits use the area under \code{survival::survfit()}
+with its standard error.
 }
 \details{
 \deqn{RMST(\tau) = \int_0^{\tau} S(t)\,dt}

@@ -45,6 +45,34 @@ test_that("restricted mean works for a parametric fit with an interval", {
   expect_true(r$conf_low < r$rmst && r$rmst < r$conf_high)
 })
 
+test_that("a parametric restricted mean is seeded and leaves the caller's RNG alone", {
+  skip_if_not_installed("flexsurv")
+  w <- survkit(survival::Surv(time, status) ~ age, .fx_lung(),
+               method = "weibull", warn_underpowered = FALSE)
+  nd <- data.frame(age = 60)
+  set.seed(99)
+  before <- .Random.seed
+  a <- survkit_rmst(w, tau = 365, newdata = nd, seed = 7L)
+  expect_identical(.Random.seed, before)
+  expect_identical(survkit_rmst(w, tau = 365, newdata = nd, seed = 7L), a)
+  expect_false(identical(
+    survkit_rmst(w, tau = 365, newdata = nd, seed = 8L)$conf_low, a$conf_low))
+})
+
+test_that("a parametric restricted mean reports the sd of the simulated means", {
+  skip_if_not_installed("flexsurv")
+  w <- survkit(survival::Surv(time, status) ~ age, .fx_lung(),
+               method = "weibull", warn_underpowered = FALSE)
+  nd <- data.frame(age = 60)
+  r <- survkit_rmst(w, tau = 365, newdata = nd)
+  # The same quantity from flexsurv's parameter draws, outside summary().
+  set.seed(1)
+  pars <- flexsurv::normboot.flexsurvreg(w@fit, B = 10000L, newdata = nd)
+  draws <- flexsurv::rmst_weibull(365, shape = pars[, "shape"],
+                                  scale = pars[, "scale"])
+  expect_equal(r$se, stats::sd(draws), tolerance = 0.1)
+})
+
 test_that("a non-positive horizon is rejected", {
   km <- survkit(survival::Surv(time, status) ~ 1, .fx_lung(), method = "km")
   expect_error(survkit_rmst(km, tau = -1), "positive")

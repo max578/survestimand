@@ -68,14 +68,17 @@ survkit_cuminc <- function(formula, data, ...) {
 #' The restricted mean survival time (RMST) to a horizon `tau`: the area under
 #' the survival curve on `[0, tau]`, a decision-relevant summary that stays
 #' defined when the median is not reached. Parametric, spline and cure fits use
-#' the backend's own RMST with its delta-method interval; Cox-family and
-#' non-parametric fits use the area under `survival::survfit()` with its standard
-#' error.
+#' flexsurv's RMST; its standard error and interval come from 1000 draws of the
+#' parameters from their asymptotic normal distribution, seeded by `seed`.
+#' Cox-family and non-parametric fits use the area under `survival::survfit()`
+#' with its standard error.
 #'
 #' @param fit A [survkit_fit].
 #' @param tau Numeric horizon (a single positive time) the mean is restricted to.
 #' @param newdata A data frame of covariate profiles for the model-based fits.
 #'   The default is the backend's reference profile.
+#' @param seed Integer seed for the simulated interval of parametric, spline
+#'   and cure fits. The caller's random-number state is restored.
 #'
 #' @returns A data frame with `tau`, `group` (or `profile`), `rmst`, `se`,
 #'   `conf_low` and `conf_high`.
@@ -93,17 +96,21 @@ survkit_cuminc <- function(formula, data, ...) {
 #' @family model-fitting
 #' @seealso [survkit_curve()] for the curve the mean integrates.
 #' @export
-survkit_rmst <- function(fit, tau, newdata = NULL) {
+survkit_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
   .survkit_check_tau(tau)
+  if (!is.numeric(seed) || length(seed) != 1L || is.na(seed)) {
+    .survkit_refuse("bad_argument", "`seed` must be a single integer.")
+  }
 
   # Parametric / spline / cure: the backend's own restricted mean and interval.
   if (fit@kind %in% c("parametric", "spline", "cure") &&
       requireNamespace("flexsurv", quietly = TRUE)) {
-    s <- summary(fit@fit, type = "rmst", t = tau, newdata = newdata,
-                 ci = TRUE, tidy = TRUE)
+    s <- .survkit_with_seed(seed, summary(
+      fit@fit, type = "rmst", t = tau, newdata = newdata,
+      ci = TRUE, se = TRUE, tidy = TRUE))
     return(data.frame(
       tau = tau, profile = seq_len(nrow(s)), rmst = s$est,
-      se = NA_real_, conf_low = s$lcl, conf_high = s$ucl,
+      se = s$se, conf_low = s$lcl, conf_high = s$ucl,
       stringsAsFactors = FALSE))
   }
 
