@@ -86,6 +86,8 @@ samples and adds the variances. It treats weights as counts, so with
 non-integer weights it is refused and the default is \code{"bootstrap"}, the
 boundary at which \code{\link[survival:survfit]{survival::survfit()}} moves to a robust variance.
 \code{"bootstrap"} resamples rows (with their weights) within arm,
+or, for a fit made with \code{id}, whole subjects: within arm when the arm is
+constant within each subject, across arms otherwise. It
 refits the model with the same call, and recomputes every quantity: the
 standard error is the bootstrap standard deviation and the interval is the
 percentile interval. It is seeded by \code{seed}, and the caller's random-number
@@ -93,8 +95,11 @@ state is restored afterwards. A replicate whose refit fails is counted and
 reported; more than 10 percent failures is a refusal.
 
 Stratified Cox fits are refused, and so are fits made with \code{subset} (fit on
-the subset rows as \code{data} instead). Horizons beyond the last observed time
-in any arm are refused.
+the subset rows as \code{data} instead). A \verb{(start, stop]} response is refused:
+with a time-varying arm the contrast is not an effect of assignment, and
+sustained-treatment strategies need g-methods (for example the packages
+TrialEmulation or lmtp). Horizons beyond the last observed time in any arm
+are refused.
 }
 \examples{
 v <- survival::veteran

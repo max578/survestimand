@@ -15,7 +15,7 @@ test_that("a weighted Cox fit refits to itself", {
   v$w <- seq(0.5, 2, length.out = nrow(v))
   fit <- survkit(survival::Surv(time, status) ~ trt + karno, v, method = "cox",
                  weights = w)
-  d <- .survkit_attach_weights(fit, v, environment())
+  d <- .survkit_attach_fit_columns(fit, v, environment())
   expect_equal(coef(.survkit_refit(fit, d)), coef(fit))
 })
 

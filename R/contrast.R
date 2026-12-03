@@ -36,6 +36,8 @@
 #' non-integer weights it is refused and the default is `"bootstrap"`, the
 #' boundary at which [survival::survfit()] moves to a robust variance.
 #' `"bootstrap"` resamples rows (with their weights) within arm,
+#' or, for a fit made with `id`, whole subjects: within arm when the arm is
+#' constant within each subject, across arms otherwise. It
 #' refits the model with the same call, and recomputes every quantity: the
 #' standard error is the bootstrap standard deviation and the interval is the
 #' percentile interval. It is seeded by `seed`, and the caller's random-number
@@ -43,8 +45,11 @@
 #' reported; more than 10 percent failures is a refusal.
 #'
 #' Stratified Cox fits are refused, and so are fits made with `subset` (fit on
-#' the subset rows as `data` instead). Horizons beyond the last observed time
-#' in any arm are refused.
+#' the subset rows as `data` instead). A `(start, stop]` response is refused:
+#' with a time-varying arm the contrast is not an effect of assignment, and
+#' sustained-treatment strategies need g-methods (for example the packages
+#' TrialEmulation or lmtp). Horizons beyond the last observed time in any arm
+#' are refused.
 #'
 #' @param fit A [survkit_fit] of kind `"cox"`, `"parametric"`, `"spline"`,
 #'   `"cure"` or `"nonparametric"` (`method = "km"`).
@@ -92,8 +97,14 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
     .survkit_refuse("not_supported", "`fit` must be a survkit_fit of kind ",
                     paste(kinds, collapse = ", "), ".")
   }
+  if (attr(.survkit_response(fit@formula, data), "type") %in%
+      c("counting", "mcounting")) {
+    .survkit_refuse("not_supported", "a (start, stop] response is not ",
+                    "supported: with a time-varying arm the contrast is not ",
+                    "an effect of assignment.")
+  }
   is_km <- identical(fit@kind, "nonparametric")
-  data <- .survkit_attach_weights(fit, data, parent.frame())
+  data <- .survkit_attach_fit_columns(fit, data, parent.frame())
   w <- data$.survkit_w
   frac_w <- !is.null(w) && any(w != round(w), na.rm = TRUE)
   interval <- interval %||% if (is_km && !frac_w) "delta" else "bootstrap"
@@ -344,25 +355,27 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   out
 }
 
-# The fit's weights as a `.survkit_w` column of `data`, read from the fit's call
-# the way survkit() read them, so they follow the rows through the bootstrap. A
-# fit made with `subset` is refused: its rows cannot be recovered from `data`.
-.survkit_attach_weights <- function(fit, data, env) {
+# The fit's weights and id as `.survkit_w` and `.survkit_id` columns of `data`,
+# read from the fit's call in `data` and then where the fit was made (the
+# formula's environment), so they follow the rows through the bootstrap. A fit
+# made with `subset` is refused: its rows cannot be recovered from `data`.
+.survkit_attach_fit_columns <- function(fit, data, env) {
   cl <- fit@call
+  env <- environment(fit@formula) %||% env
   if (!is.null(cl$subset)) {
     .survkit_refuse("not_supported", "the fit was made with `subset`; fit on ",
                     "the subset rows as `data` and pass the same rows here.")
   }
-  if (is.null(cl$weights)) {
-    return(data)
+  for (nm in c("weights", "id")) {
+    if (is.null(cl[[nm]])) next
+    v <- eval(cl[[nm]], data, env)
+    if (length(v) != nrow(data)) {
+      .survkit_refuse("bad_argument", sprintf(paste0(
+        "the fit's `%s` give %d values; `data` has %d rows."),
+        nm, length(v), nrow(data)))
+    }
+    data[[if (nm == "weights") ".survkit_w" else ".survkit_id"]] <- v
   }
-  w <- eval(cl$weights, data, env)
-  if (length(w) != nrow(data)) {
-    .survkit_refuse("bad_argument", sprintf(paste0(
-      "the fit's `weights` give %d values; `data` has %d rows."),
-      length(w), nrow(data)))
-  }
-  data$.survkit_w <- w
   data
 }
 
@@ -392,12 +405,27 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   if (!is.numeric(seed) || length(seed) != 1L || is.na(seed)) {
     .survkit_refuse("bad_argument", "`seed` must be a single integer.")
   }
+  # The units resampled are rows, or the subjects of `.survkit_id` (each a set
+  # of rows), drawn within arm unless an arm varies within a subject.
+  arm_chr <- as.character(data[[arm]])
+  units <- NULL
+  strata <- arm_chr
+  if (".survkit_id" %in% names(data)) {
+    units <- split(seq_len(nrow(data)), data$.survkit_id, drop = TRUE)
+    unit_arms <- lapply(units, function(r) unique(arm_chr[r]))
+    strata <- if (all(lengths(unit_arms) == 1L)) {
+      unlist(unit_arms, use.names = FALSE)
+    } else {
+      rep("all", length(units))
+    }
+  }
   .survkit_with_seed(seed, {
-    idx_by_arm <- split(seq_len(nrow(data)), as.character(data[[arm]]))
+    idx_by_arm <- split(seq_along(strata), strata)
     reps <- lapply(seq_len(n_boot), function(b) {
       i <- unlist(lapply(idx_by_arm, function(ix) ix[sample.int(length(ix),
                                                                  replace = TRUE)]),
                   use.names = FALSE)
+      if (!is.null(units)) i <- unlist(units[i], use.names = FALSE)
       tryCatch(stat(data[i, , drop = FALSE]), error = function(e) e)
     })
   })
