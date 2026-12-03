@@ -39,10 +39,9 @@
 #' \eqn{BS_0}.
 #'
 #' Uno's C at horizon \eqn{t} weights each comparable pair, whose shorter time
-#' \eqn{T_i < t} is an event, by \eqn{\hat G(T_i)^{-2}}, so that it estimates a
-#' concordance that does not depend on the censoring distribution (Uno et al.
-#' 2011). It is computed by `survival::concordance()` with
-#' `timewt = "n/G2"` and `ymax = t`.
+#' \eqn{T_i < t} is an event, by \eqn{\hat G(T_i)^{-2}} (Uno et al. 2011); its
+#' limit does not depend on the censoring distribution. It is computed by
+#' `survival::concordance()` with `timewt = "n/G2"` and `ymax = t`.
 #'
 #' @references
 #' Graf E, Schmoor C, Sauerbrei W, Schumacher M. Assessment and comparison of

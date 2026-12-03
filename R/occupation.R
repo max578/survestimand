@@ -234,10 +234,10 @@ sest_occupation <- function(formula, data, arm, illness, death, times = NULL,
     .sest_refuse("bad_response", "the times must be non-negative numbers and ",
                  "the statuses 0 or 1.")
   }
-  if (any(t_ill > t_death)) {
-    .sest_refuse("bad_response", sprintf(paste0(
-      "%d subject(s) have an illness time after the death time."),
-      sum(t_ill > t_death)))
+  n_bad <- sum(t_ill > t_death)
+  if (n_bad > 0L) {
+    .sest_refuse("bad_response", n_bad, if (n_bad == 1L) " subject has" else
+      " subjects have", " an illness time after the death time.")
   }
   n <- length(t_ill)
   same <- s_ill == 1 & s_death == 1 & t_ill == t_death
