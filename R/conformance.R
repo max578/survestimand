@@ -67,9 +67,9 @@ survkit_validate_method <- function(name, formula, data, ...) {
                 reason = sprintf("backend '%s' not installed", spec$backend)))
   }
 
-  dots <- .survkit_eval_dots(match.call(expand.dots = FALSE)$...,
-                             data, parent.frame())
-  res <- tryCatch(do.call(spec$fit, c(list(formula, data), dots)),
+  ev <- .survkit_eval_dots(match.call(expand.dots = FALSE)$...,
+                           data, parent.frame())
+  res <- tryCatch(do.call(spec$fit, c(list(formula, ev$data), ev$dots)),
                   error = function(e) e)
   if (inherits(res, "error")) {
     return(list(method = name, ok = FALSE, missing = character(0),

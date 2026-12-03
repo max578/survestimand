@@ -70,3 +70,47 @@ test_that("a weights vector of the wrong length is refused before the backend", 
     "weights.*137"
   )
 })
+
+test_that("subset equals a direct coxph call and reaches the counts and the gate", {
+  v <- .fx_weighted_veteran()
+  ref <- survival::coxph(survival::Surv(time, status) ~ trt + karno, v,
+                         weights = w, subset = celltype != "large")
+  fit <- survkit(survival::Surv(time, status) ~ trt + karno, v,
+                 method = "cox", weights = w, subset = celltype != "large")
+  expect_equal(coef(fit), coef(ref))
+  expect_identical(fit@n, ref$n)
+  expect_identical(fit@n_events, as.integer(ref$nevent))
+  kept <- v[v$celltype != "large", ]
+  expect_equal(fit@power$n_events,
+               survkit_power(survival::Surv(time, status) ~ trt + karno,
+                             kept)$n_events)
+})
+
+test_that("subset by row index equals a direct survfit call", {
+  v <- .fx_weighted_veteran()
+  rows <- seq(1L, nrow(v), by = 2L)
+  ref <- survival::survfit(survival::Surv(time, status) ~ trt, v,
+                           subset = rows)
+  fit <- survkit(survival::Surv(time, status) ~ trt, v, method = "km",
+                 subset = rows, warn_underpowered = FALSE)
+  expect_equal(fit@fit$surv, ref$surv)
+  expect_identical(fit@n, as.integer(sum(ref$n)))
+})
+
+test_that("fine_gray refuses caller weights and id", {
+  mg <- survival::mgus2
+  mg$etime <- with(mg, ifelse(pstat == 0, futime, ptime))
+  ev <- with(mg, ifelse(pstat == 0, 2L * death, 1L))
+  mg$event <- factor(ev, 0:2, labels = c("censor", "pcm", "death"))
+  mg$w <- 1
+  expect_error(
+    survkit(survival::Surv(etime, event) ~ age, mg, method = "fine_gray",
+            cause = "pcm", weights = w),
+    class = "survkit_refusal_not_supported"
+  )
+  expect_error(
+    survkit(survival::Surv(etime, event) ~ age, mg, method = "fine_gray",
+            cause = "pcm", id = id),
+    class = "survkit_refusal_not_supported"
+  )
+})

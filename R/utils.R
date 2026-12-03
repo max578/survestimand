@@ -14,24 +14,42 @@
   }
 }
 
-# Evaluate the extra arguments of a fit. `weights` and `id` follow the modelling
-# convention: a bare name is a column of `data`, anything else is evaluated in
-# the caller's frame. They are evaluated here so the engines receive values,
-# never `...` promises a backend that reads its own call cannot see through.
+# Evaluate the extra arguments of a fit. `weights`, `id` and `subset` follow the
+# modelling convention: a bare name is a column of `data`, anything else is
+# evaluated in the caller's frame. They are evaluated here so the engines
+# receive values, never `...` promises a backend that reads its own call cannot
+# see through. `subset` is applied to `data` (and to `weights` and `id`) here,
+# so the power gate, the counts and the backend all see the same rows. Returns
+# `list(dots, data)`.
 .survkit_eval_dots <- function(exprs, data, env) {
   nms <- names(exprs) %||% character(length(exprs))
   out <- vector("list", length(exprs))
   names(out) <- names(exprs)
   for (i1 in seq_along(exprs)) {
-    if (nms[i1] %in% c("weights", "id")) {
+    if (nms[i1] %in% c("weights", "id", "subset")) {
       val <- eval(exprs[[i1]], data, env)
-      .survkit_check_row_arg(val, nms[i1], nrow(data))
+      if (nms[i1] != "subset" || is.logical(val)) {
+        .survkit_check_row_arg(val, nms[i1], nrow(data))
+      }
     } else {
       val <- eval(exprs[[i1]], env)
     }
     out[i1] <- list(val)
   }
-  out
+
+  if (!is.null(out$subset)) {
+    rows <- if (is.logical(out$subset)) {
+      which(out$subset)
+    } else {
+      seq_len(nrow(data))[out$subset]
+    }
+    data <- data[rows, , drop = FALSE]
+    for (nm in intersect(names(out), c("weights", "id"))) {
+      if (!is.null(out[[nm]])) out[[nm]] <- out[[nm]][rows]
+    }
+  }
+  out$subset <- NULL
+  list(dots = out, data = data)
 }
 
 .survkit_check_row_arg <- function(x, name, n) {

@@ -245,6 +245,11 @@
     stop("fine_gray needs `cause` -- the competing-event level of interest.",
          call. = FALSE)
   }
+  if (any(c("weights", "id") %in% names(list(...)))) {
+    .survkit_refuse("not_supported", "fine_gray does not take `weights` or ",
+                    "`id`: the fit is weighted by the Fine-Gray censoring ",
+                    "weights.")
+  }
   fg <- survival::finegray(formula, data = data, etype = cause)
   rhs <- deparse(formula[[3L]], width.cutoff = 500L)
   fit_formula <- stats::reformulate(rhs, response = "survival::Surv(fgstart, fgstop, fgstatus)")

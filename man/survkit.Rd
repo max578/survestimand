@@ -22,9 +22,11 @@ survkit(
 \item{method}{Character registry key (default \code{"weibull"}); see
 \code{\link[=survkit_methods]{survkit_methods()}}.}
 
-\item{...}{Passed to the backend estimator. \code{weights} and \code{id} are read as
-the backend reads them: a bare name is a column of \code{data}, and a vector
-with one value per row of \code{data} is used as given.}
+\item{...}{Passed to the backend estimator. \code{weights}, \code{id} and \code{subset}
+are read as the backend reads them: a bare name or expression is
+evaluated in \code{data}, and a vector is used as given. \code{subset} is applied
+to \code{data} before the power gate, so the counts describe the rows fitted.
+\code{fine_gray} refuses \code{weights} and \code{id}.}
 
 \item{check_power}{Logical; run the events-per-variable gate (default \code{TRUE}).}
 
