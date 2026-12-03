@@ -37,7 +37,7 @@ jobs:
           # The total is printed so it can be read from the job log when
           # the Codecov upload has no token.
           print(cov)
-          cat(sprintf("survkit TOTAL COVERAGE: %.2f%%\n", covr::percent_coverage(cov)))
+          cat(sprintf("survestimand TOTAL COVERAGE: %.2f%%\n", covr::percent_coverage(cov)))
         shell: Rscript {0}
 
       # An upload problem (for example no token) does not fail the job.

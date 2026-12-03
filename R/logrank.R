@@ -27,7 +27,7 @@
 #' @param strata Optional character vector of column names in `data` to
 #'   stratify on.
 #'
-#' @returns A `survkit_logrank` list: `statistic`, `df`, `p_value`, `table` (a
+#' @returns A `sest_logrank` list: `statistic`, `df`, `p_value`, `table` (a
 #'   data frame of `group`, `n`, `observed`, `expected`, `o_minus_e`),
 #'   `variance` (the covariance matrix of `O - E`) and `strata` (the stratum
 #'   names, or `NULL`). It has a `print` method.
@@ -38,26 +38,26 @@
 #' 163-170.
 #'
 #' @examples
-#' survkit_logrank(survival::Surv(time, status) ~ trt, survival::veteran)
-#' survkit_logrank(survival::Surv(time, status) ~ trt, survival::veteran,
+#' sest_logrank(survival::Surv(time, status) ~ trt, survival::veteran)
+#' sest_logrank(survival::Surv(time, status) ~ trt, survival::veteran,
 #'                 strata = "celltype")
 #' @family estimands-and-tests
-#' @seealso [survkit_ph_check()] for the proportional-hazards check.
+#' @seealso [sest_ph_check()] for the proportional-hazards check.
 #' @export
-survkit_logrank <- function(formula, data, strata = NULL) {
+sest_logrank <- function(formula, data, strata = NULL) {
   if (!is.null(strata) && !all(strata %in% names(data))) {
-    .survkit_refuse("bad_argument", "`strata` must name columns of `data`.")
+    .sest_refuse("bad_argument", "`strata` must name columns of `data`.")
   }
   data <- data[stats::complete.cases(data[, c(all.vars(formula), strata),
                                           drop = FALSE]), , drop = FALSE]
-  rc <- .survkit_rc_frame(formula, data)
+  rc <- .sest_rc_frame(formula, data)
   rhs <- attr(stats::terms(formula), "term.labels")
   if (length(rhs) == 0L) {
-    .survkit_refuse("bad_argument", "the formula needs a grouping variable.")
+    .sest_refuse("bad_argument", "the formula needs a grouping variable.")
   }
   grp <- interaction(rc$mf[rhs], drop = TRUE, sep = ":")
   if (nlevels(grp) < 2L) {
-    .survkit_refuse("one_group", "the log-rank test needs at least two groups.")
+    .sest_refuse("one_group", "the log-rank test needs at least two groups.")
   }
   st <- if (is.null(strata)) {
     factor(rep("all", length(grp)))
@@ -72,7 +72,7 @@ survkit_logrank <- function(formula, data, strata = NULL) {
   v <- matrix(0, k, k)
   for (s in levels(st)) {
     i <- st == s
-    r <- .survkit_logrank_stratum(rc$time[i], rc$status[i], grp[i])
+    r <- .sest_logrank_stratum(rc$time[i], rc$status[i], grp[i])
     obs <- obs + r$observed
     expct <- expct + r$expected
     v <- v + r$variance
@@ -81,9 +81,9 @@ survkit_logrank <- function(formula, data, strata = NULL) {
   idx <- seq_len(k - 1L)
   vr <- v[idx, idx, drop = FALSE]
   if (qr(vr)$rank < length(idx)) {
-    .survkit_refuse("singular_variance",
-                    "the log-rank variance is singular: a group has no ",
-                    "information (no events at risk).")
+    .sest_refuse("singular_variance",
+                 "the log-rank variance is singular: a group has no ",
+                 "information (no events at risk).")
   }
   stat <- drop(crossprod(o_minus_e[idx], solve(vr, o_minus_e[idx])))
   dimnames(v) <- list(levels(grp), levels(grp))
@@ -95,11 +95,11 @@ survkit_logrank <- function(formula, data, strata = NULL) {
                             o_minus_e = o_minus_e, stringsAsFactors = FALSE),
          variance = v,
          strata = if (is.null(strata)) NULL else levels(st)),
-    class = "survkit_logrank")
+    class = "sest_logrank")
 }
 
 # Observed, expected and covariance for one stratum.
-.survkit_logrank_stratum <- function(time, status, grp) {
+.sest_logrank_stratum <- function(time, status, grp) {
   k <- nlevels(grp)
   tj <- sort(unique(time[status == 1L]))
   if (length(tj) == 0L) {
@@ -126,8 +126,8 @@ survkit_logrank <- function(formula, data, strata = NULL) {
 }
 
 #' @export
-print.survkit_logrank <- function(x, ...) {
-  cat(sprintf("<survkit_logrank>%s\n",
+print.sest_logrank <- function(x, ...) {
+  cat(sprintf("<sest_logrank>%s\n",
               if (is.null(x$strata)) "" else
                 sprintf(" stratified by %d strata", length(x$strata))))
   print(x$table, row.names = FALSE, digits = 4L)

@@ -62,7 +62,7 @@
 #' @param seed Integer seed. The caller's random-number state is restored.
 #' @param n_mc Monte Carlo draws per arm for the second route.
 #'
-#' @returns A `survkit_simulation` list: `data` (the input with `efs_time`,
+#' @returns A `sest_simulation` list: `data` (the input with `efs_time`,
 #'   `efs_event` (a factor: censor, recurrence, death), `os_time`,
 #'   `os_status`), `truth` (data frame of `estimand`, `time`, `arm`,
 #'   `reference` (`NA` for arm rows), `exact`, `mc`, `mc_se`, `z`), and the
@@ -71,7 +71,7 @@
 #' @examples
 #' d <- data.frame(arm = factor(rep(c("ctl", "trt"), 100)),
 #'                 age = stats::rnorm(200, 60, 10))
-#' sim <- survkit_simulate(d, "arm", cuts = 2,
+#' sim <- sest_simulate(d, "arm", cuts = 2,
 #'   rates = list(recurrence = c(0.15, 0.05), death = c(0.02, 0.03),
 #'                death_after = c(0.4, 0.3)),
 #'   arm_effects = list(recurrence = c(trt = -0.4)),
@@ -79,36 +79,36 @@
 #'   censor_time = 8, times = 5, tau = 5, seed = 1L, n_mc = 1e5)
 #' sim$truth
 #' @family simulation
-#' @seealso [survkit_contrast()], [survkit_cr_contrast()], [survkit_pseudo()].
+#' @seealso [sest_contrast()], [sest_cr_contrast()], [sest_pseudo()].
 #' @export
-survkit_simulate <- function(data, arm, cuts = numeric(0), rates,
-                             arm_effects = list(), covariate_effects = list(),
-                             arm_modifiers = list(), fade_time = NULL,
-                             fade_factor = 0, censor_time, times, tau,
-                             reference = NULL, seed = 1L, n_mc = 1e6) {
+sest_simulate <- function(data, arm, cuts = numeric(0), rates,
+                          arm_effects = list(), covariate_effects = list(),
+                          arm_modifiers = list(), fade_time = NULL,
+                          fade_factor = 0, censor_time, times, tau,
+                          reference = NULL, seed = 1L, n_mc = 1e6) {
   trans <- c("recurrence", "death", "death_after")
   if (!is.data.frame(data) || !arm %in% names(data)) {
-    .survkit_refuse("bad_argument", "`arm` must name a column of `data`.")
+    .sest_refuse("bad_argument", "`arm` must name a column of `data`.")
   }
   if (length(cuts) && (!is.numeric(cuts) || any(cuts <= 0) ||
                        is.unsorted(cuts, strictly = TRUE))) {
-    .survkit_refuse("bad_argument", "`cuts` must be increasing positive times.")
+    .sest_refuse("bad_argument", "`cuts` must be increasing positive times.")
   }
   if (!is.list(rates) || !all(trans %in% names(rates)) ||
       any(vapply(rates[trans], function(r) {
         !is.numeric(r) || length(r) != length(cuts) + 1L || any(r < 0)
       }, logical(1)))) {
-    .survkit_refuse("bad_argument", "`rates` must hold non-negative ",
-                    "`recurrence`, `death` and `death_after` vectors of length ",
-                    length(cuts) + 1L, ".")
+    .sest_refuse("bad_argument", "`rates` must hold non-negative ",
+                 "`recurrence`, `death` and `death_after` vectors of length ",
+                 length(cuts) + 1L, ".")
   }
-  if (!is.null(fade_time)) .survkit_check_time(fade_time, "fade_time")
+  if (!is.null(fade_time)) .sest_check_time(fade_time, "fade_time")
   if (!is.numeric(censor_time) || !length(censor_time) %in% c(1L, nrow(data)) ||
       any(!is.finite(censor_time)) || any(censor_time <= 0)) {
-    .survkit_refuse("bad_argument", "`censor_time` must be one positive time ",
-                    "or one per row.")
+    .sest_refuse("bad_argument", "`censor_time` must be one positive time ",
+                 "or one per row.")
   }
-  .survkit_check_time(tau, "tau")
+  .sest_check_time(tau, "tau")
   a <- data[[arm]]
   lv <- if (is.factor(a)) levels(droplevels(a)) else sort(unique(a))
   reference <- reference %||% lv[1L]
@@ -120,8 +120,8 @@ survkit_simulate <- function(data, arm, cuts = numeric(0), rates,
   if (!all(covs %in% names(data)) ||
       !all(vapply(data[covs], is.numeric, logical(1))) ||
       anyNA(data[c(arm, covs)])) {
-    .survkit_refuse("bad_argument", "every covariate named in the effects must ",
-                    "be a numeric column of `data` with no missing values.")
+    .sest_refuse("bad_argument", "every covariate named in the effects must ",
+                 "be a numeric column of `data` with no missing values.")
   }
   zc <- if (length(covs)) {
     sweep(as.matrix(data[covs]), 2L, colMeans(as.matrix(data[covs])))
@@ -130,8 +130,8 @@ survkit_simulate <- function(data, arm, cuts = numeric(0), rates,
   }
   for (nm in names(arm_effects)) {
     if (!all(names(arm_effects[[nm]]) %in% lv[-1L])) {
-      .survkit_refuse("bad_argument", "`arm_effects$", nm, "` must be named by ",
-                      "non-reference arm levels: ", paste(lv[-1L], collapse = ", "))
+      .sest_refuse("bad_argument", "`arm_effects$", nm, "` must be named by ",
+                   "non-reference arm levels: ", paste(lv[-1L], collapse = ", "))
     }
   }
   edges <- sort(unique(c(0, cuts, fade_time, Inf)))
@@ -167,21 +167,21 @@ survkit_simulate <- function(data, arm, cuts = numeric(0), rates,
   # Exact route.
   exact <- do.call(rbind, lapply(lv, function(l) {
     r <- rate_matrix(seq_len(nrow(data)), l)
-    v <- .survkit_idm_exact(r, edges, times, tau)
-    data.frame(estimand = names(v), time = .survkit_idm_times(times, tau),
+    v <- .sest_idm_exact(r, edges, times, tau)
+    data.frame(estimand = names(v), time = .sest_idm_times(times, tau),
                arm = l, exact = unname(v), stringsAsFactors = FALSE)
   }))
 
-  out <- .survkit_with_seed(seed, {
+  out <- .sest_with_seed(seed, {
     # Monte Carlo route: common rows and random numbers across arms.
     rows <- sample.int(nrow(data), n_mc, replace = TRUE)
     u <- matrix(stats::rexp(3L * n_mc), n_mc, 3L)
     mc_vals <- lapply(lv, function(l) {
-      h <- .survkit_idm_draw(rate_matrix(rows, l), edges, u)
-      .survkit_idm_mc_values(h, times, tau)
+      h <- .sest_idm_draw(rate_matrix(rows, l), edges, u)
+      .sest_idm_mc_values(h, times, tau)
     })
     # The planted data set itself.
-    hist <- .survkit_idm_draw_own(data, arm, lv, rate_matrix, edges)
+    hist <- .sest_idm_draw_own(data, arm, lv, rate_matrix, edges)
     list(mc = mc_vals, hist = hist)
   })
 
@@ -207,7 +207,7 @@ survkit_simulate <- function(data, arm, cuts = numeric(0), rates,
                      "mc_se", "z")]
   rownames(truth) <- NULL
   if (any(!is.finite(truth$z)) || any(abs(truth$z) > 5)) {
-    .survkit_refuse("truth_routes_disagree", sprintf(paste0(
+    .sest_refuse("truth_routes_disagree", sprintf(paste0(
       "the exact and Monte Carlo truths disagree (largest |z| = %.2f); the ",
       "rates are probably extreme for the horizon."), max(abs(truth$z))))
   }
@@ -227,18 +227,18 @@ survkit_simulate <- function(data, arm, cuts = numeric(0), rates,
   structure(list(data = data, truth = truth, reference = lv[1L], levels = lv,
                  times = times, tau = tau, seed = as.integer(seed),
                  n_mc = n_mc),
-            class = "survkit_simulation")
+            class = "sest_simulation")
 }
 
 `%|NA|%` <- function(a, b) ifelse(is.na(a), b, a)
 
-.survkit_idm_times <- function(times, tau) {
+.sest_idm_times <- function(times, tau) {
   c(times, tau, times, tau)
 }
 
 # Closed-form state probabilities and areas through constant-rate pieces.
 # `r` holds rows x pieces rate matrices for the three transitions.
-.survkit_idm_exact <- function(r, edges, times, tau) {
+.sest_idm_exact <- function(r, edges, times, tau) {
   ex <- function(x, u) ifelse(x > 1e-12, -expm1(-x * u) / x, u)
   piece_eval <- function(t_end) {
     # Returns per-row p0, p1, F_rec at t_end and the areas of (p0 + p1) and
@@ -281,7 +281,7 @@ survkit_simulate <- function(data, arm, cuts = numeric(0), rates,
 
 # Draw a time from start `s` under piecewise-constant rates `rr` (rows x
 # pieces), with unit-exponential variates `e`.
-.survkit_pwe_invert <- function(s, rr, edges, e) {
+.sest_pwe_invert <- function(s, rr, edges, e) {
   out <- rep(NA_real_, length(s))
   remaining <- e
   for (k in seq_len(length(edges) - 1L)) {
@@ -303,14 +303,14 @@ survkit_simulate <- function(data, arm, cuts = numeric(0), rates,
 }
 
 # Uncensored illness-death histories for rate matrices `r` and variates `u`.
-.survkit_idm_draw <- function(r, edges, u) {
+.sest_idm_draw <- function(r, edges, u) {
   n <- nrow(u)
-  t_rec <- .survkit_pwe_invert(numeric(n), r$recurrence, edges, u[, 1L])
-  t_d0 <- .survkit_pwe_invert(numeric(n), r$death, edges, u[, 2L])
+  t_rec <- .sest_pwe_invert(numeric(n), r$recurrence, edges, u[, 1L])
+  t_d0 <- .sest_pwe_invert(numeric(n), r$death, edges, u[, 2L])
   rec_first <- t_rec < t_d0
   t_d1 <- rep(Inf, n)
   if (any(rec_first)) {
-    t_d1[rec_first] <- .survkit_pwe_invert(
+    t_d1[rec_first] <- .sest_pwe_invert(
       t_rec[rec_first], r$death_after[rec_first, , drop = FALSE], edges,
       u[rec_first, 3L])
   }
@@ -318,8 +318,8 @@ survkit_simulate <- function(data, arm, cuts = numeric(0), rates,
 }
 
 # Per-draw contributions whose means are the estimands, in the order of
-# .survkit_idm_exact().
-.survkit_idm_mc_values <- function(h, times, tau) {
+# .sest_idm_exact().
+.sest_idm_mc_values <- function(h, times, tau) {
   rec_first <- h$t_rec < h$t_death0
   d_time <- ifelse(rec_first, h$t_death1, h$t_death0)
   r_time <- ifelse(rec_first, h$t_rec, Inf)
@@ -331,22 +331,22 @@ survkit_simulate <- function(data, arm, cuts = numeric(0), rates,
 }
 
 # Histories for the rows of `data` under their own arms.
-.survkit_idm_draw_own <- function(data, arm, lv, rate_matrix, edges) {
+.sest_idm_draw_own <- function(data, arm, lv, rate_matrix, edges) {
   n <- nrow(data)
   u <- matrix(stats::rexp(3L * n), n, 3L)
   out <- list(t_rec = numeric(n), t_death0 = numeric(n), t_death1 = numeric(n))
   for (l in lv) {
     i <- which(as.character(data[[arm]]) == l)
     if (!length(i)) next
-    h <- .survkit_idm_draw(rate_matrix(i, l), edges, u[i, , drop = FALSE])
+    h <- .sest_idm_draw(rate_matrix(i, l), edges, u[i, , drop = FALSE])
     for (nm in names(out)) out[[nm]][i] <- h[[nm]]
   }
   out
 }
 
 #' @export
-print.survkit_simulation <- function(x, ...) {
-  cat(sprintf(paste0("<survkit_simulation> %d rows; reference arm %s; seed %d; ",
+print.sest_simulation <- function(x, ...) {
+  cat(sprintf(paste0("<sest_simulation> %d rows; reference arm %s; seed %d; ",
                      "%g Monte Carlo draws per arm\n"),
               nrow(x$data), x$reference, x$seed, x$n_mc))
   print(x$truth, row.names = FALSE, digits = 4L)

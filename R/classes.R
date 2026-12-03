@@ -1,15 +1,15 @@
 # -- S7 classes ---------------------------------------------------------------
-# A single typed result (`survkit_fit`) for every method, so every downstream
+# A single typed result (`sest_fit`) for every method, so every downstream
 # verb -- print, summary, predict, tidy, the manifest emitter -- has one shape to
 # work against regardless of which backend produced the fit. A second class
-# (`survkit_manifest`) carries the ensemble-manifest emission for orchestra
+# (`sest_manifest`) carries the ensemble-manifest emission for orchestra
 # composition; it is self-contained so the package stays standalone.
 
 #' Represent a fitted survival model
 #'
-#' An S7 object returned by [survkit()]. It normalises every backend's output to
-#' one shape: the method and kind, the raw backend fit (kept for backend-specific
-#' follow-up), the coefficient vector and covariance, the log-likelihood, the
+#' An S7 object returned by [survestimand()]. It normalises every backend's
+#' output to one shape: the method and kind, the raw backend fit (kept for
+#' backend-specific follow-up), the coefficient vector and covariance, the log-likelihood, the
 #' sample and event counts, and the small-sample power verdict.
 #'
 #' @param method Character method name (a registry key, e.g. `"weibull"`).
@@ -28,21 +28,21 @@
 #'   (odds ratio), `"probit"`, or `NA` when the fit has no such coefficients.
 #' @param aux_pars Character names of the baseline distribution parameters (the
 #'   auxiliary parameters the tidier keeps out of the ratio column).
-#' @param power A `list` power verdict from [survkit_power()].
+#' @param power A `list` power verdict from [sest_power()].
 #' @param formula The model formula.
 #' @param call The originating call.
 #'
-#' @return A `survkit_fit` S7 object.
-#' @seealso [survkit()] (constructs this object), [survkit_tidy()],
-#'   [survkit_curve()] (consume it).
+#' @return A `sest_fit` S7 object.
+#' @seealso [survestimand()] (constructs this object), [sest_tidy()],
+#'   [sest_curve()] (consume it).
 #' @examples
-#' fit <- survkit(survival::Surv(time, status) ~ age + sex, survival::lung,
+#' fit <- survestimand(survival::Surv(time, status) ~ age + sex, survival::lung,
 #'                method = "cox")
 #' fit@method
 #' fit@n_events
 #' @export
-survkit_fit <- S7::new_class(
-  "survkit_fit",
+sest_fit <- S7::new_class(
+  "sest_fit",
   properties = list(
     method = S7::class_character,
     kind = S7::class_character,
@@ -65,7 +65,7 @@ survkit_fit <- S7::new_class(
 #'
 #' A self-contained, manifest-compatible emission for orchestra composition: a
 #' draw ensemble of parameters and predicted survival, with provenance. Produced
-#' by [as_survkit_manifest()]; convertible to a `pesto_ensemble_manifest` when
+#' by [as_sest_manifest()]; convertible to a `pesto_ensemble_manifest` when
 #' that contract is available (see the manifest emitter).
 #'
 #' @param params Data frame of parameter draws (`n_draw` rows).
@@ -75,16 +75,16 @@ survkit_fit <- S7::new_class(
 #' @param emitter_version Character package version that emitted the manifest.
 #' @param seed Integer RNG seed.
 #'
-#' @return A `survkit_manifest` S7 object.
-#' @seealso [as_survkit_manifest()], which constructs this object.
+#' @return A `sest_manifest` S7 object.
+#' @seealso [as_sest_manifest()], which constructs this object.
 #' @examplesIf requireNamespace("flexsurv", quietly = TRUE)
-#' fit <- survkit(survival::Surv(time, status) ~ age, survival::lung,
+#' fit <- survestimand(survival::Surv(time, status) ~ age, survival::lung,
 #'                method = "weibull")
-#' man <- as_survkit_manifest(fit, n_draws = 50L)
+#' man <- as_sest_manifest(fit, n_draws = 50L)
 #' man@method
 #' @export
-survkit_manifest <- S7::new_class(
-  "survkit_manifest",
+sest_manifest <- S7::new_class(
+  "sest_manifest",
   properties = list(
     params = S7::new_property(S7::class_data.frame, default = quote(data.frame())),
     outputs = S7::new_property(S7::class_any, default = NULL),

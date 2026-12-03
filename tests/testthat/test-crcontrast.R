@@ -10,8 +10,8 @@
 
 test_that("Aalen-Johansen values match survival's multi-state survfit", {
   d <- .fx_mg()
-  r <- survkit_cr_contrast(survival::Surv(etime, event) ~ sex, d, arm = "sex",
-                           cause = "pcm", times = c(60, 120), tau = 240)
+  r <- sest_cr_contrast(survival::Surv(etime, event) ~ sex, d, arm = "sex",
+                        cause = "pcm", times = c(60, 120), tau = 240)
   sf <- survival::survfit(survival::Surv(etime, event) ~ sex, d)
   ss <- summary(sf, times = c(60, 120))
   cif <- r$arms[r$arms$estimand == "cif", ]
@@ -27,10 +27,10 @@ test_that("Aalen-Johansen values match survival's multi-state survfit", {
 
 test_that("cause-specific Cox standardisation equals multi-state coxph predictions", {
   d <- .fx_mg()
-  r <- survkit_cr_contrast(survival::Surv(etime, event) ~ sex + age, d,
-                           arm = "sex", cause = "pcm", times = c(60, 120),
-                           tau = 240, method = "cause_specific_cox",
-                           interval = "none", ties = "breslow")
+  r <- sest_cr_contrast(survival::Surv(etime, event) ~ sex + age, d,
+                        arm = "sex", cause = "pcm", times = c(60, 120),
+                        tau = 240, method = "cause_specific_cox",
+                        interval = "none", ties = "breslow")
   ms <- survival::coxph(survival::Surv(etime, event) ~ sex + age, d, id = id)
   for (s in c("F", "M")) {
     nd <- d
@@ -72,12 +72,12 @@ test_that("both methods recover planted closed-form incidence and time lost", {
     rowMeans(v)
   }
   tr <- truth(1, 4, 6) - truth(0, 4, 6)
-  aj <- survkit_cr_contrast(survival::Surv(time, event) ~ arm, d, arm = "arm",
-                            cause = "rec", times = 4, tau = 6)$contrasts
-  cs <- survkit_cr_contrast(survival::Surv(time, event) ~ arm + z, d,
-                            arm = "arm", cause = "rec", times = 4, tau = 6,
-                            method = "cause_specific_cox",
-                            interval = "none")$contrasts
+  aj <- sest_cr_contrast(survival::Surv(time, event) ~ arm, d, arm = "arm",
+                         cause = "rec", times = 4, tau = 6)$contrasts
+  cs <- sest_cr_contrast(survival::Surv(time, event) ~ arm + z, d,
+                         arm = "arm", cause = "rec", times = 4, tau = 6,
+                         method = "cause_specific_cox",
+                         interval = "none")$contrasts
   for (r in list(aj, cs)) {
     expect_lt(abs(r$estimate[1L] - tr[["cif"]]), 3 * aj$se[1L])
     expect_lt(abs(r$estimate[2L] - tr[["lost"]]), 3 * aj$se[2L])
@@ -86,23 +86,23 @@ test_that("both methods recover planted closed-form incidence and time lost", {
 
 test_that("the bootstrap runs for the Cox method and refusals are typed", {
   d <- .fx_mg()
-  r <- survkit_cr_contrast(survival::Surv(etime, event) ~ sex + age, d,
-                           arm = "sex", cause = "pcm", tau = 240,
-                           method = "cause_specific_cox", n_boot = 10L)
+  r <- sest_cr_contrast(survival::Surv(etime, event) ~ sex + age, d,
+                        arm = "sex", cause = "pcm", tau = 240,
+                        method = "cause_specific_cox", n_boot = 10L)
   expect_identical(r$n_boot, 10L)
   expect_true(all(is.finite(r$contrasts$se)))
-  expect_error(survkit_cr_contrast(survival::Surv(etime, event) ~ sex, d,
-                                   arm = "sex", cause = "nope", tau = 240),
-               class = "survkit_refusal")
-  expect_error(survkit_cr_contrast(survival::Surv(time, status) ~ trt,
-                                   survival::veteran, arm = "trt",
-                                   cause = "1", tau = 100),
-               class = "survkit_refusal_bad_response")
-  expect_error(survkit_cr_contrast(survival::Surv(etime, event) ~ sex + age, d,
-                                   arm = "sex", cause = "pcm", tau = 240,
-                                   method = "cause_specific_cox",
-                                   interval = "delta"),
-               class = "survkit_refusal")
+  expect_error(sest_cr_contrast(survival::Surv(etime, event) ~ sex, d,
+                                arm = "sex", cause = "nope", tau = 240),
+               class = "sest_refusal")
+  expect_error(sest_cr_contrast(survival::Surv(time, status) ~ trt,
+                                survival::veteran, arm = "trt",
+                                cause = "1", tau = 100),
+               class = "sest_refusal_bad_response")
+  expect_error(sest_cr_contrast(survival::Surv(etime, event) ~ sex + age, d,
+                                arm = "sex", cause = "pcm", tau = 240,
+                                method = "cause_specific_cox",
+                                interval = "delta"),
+               class = "sest_refusal")
   expect_output(print(r), "cause: pcm")
 })
 
@@ -110,16 +110,16 @@ test_that("counting-process data and row arguments in ... are refused", {
   d <- .fx_mg()
   d$start <- 0
   expect_error(
-    survkit_cr_contrast(survival::Surv(start, etime, event) ~ sex, d,
-                        arm = "sex", cause = "pcm", times = 60),
-    class = "survkit_refusal_bad_response")
+    sest_cr_contrast(survival::Surv(start, etime, event) ~ sex, d,
+                     arm = "sex", cause = "pcm", times = 60),
+    class = "sest_refusal_bad_response")
   d$w <- 1
   for (a in list(list(weights = d$w), list(id = d$id), list(subset = d$age > 50))) {
     expect_error(
-      do.call(survkit_cr_contrast, c(list(
+      do.call(sest_cr_contrast, c(list(
         survival::Surv(etime, event) ~ sex + age, d, arm = "sex",
         cause = "pcm", times = 60, method = "cause_specific_cox",
         interval = "none"), a)),
-      class = "survkit_refusal_not_supported")
+      class = "sest_refusal_not_supported")
   }
 })

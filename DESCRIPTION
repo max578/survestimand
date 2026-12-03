@@ -1,6 +1,6 @@
-Package: survkit
+Package: survestimand
 Title: Survival Models, Standardised Contrasts and Pseudo-Observations
-Version: 0.2.2
+Version: 0.1.0
 Authors@R:
     person("Max", "Moldovan", email = "max.moldovan@gmail.com",
            role = c("aut", "cre"),

@@ -1,27 +1,27 @@
 # The events-per-variable power gate.
 
 test_that("the gate passes a well-powered model", {
-  p <- survkit_power(survival::Surv(time, status) ~ age + sex, .fx_lung())
+  p <- sest_power(survival::Surv(time, status) ~ age + sex, .fx_lung())
   expect_identical(p$verdict, "ok")
   expect_false(p$underpowered)
   expect_true(p$events_per_variable >= 10)
 })
 
-test_that("the gate flags an under-powered model and survkit() warns", {
+test_that("the gate flags an under-powered model and survestimand() warns", {
   df <- .fx_lung()[1:25, ]
-  p <- survkit_power(survival::Surv(time, status) ~ age + sex + ph.ecog, df)
+  p <- sest_power(survival::Surv(time, status) ~ age + sex + ph.ecog, df)
   expect_identical(p$verdict, "underpowered")
   expect_true(p$events_per_variable < 10)
   expect_true(is.character(p$advice))
   expect_warning(
-    survkit(survival::Surv(time, status) ~ age + sex + ph.ecog, df,
-            method = "cox"),
+    survestimand(survival::Surv(time, status) ~ age + sex + ph.ecog, df,
+                 method = "cox"),
     "events per predictor")
 })
 
 test_that("a multi-state response gives an unknown verdict, not a guess", {
   df <- .fx_mgus()
-  p <- survkit_power(survival::Surv(etime, event) ~ age + sex, df)
+  p <- sest_power(survival::Surv(etime, event) ~ age + sex, df)
   expect_identical(p$verdict, "unknown")
   expect_true(is.na(p$events_per_variable))
 })
@@ -31,31 +31,31 @@ test_that("the gate counts parameters, as coxph estimates them, not terms", {
   n_coef <- function(f, d) length(stats::coef(survival::coxph(f, d)))
   # celltype has 4 levels: 3 columns, plus trt, so 4 parameters.
   f <- survival::Surv(time, status) ~ celltype + trt
-  expect_identical(survkit_power(f, vet)$n_predictors, 4L)
-  expect_identical(survkit_power(f, vet)$n_predictors, n_coef(f, vet))
-  expect_equal(survkit_power(f, vet)$events_per_variable, 128 / 4)
+  expect_identical(sest_power(f, vet)$n_predictors, 4L)
+  expect_identical(sest_power(f, vet)$n_predictors, n_coef(f, vet))
+  expect_equal(sest_power(f, vet)$events_per_variable, 128 / 4)
   f <- survival::Surv(time, status) ~ celltype * trt
-  expect_identical(survkit_power(f, vet)$n_predictors, n_coef(f, vet))
+  expect_identical(sest_power(f, vet)$n_predictors, n_coef(f, vet))
   # strata() estimates no coefficient.
   f <- survival::Surv(time, status) ~ trt + strata(celltype)
-  expect_identical(survkit_power(f, vet)$n_predictors, n_coef(f, vet))
+  expect_identical(sest_power(f, vet)$n_predictors, n_coef(f, vet))
 })
 
 test_that("on counting-process data the gate counts events and drops cluster()", {
   h <- survival::heart
   f <- survival::Surv(start, stop, event) ~ transplant + age + cluster(id)
-  p <- survkit_power(f, h)
+  p <- sest_power(f, h)
   expect_identical(p$n_events, as.integer(sum(h$event)))
   expect_identical(p$n_predictors,
                    length(stats::coef(survival::coxph(f, h))))
-  fit <- survkit(f, h, method = "cox")
+  fit <- survestimand(f, h, method = "cox")
   expect_identical(fit@n_events, as.integer(sum(h$event)))
   expect_identical(fit@power$verdict, "ok")
 })
 
 test_that("a random-effect term counts as one parameter, its variance", {
   d <- .fx_lung()
-  p <- survkit_power(
+  p <- sest_power(
     survival::Surv(time, status) ~ age + factor(ph.ecog) + (1 | inst), d)
   fixed <- ncol(stats::model.matrix(~ age + factor(ph.ecog), d)) - 1L
   expect_identical(p$n_predictors, fixed + 1L)
@@ -64,16 +64,16 @@ test_that("a random-effect term counts as one parameter, its variance", {
 test_that("check_power = FALSE skips the gate and never warns", {
   df <- .fx_lung()[1:25, ]
   expect_no_warning(
-    fit <- survkit(survival::Surv(time, status) ~ age + sex + ph.ecog, df,
-                   method = "cox", check_power = FALSE))
+    fit <- survestimand(survival::Surv(time, status) ~ age + sex + ph.ecog, df,
+                        method = "cox", check_power = FALSE))
   expect_identical(fit@power$verdict, "unchecked")
 })
 
 test_that("on_underpowered = 'abstain' returns a classed refusal, not a fit", {
   df <- .fx_lung()[1:25, ]
-  decl <- survkit(survival::Surv(time, status) ~ age + sex + ph.ecog, df,
+  decl <- survestimand(survival::Surv(time, status) ~ age + sex + ph.ecog, df,
                    method = "cox", on_underpowered = "abstain")
-  expect_s3_class(decl, "survkit_refusal")
+  expect_s3_class(decl, "sest_refusal")
   expect_true(any(grepl("_(refusal|abstention)$", class(decl))))
   expect_true(decl$underpowered)
   expect_identical(decl$min_epv, 10)
@@ -81,17 +81,17 @@ test_that("on_underpowered = 'abstain' returns a classed refusal, not a fit", {
   expect_true(is.character(decl$reason))
 })
 
-test_that("print.survkit_refusal dispatches for a caller (not just inside the namespace)", {
+test_that("print.sest_refusal dispatches for a caller (not just inside the namespace)", {
   df <- .fx_lung()[1:25, ]
-  decl <- survkit(survival::Surv(time, status) ~ age + sex + ph.ecog, df,
+  decl <- survestimand(survival::Surv(time, status) ~ age + sex + ph.ecog, df,
                    method = "cox", on_underpowered = "abstain")
-  expect_identical(getS3method("print", "survkit_refusal", envir = baseenv()),
-                   survkit:::print.survkit_refusal)
-  expect_output(print(decl), "survkit_refusal")
+  expect_identical(getS3method("print", "sest_refusal", envir = baseenv()),
+                   survestimand:::print.sest_refusal)
+  expect_output(print(decl), "sest_refusal")
 })
 
 test_that("on_underpowered = 'abstain' still fits a well-powered model", {
-  fit <- survkit(survival::Surv(time, status) ~ age + sex, .fx_lung(),
-                 method = "cox", on_underpowered = "abstain")
-  expect_true(S7::S7_inherits(fit, survkit_fit))
+  fit <- survestimand(survival::Surv(time, status) ~ age + sex, .fx_lung(),
+                      method = "cox", on_underpowered = "abstain")
+  expect_true(S7::S7_inherits(fit, sest_fit))
 })

@@ -13,7 +13,7 @@
 #' score with its index of prediction accuracy (calibration and accuracy against
 #' a covariate-free Kaplan-Meier reference).
 #'
-#' @param fit A [survkit_fit] with a right-censored `survival::Surv(time, status)`
+#' @param fit A [sest_fit] with a right-censored `survival::Surv(time, status)`
 #'   response.
 #' @param data A data frame carrying the response and covariates to score on
 #'   (in-sample if it is the training data, out-of-sample otherwise).
@@ -44,30 +44,30 @@
 #' \doi{10.1002/(SICI)1097-0258(19990915/30)18:17/18<2529::AID-SIM274>3.0.CO;2-5}
 #'
 #' @examples
-#' fit <- survkit(survival::Surv(time, status) ~ age + sex, survival::lung,
+#' fit <- survestimand(survival::Surv(time, status) ~ age + sex, survival::lung,
 #'                method = "cox")
-#' survkit_score(fit, survival::lung, times = c(200, 400, 600))
+#' sest_score(fit, survival::lung, times = c(200, 400, 600))
 #' @family model-fitting
-#' @seealso [survkit_curve()] for the predictions scored here.
+#' @seealso [sest_curve()] for the predictions scored here.
 #' @export
-survkit_score <- function(fit, data, times) {
+sest_score <- function(fit, data, times) {
   if (identical(fit@kind, "competing")) {
-    .survkit_refuse("not_supported", "competing-risk fits are not scored: the ",
-                    "C-index and Brier score here assume a single event type.")
+    .sest_refuse("not_supported", "competing-risk fits are not scored: the ",
+                 "C-index and Brier score here assume a single event type.")
   }
   resp <- stats::model.response(
-    stats::model.frame(.survkit_surv_formula(fit@formula), data))
-  rc <- .survkit_right_censored(resp)
+    stats::model.frame(.sest_surv_formula(fit@formula), data))
+  rc <- .sest_right_censored(resp)
 
-  surv_mat <- .survkit_predict_matrix(fit, data, times)
-  brier <- .survkit_brier(surv_mat, rc$time, rc$status, times)
+  surv_mat <- .sest_predict_matrix(fit, data, times)
+  brier <- .sest_brier(surv_mat, rc$time, rc$status, times)
 
   # Reference Brier: the covariate-free Kaplan-Meier survival for everyone.
   mfit <- survival::survfit(survival::Surv(rc$time, rc$status) ~ 1)
-  m_surv <- .survkit_step_surv(mfit)
+  m_surv <- .sest_step_surv(mfit)
   null_mat <- matrix(rep(vapply(times, m_surv, numeric(1)), each = length(rc$time)),
                      nrow = length(rc$time))
-  brier_null <- .survkit_brier(null_mat, rc$time, rc$status, times)
+  brier_null <- .sest_brier(null_mat, rc$time, rc$status, times)
   ipa <- 1 - brier / brier_null
 
   # Marker is predicted survival at the horizon: survival::concordance reads a
@@ -88,9 +88,9 @@ survkit_score <- function(fit, data, times) {
 
 # Per-subject predicted survival on the time grid, as an n-by-length(times)
 # matrix, using each backend's own prediction machinery.
-.survkit_predict_matrix <- function(fit, data, times) {
+.sest_predict_matrix <- function(fit, data, times) {
   if (identical(fit@kind, "nonparametric")) {
-    s <- .survkit_curve_survfit(fit@fit, times, "survival")
+    s <- .sest_curve_survfit(fit@fit, times, "survival")
     return(matrix(s$value, nrow = nrow(data), ncol = length(times),
                   byrow = TRUE))
   }
@@ -100,7 +100,7 @@ survkit_score <- function(fit, data, times) {
                   ci = FALSE)
     return(t(vapply(sm, function(d) d$est, numeric(length(times)))))
   }
-  sf <- .survkit_survfit(fit@fit, data)
+  sf <- .sest_survfit(fit@fit, data)
   ss <- summary(sf, times = times, extend = TRUE)
   surv <- ss$surv
   if (is.null(dim(surv))) {
@@ -113,9 +113,9 @@ survkit_score <- function(fit, data, times) {
 # squared error weighted by one over the censoring survival at their event time;
 # subjects still at risk at t contribute weighted by the censoring survival at t;
 # subjects censored before t drop out (weight zero).
-.survkit_brier <- function(surv_mat, time, status, times) {
+.sest_brier <- function(surv_mat, time, status, times) {
   cfit <- survival::survfit(survival::Surv(time, 1 - status) ~ 1)
-  g <- .survkit_step_surv(cfit)
+  g <- .sest_step_surv(cfit)
   g_ti <- pmax(vapply(time, g, numeric(1)), 1e-8)
   n <- length(time)
 
@@ -136,12 +136,12 @@ survkit_score <- function(fit, data, times) {
 }
 
 # Right-continuous survival step function of a one-sample survfit.
-.survkit_step_surv <- function(sfit) {
+.sest_step_surv <- function(sfit) {
   stats::stepfun(sfit$time, c(1, sfit$surv))
 }
 
 # Pull time and 0/1 status from a two-column right-censored Surv response.
-.survkit_right_censored <- function(resp) {
+.sest_right_censored <- function(resp) {
   if (!inherits(resp, "Surv")) {
     stop("scoring needs a `survival::Surv()` response.", call. = FALSE)
   }

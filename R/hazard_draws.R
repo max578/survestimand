@@ -25,26 +25,26 @@
 #'   `stop`, `exposure`, `log_exposure` and `event`.
 #'
 #' @examples
-#' sp <- survkit_split(survival::Surv(time, status) ~ trt + karno,
+#' sp <- sest_split(survival::Surv(time, status) ~ trt + karno,
 #'                     survival::veteran, cuts = c(30, 90, 180))
 #' head(sp)
 #' stats::glm(event ~ 0 + interval + trt + karno + offset(log_exposure),
 #'            family = stats::poisson(), data = sp)
 #' @family piecewise-exponential
-#' @seealso [survkit_from_hazard_draws()].
+#' @seealso [sest_from_hazard_draws()].
 #' @export
-survkit_split <- function(formula, data, cuts) {
+sest_split <- function(formula, data, cuts) {
   if (!is.numeric(cuts) || any(!is.finite(cuts)) || any(cuts <= 0) ||
       is.unsorted(cuts, strictly = TRUE)) {
-    .survkit_refuse("bad_argument", "`cuts` must be increasing positive times.")
+    .sest_refuse("bad_argument", "`cuts` must be increasing positive times.")
   }
   rhs_vars <- all.vars(formula[[3L]])
   data <- data[stats::complete.cases(data[, all.vars(formula), drop = FALSE]), ,
                drop = FALSE]
-  y <- .survkit_response(formula, data)
+  y <- .sest_response(formula, data)
   if (!identical(attr(y, "type"), "right") || !is.null(attr(y, "states"))) {
-    .survkit_refuse("bad_response", "the response must be a right-censored ",
-                    "Surv(time, status).")
+    .sest_refuse("bad_response", "the response must be a right-censored ",
+                 "Surv(time, status).")
   }
   time <- y[, 1L]
   status <- y[, 2L]
@@ -70,7 +70,7 @@ survkit_split <- function(formula, data, cuts) {
 #' Standardised survival quantities from draws of piecewise-exponential hazards
 #'
 #' Turn draws of interval log-hazards and covariate effects (for example,
-#' posterior draws from a Poisson fit to [survkit_split()] output) into draws of
+#' posterior draws from a Poisson fit to [sest_split()] output) into draws of
 #' each arm's standardised survival at `times` and RMST to `tau`, and of their
 #' differences. Given a second set of draws for a competing cause, it returns
 #' the cumulative incidence of the first cause at `times` and the time lost to
@@ -107,14 +107,14 @@ survkit_split <- function(formula, data, cuts) {
 #' @param reference Reference arm level (default: the first level).
 #' @param conf_level Probability of the equal-tailed interval.
 #'
-#' @returns A `survkit_contrast` (see [survkit_contrast()]) with
+#' @returns A `sest_contrast` (see [sest_contrast()]) with
 #'   `interval = "posterior"`, plus `draws_arms` and `draws_contrasts`
 #'   (matrices, one row per draw, one column per row of `arms` and
 #'   `contrasts`).
 #'
 #' @examples
 #' v <- survival::veteran
-#' sp <- survkit_split(survival::Surv(time, status) ~ trt + karno, v,
+#' sp <- sest_split(survival::Surv(time, status) ~ trt + karno, v,
 #'                     cuts = c(30, 90, 180))
 #' g <- stats::glm(event ~ 0 + interval + trt + karno + offset(log_exposure),
 #'                 family = stats::poisson(), data = sp)
@@ -124,37 +124,37 @@ survkit_split <- function(formula, data, cuts) {
 #'   chol(stats::vcov(g))
 #' dr <- sweep(dr, 2, stats::coef(g), `+`)
 #' colnames(dr) <- names(stats::coef(g))
-#' survkit_from_hazard_draws(dr, cuts = c(30, 90, 180), ~ trt + karno, v,
+#' sest_from_hazard_draws(dr, cuts = c(30, 90, 180), ~ trt + karno, v,
 #'                           arm = "trt", times = 180, tau = 365)
 #' @family piecewise-exponential
-#' @seealso [survkit_split()].
+#' @seealso [sest_split()].
 #' @export
-survkit_from_hazard_draws <- function(draws, cuts, formula, data, arm,
-                                      times = NULL, tau = NULL, baseline = NULL,
-                                      draws_competing = NULL, reference = NULL,
-                                      conf_level = 0.95) {
+sest_from_hazard_draws <- function(draws, cuts, formula, data, arm,
+                                   times = NULL, tau = NULL, baseline = NULL,
+                                   draws_competing = NULL, reference = NULL,
+                                   conf_level = 0.95) {
   draws <- as.matrix(draws)
   if (!is.numeric(draws) || is.null(colnames(draws)) || nrow(draws) < 2L) {
-    .survkit_refuse("bad_argument", "`draws` must be a named numeric matrix ",
-                    "with at least two rows.")
+    .sest_refuse("bad_argument", "`draws` must be a named numeric matrix ",
+                 "with at least two rows.")
   }
   if (is.null(times) && is.null(tau)) {
-    .survkit_refuse("bad_argument", "give `times`, `tau` or both.")
+    .sest_refuse("bad_argument", "give `times`, `tau` or both.")
   }
   if (!is.null(times) && (any(!is.finite(times)) || any(times <= 0))) {
-    .survkit_refuse("bad_argument", "`times` must be positive finite times.")
+    .sest_refuse("bad_argument", "`times` must be positive finite times.")
   }
-  if (!is.null(tau)) .survkit_check_time(tau, "tau")
+  if (!is.null(tau)) .sest_check_time(tau, "tau")
   edges <- c(0, cuts, Inf)
   baseline <- baseline %||% grep("^interval", colnames(draws), value = TRUE)
   if (length(baseline) != length(edges) - 1L ||
       !all(baseline %in% colnames(draws))) {
-    .survkit_refuse("bad_argument", sprintf(paste0(
+    .sest_refuse("bad_argument", sprintf(paste0(
       "`baseline` must name %d interval log-hazard columns of `draws` (one ",
       "per interval)."), length(edges) - 1L))
   }
   if (!arm %in% all.vars(formula)) {
-    .survkit_refuse("arm_not_in_model", "the arm is not in `formula`.")
+    .sest_refuse("arm_not_in_model", "the arm is not in `formula`.")
   }
   data <- data[stats::complete.cases(data[, all.vars(formula), drop = FALSE]), ,
                drop = FALSE]
@@ -162,8 +162,8 @@ survkit_from_hazard_draws <- function(draws, cuts, formula, data, arm,
   lv <- if (is.factor(a)) levels(droplevels(a)) else sort(unique(a))
   reference <- reference %||% lv[1L]
   if (!reference %in% lv || length(lv) < 2L) {
-    .survkit_refuse("bad_argument", "the arm needs two levels including ",
-                    "`reference`.")
+    .sest_refuse("bad_argument", "the arm needs two levels including ",
+                 "`reference`.")
   }
   lv <- c(reference, setdiff(lv, reference))
   cr <- !is.null(draws_competing)
@@ -171,8 +171,8 @@ survkit_from_hazard_draws <- function(draws, cuts, formula, data, arm,
     draws_competing <- as.matrix(draws_competing)
     if (!identical(dim(draws_competing), dim(draws)) ||
         !identical(colnames(draws_competing), colnames(draws))) {
-      .survkit_refuse("bad_argument", "`draws_competing` must have the same ",
-                      "rows and columns as `draws`.")
+      .sest_refuse("bad_argument", "`draws_competing` must have the same ",
+                   "rows and columns as `draws`.")
     }
   }
 
@@ -186,8 +186,8 @@ survkit_from_hazard_draws <- function(draws, cuts, formula, data, arm,
   })
   beta_cols <- colnames(xs[[1L]])
   if (!all(beta_cols %in% colnames(draws))) {
-    .survkit_refuse("bad_argument", "`draws` lacks the covariate columns: ",
-                    paste(setdiff(beta_cols, colnames(draws)), collapse = ", "))
+    .sest_refuse("bad_argument", "`draws` lacks the covariate columns: ",
+                 paste(setdiff(beta_cols, colnames(draws)), collapse = ", "))
   }
   est_names <- c(if (!is.null(times)) rep(if (cr) "cif" else "survival",
                                           length(times)),
@@ -200,19 +200,19 @@ survkit_from_hazard_draws <- function(draws, cuts, formula, data, arm,
 
   one_draw <- function(b) {
     unlist(lapply(xs, function(x) {
-      h1 <- .survkit_interval_hazards(draws[b, ], baseline, beta_cols, x)
-      h2 <- if (cr) .survkit_interval_hazards(draws_competing[b, ], baseline,
-                                              beta_cols, x)
-      .survkit_pwe_values(h1, h2, edges, times, tau)
+      h1 <- .sest_interval_hazards(draws[b, ], baseline, beta_cols, x)
+      h2 <- if (cr) .sest_interval_hazards(draws_competing[b, ], baseline,
+                                           beta_cols, x)
+      .sest_pwe_values(h1, h2, edges, times, tau)
     }))
   }
   mat <- t(vapply(seq_len(nrow(draws)), one_draw, numeric(nrow(arms))))
   mat <- matrix(mat, nrow = nrow(draws))
   arms$estimate <- colMeans(mat)
   arms$se <- NA_real_
-  res <- .survkit_finish_contrast(arms, lv, "bootstrap", conf_level,
-                                  boot = list(mat = mat, n_failed = 0L,
-                                              n_boot = nrow(draws)))
+  res <- .sest_finish_contrast(arms, lv, "bootstrap", conf_level,
+                               boot = list(mat = mat, n_failed = 0L,
+                                           n_boot = nrow(draws)))
   ci <- which(arms$arm != as.character(lv[1L]))
   ri <- which(arms$arm == as.character(lv[1L]))[
     match(paste(arms$estimand[ci], arms$time[ci]),
@@ -235,14 +235,14 @@ survkit_from_hazard_draws <- function(draws, cuts, formula, data, arm,
 }
 
 # Interval hazards, rows x intervals, for one draw.
-.survkit_interval_hazards <- function(d, baseline, beta_cols, x) {
+.sest_interval_hazards <- function(d, baseline, beta_cols, x) {
   lp <- if (length(beta_cols)) drop(x %*% d[beta_cols]) else numeric(nrow(x))
   exp(outer(lp, d[baseline], `+`))
 }
 
 # Standardised survival (or cause-1 incidence) at `times` and RMST (or time
 # lost) to `tau` from interval hazards (rows x intervals).
-.survkit_pwe_values <- function(h1, h2, edges, times, tau) {
+.sest_pwe_values <- function(h1, h2, edges, times, tau) {
   cr <- !is.null(h2)
   h <- if (cr) h1 + h2 else h1
   len <- diff(edges)

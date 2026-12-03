@@ -1,7 +1,7 @@
 # The registry conformance contract.
 
 test_that("the contract names the required fields", {
-  fields <- survkit_contract()
+  fields <- sest_contract()
   expect_true(all(c("raw", "coef", "vcov", "loglik", "n", "n_events", "kind",
                     "backend") %in% fields))
 })
@@ -24,7 +24,7 @@ test_that("every built-in method honours the contract", {
          list(id = quote(id)))
   )
   for (case in cases) {
-    v <- do.call(survkit_validate_method,
+    v <- do.call(sest_validate_method,
                  c(list(case[[1L]], case[[2L]], case[[3L]]), case[[4L]]))
     # NA means the backend is not installed (a skip, not a failure).
     if (!is.na(v$ok)) {
@@ -37,12 +37,12 @@ test_that("every built-in method honours the contract", {
 })
 
 test_that("a malformed method is rejected with the offending fields named", {
-  survkit_register("bad_method", "parametric", "survival",
+  sest_register("bad_method", "parametric", "survival",
     fit = function(formula, data, ...) {
       list(raw = NULL, coef = "not numeric", n = 10L)   # missing fields, wrong type
     })
-  v <- survkit_validate_method("bad_method", survival::Surv(time, status) ~ age,
-                               .fx_lung())
+  v <- sest_validate_method("bad_method", survival::Surv(time, status) ~ age,
+                            .fx_lung())
   expect_false(v$ok)
   expect_true("coef" %in% v$failed)
   expect_true(all(c("vcov", "loglik", "kind", "backend") %in% v$missing))
@@ -51,8 +51,8 @@ test_that("a malformed method is rejected with the offending fields named", {
 test_that("validating an uninstalled backend is skipped, not failed", {
   skip_if(requireNamespace("icenReg", quietly = TRUE),
           "icenReg is installed")
-  v <- survkit_validate_method("interval_censored",
-                               survival::Surv(time, status) ~ age, .fx_lung())
+  v <- sest_validate_method("interval_censored",
+                            survival::Surv(time, status) ~ age, .fx_lung())
   expect_true(is.na(v$ok))
   expect_match(v$reason, "icenReg")
 })

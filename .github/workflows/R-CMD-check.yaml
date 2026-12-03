@@ -46,7 +46,7 @@ jobs:
           upload-snapshots: true
           build_args: 'c("--no-manual","--compact-vignettes=gs+qpdf")'
 
-  # survkit must pass R CMD check with none of its optional backends installed:
+  # survestimand must pass R CMD check with none of its optional backends installed:
   # the Suggests are truly optional and the check is clean without them.
   standalone:
     runs-on: ubuntu-latest

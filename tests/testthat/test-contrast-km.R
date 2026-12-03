@@ -11,9 +11,9 @@ test_that("a frequency-weighted Kaplan-Meier contrast equals weighted survfit", 
   # Whole-number weights: survfit's default variance is Greenwood, as here.
   v <- survival::veteran
   v$w <- rep_len(1:3, nrow(v))
-  fit <- survkit(survival::Surv(time, status) ~ trt, v, method = "km",
-                 weights = w)
-  res <- survkit_contrast(fit, v, arm = "trt", times = 180, tau = 300)
+  fit <- survestimand(survival::Surv(time, status) ~ trt, v, method = "km",
+                      weights = w)
+  res <- sest_contrast(fit, v, arm = "trt", times = 180, tau = 300)
   sf <- survival::survfit(survival::Surv(time, status) ~ trt, v, weights = w)
   rm <- summary(sf, rmean = 300)$table
   st <- summary(sf, times = 180)
@@ -33,10 +33,10 @@ test_that("non-integer weights: survfit estimates, bootstrap by default, no delt
   # survfit switches to a robust variance for non-integer weights; the
   # Greenwood delta interval would treat them as counts.
   v <- .fx_km_weighted()
-  fit <- survkit(survival::Surv(time, status) ~ trt, v, method = "km",
-                 weights = w)
-  res <- survkit_contrast(fit, v, arm = "trt", times = 180, tau = 300,
-                          interval = "none")
+  fit <- survestimand(survival::Surv(time, status) ~ trt, v, method = "km",
+                      weights = w)
+  res <- sest_contrast(fit, v, arm = "trt", times = 180, tau = 300,
+                       interval = "none")
   sf <- survival::survfit(survival::Surv(time, status) ~ trt, v, weights = w)
   a <- res$arms
   expect_equal(a$estimate[a$estimand == "rmst"],
@@ -44,17 +44,17 @@ test_that("non-integer weights: survfit estimates, bootstrap by default, no delt
   expect_equal(a$estimate[a$estimand == "survival"],
                summary(sf, times = 180)$surv)
 
-  boot <- survkit_contrast(fit, v, arm = "trt", tau = 300, n_boot = 10L)
+  boot <- sest_contrast(fit, v, arm = "trt", tau = 300, n_boot = 10L)
   expect_identical(boot$interval, "bootstrap")
-  expect_error(survkit_contrast(fit, v, arm = "trt", tau = 300,
-                                interval = "delta"),
-               class = "survkit_refusal_not_supported")
+  expect_error(sest_contrast(fit, v, arm = "trt", tau = 300,
+                             interval = "delta"),
+               class = "sest_refusal_not_supported")
 })
 
 test_that("an unweighted Kaplan-Meier contrast still equals survfit", {
   v <- survival::veteran
-  fit <- survkit(survival::Surv(time, status) ~ trt, v, method = "km")
-  res <- survkit_contrast(fit, v, arm = "trt", tau = 300)
+  fit <- survestimand(survival::Surv(time, status) ~ trt, v, method = "km")
+  res <- sest_contrast(fit, v, arm = "trt", tau = 300)
   rm <- summary(survival::survfit(survival::Surv(time, status) ~ trt, v),
                 rmean = 300)$table
   expect_equal(res$arms$estimate, unname(rm[, "rmean"]))
@@ -63,15 +63,16 @@ test_that("an unweighted Kaplan-Meier contrast still equals survfit", {
 
 test_that("a Kaplan-Meier contrast refuses a strata() term", {
   v <- survival::veteran
-  fit <- survkit(survival::Surv(time, status) ~ trt + strata(celltype), v,
-                 method = "km")
-  expect_error(survkit_contrast(fit, v, arm = "trt", tau = 300),
-               class = "survkit_refusal_not_supported")
+  fit <- survestimand(survival::Surv(time, status) ~ trt + strata(celltype), v,
+                      method = "km")
+  expect_error(sest_contrast(fit, v, arm = "trt", tau = 300),
+               class = "sest_refusal_not_supported")
 })
 
 test_that("a Kaplan-Meier contrast refuses a variable other than the arm", {
   v <- survival::veteran
-  fit <- survkit(survival::Surv(time, status) ~ trt + prior, v, method = "km")
-  expect_error(survkit_contrast(fit, v, arm = "trt", tau = 300),
-               class = "survkit_refusal_not_supported")
+  fit <- survestimand(survival::Surv(time, status) ~ trt + prior, v,
+                      method = "km")
+  expect_error(sest_contrast(fit, v, arm = "trt", tau = 300),
+               class = "sest_refusal_not_supported")
 })

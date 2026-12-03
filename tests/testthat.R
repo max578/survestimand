@@ -1,4 +1,4 @@
 library(testthat)
-library(survkit)
+library(survestimand)
 
-test_check("survkit")
+test_check("survestimand")

@@ -1,11 +1,11 @@
-# -- Methods on survkit_fit ---------------------------------------------------
+# -- Methods on sest_fit ---------------------------------------------------
 # One consistent surface over every backend. Base generics (coef, vcov, logLik,
-# AIC, predict) are wired through S7; richer verbs (survkit_tidy, survkit_curve)
+# AIC, predict) are wired through S7; richer verbs (sest_tidy, sest_curve)
 # are plain exported functions so no extra generic dependency is pulled in.
 
 #' @export
-S7::method(print, survkit_fit) <- function(x, ...) {
-  cat(sprintf("<survkit_fit> method = %s (%s, via %s)\n",
+S7::method(print, sest_fit) <- function(x, ...) {
+  cat(sprintf("<sest_fit> method = %s (%s, via %s)\n",
               x@method, x@kind, x@backend))
   cat(sprintf("  n = %s   events = %s\n", x@n, x@n_events))
   v <- x@power$verdict %||% "unchecked"
@@ -25,13 +25,13 @@ S7::method(print, survkit_fit) <- function(x, ...) {
 }
 
 #' @export
-S7::method(coef, survkit_fit) <- function(object, ...) object@coefficients
+S7::method(coef, sest_fit) <- function(object, ...) object@coefficients
 
 #' @export
-S7::method(vcov, survkit_fit) <- function(object, ...) object@vcov
+S7::method(vcov, sest_fit) <- function(object, ...) object@vcov
 
 #' @export
-S7::method(logLik, survkit_fit) <- function(object, ...) {
+S7::method(logLik, sest_fit) <- function(object, ...) {
   ll <- object@loglik
   df <- length(object@coefficients)
   structure(ll, df = df, nobs = object@n, class = "logLik")
@@ -39,29 +39,29 @@ S7::method(logLik, survkit_fit) <- function(object, ...) {
 
 #' Predict from the raw backend fit
 #'
-#' `predict(object, ...)` on a [survkit_fit] calls `stats::predict()` on the
+#' `predict(object, ...)` on a [sest_fit] calls `stats::predict()` on the
 #' backend fit inside it (e.g. `predict.coxph()`, `predict.survreg()`) and
 #' passes `...` to it unchanged. For a backend-independent survival, hazard or
-#' quantile prediction on a common time grid, use [survkit_curve()] instead.
+#' quantile prediction on a common time grid, use [sest_curve()] instead.
 #'
-#' @name predict.survkit_fit
+#' @name predict.sest_fit
 #' @usage NULL
 #' @returns Whatever the backend's `predict` method returns.
 #' @examples
-#' fit <- survkit(survival::Surv(time, status) ~ age + sex, survival::lung,
+#' fit <- survestimand(survival::Surv(time, status) ~ age + sex, survival::lung,
 #'                method = "cox")
 #' head(predict(fit, type = "lp"))
-#' @seealso [survkit_curve()] for a backend-independent prediction grid.
-S7::method(predict, survkit_fit) <- function(object, ...) {
+#' @seealso [sest_curve()] for a backend-independent prediction grid.
+S7::method(predict, sest_fit) <- function(object, ...) {
   stats::predict(object@fit, ...)
 }
 
 # Summarise a fitted model: prints the fit header then the coefficient table,
 # and returns the table invisibly.
 #' @export
-S7::method(summary, survkit_fit) <- function(object, ...) {
+S7::method(summary, sest_fit) <- function(object, ...) {
   print(object)
-  tab <- survkit_tidy(object)
+  tab <- sest_tidy(object)
   cat("\n")
   print(tab, row.names = FALSE)
   invisible(tab)
@@ -77,7 +77,7 @@ S7::method(summary, survkit_fit) <- function(object, ...) {
 #' log-scale, a shape) are never exponentiated into the ratio column, so a
 #' parametric fit no longer reports a meaningless "ratio" for its scale.
 #'
-#' @param fit A [survkit_fit].
+#' @param fit A [sest_fit].
 #' @param conf_level Confidence level for the Wald interval (default `0.95`).
 #'
 #' @returns A data frame with columns `term`, `component`
@@ -85,12 +85,12 @@ S7::method(summary, survkit_fit) <- function(object, ...) {
 #'   `ratio`, `conf_low` and `conf_high`. For auxiliary parameters `ratio_type`,
 #'   `ratio` and the interval are `NA`.
 #' @examples
-#' fit <- survkit(survival::Surv(time, status) ~ age + sex, survival::lung, method = "cox")
-#' survkit_tidy(fit)
+#' fit <- survestimand(survival::Surv(time, status) ~ age + sex, survival::lung, method = "cox")
+#' sest_tidy(fit)
 #' @family fit-methods
-#' @seealso [survkit_curve()] for predicted survival.
+#' @seealso [sest_curve()] for predicted survival.
 #' @export
-survkit_tidy <- function(fit, conf_level = 0.95) {
+sest_tidy <- function(fit, conf_level = 0.95) {
   est <- fit@coefficients
   empty <- data.frame(
     term = character(0), component = character(0), estimate = numeric(0),
@@ -132,7 +132,7 @@ survkit_tidy <- function(fit, conf_level = 0.95) {
 #' function and support every `type`; Cox-family and non-parametric fits use
 #' `survival::survfit()` and support the survival curve.
 #'
-#' @param fit A [survkit_fit].
+#' @param fit A [sest_fit].
 #' @param newdata A data frame of covariate profiles. The default is the
 #'   backend's reference profile.
 #' @param times Numeric times at which to evaluate. The default is an automatic
@@ -144,20 +144,20 @@ survkit_tidy <- function(fit, conf_level = 0.95) {
 #' @returns A data frame with `time`, `value` (named for `type` when returned by
 #'   the backend) and a `profile` index.
 #' @examplesIf requireNamespace("flexsurv", quietly = TRUE)
-#' fit <- survkit(survival::Surv(time, status) ~ age, survival::lung, method = "weibull")
-#' head(survkit_curve(fit, times = c(100, 300, 500)))
+#' fit <- survestimand(survival::Surv(time, status) ~ age, survival::lung, method = "weibull")
+#' head(sest_curve(fit, times = c(100, 300, 500)))
 #' @family fit-methods
-#' @seealso [survkit_tidy()] for the coefficient table, [survkit_rmst()] for the
+#' @seealso [sest_tidy()] for the coefficient table, [sest_rmst()] for the
 #'   restricted mean.
 #' @export
-survkit_curve <- function(fit, newdata = NULL, times = NULL,
-                          type = c("survival", "hazard", "cumhaz", "quantile")) {
+sest_curve <- function(fit, newdata = NULL, times = NULL,
+                       type = c("survival", "hazard", "cumhaz", "quantile")) {
   type <- match.arg(type)
-  .survkit_check_has_curve(fit)
+  .sest_check_has_curve(fit)
 
   # Non-parametric: the raw object is already a survfit.
   if (identical(fit@kind, "nonparametric")) {
-    return(.survkit_curve_survfit(fit@fit, times, type))
+    return(.sest_curve_survfit(fit@fit, times, type))
   }
 
   # Parametric / spline / cure: the backend's own distribution function.
@@ -172,14 +172,14 @@ survkit_curve <- function(fit, newdata = NULL, times = NULL,
   }
 
   # Cox-family: survfit on the raw fit.
-  sf <- .survkit_survfit(fit@fit, newdata)
-  .survkit_curve_survfit(sf, times, type)
+  sf <- .sest_survfit(fit@fit, newdata)
+  .sest_curve_survfit(sf, times, type)
 }
 
 # Turn a survfit object into a tidy per-profile curve. Non-parametric and
 # Cox-family fits share this path; only the survival and cumulative-hazard
 # quantities are available here (the richer types need a parametric fit).
-.survkit_curve_survfit <- function(sf, times, type = "survival") {
+.sest_curve_survfit <- function(sf, times, type = "survival") {
   if (!type %in% c("survival", "cumhaz")) {
     stop(sprintf(paste0("type '%s' needs a parametric, spline or cure fit; a ",
                         "survfit-based method offers 'survival' and 'cumhaz'."),

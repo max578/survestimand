@@ -2,16 +2,16 @@
 # Survival models identify from EVENTS, not rows: a trial with 500 censored
 # subjects and 4 deaths carries four data points for the hazard. The
 # events-per-variable (EPV) heuristic (Peduzzi et al. 1996; >= 10 events per
-# predictor) is the standard guard. survkit() runs it on every fit and records
-# the verdict so a caller can choose to simplify, penalise, or abstain rather
-# than trust over-fit coefficients.
+# predictor) is the standard guard. survestimand() runs it on every fit and
+# records the verdict so a caller can choose to simplify, penalise, or abstain
+# rather than trust over-fit coefficients.
 
 #' Assess a fit's small-sample power (events per variable)
 #'
 #' Assess whether a survival model is identifiable from the available events.
 #' Returns the event count, the predictor count, the events-per-variable ratio
-#' and a verdict. [survkit()] attaches this to every fit and warns when a model
-#' is under-powered.
+#' and a verdict. [survestimand()] attaches this to every fit and warns when a
+#' model is under-powered.
 #'
 #' @details
 #' The event count comes from the last column of the `survival::Surv()` response.
@@ -44,14 +44,14 @@
 #' @examples
 #' df <- data.frame(time = rexp(40), status = rbinom(40, 1, 0.3),
 #'                  x1 = rnorm(40), x2 = rnorm(40))
-#' survkit_power(survival::Surv(time, status) ~ x1 + x2, df)$verdict
+#' sest_power(survival::Surv(time, status) ~ x1 + x2, df)$verdict
 #'
 #' @family model-fitting
-#' @seealso [survkit()], which runs this gate on every fit.
+#' @seealso [survestimand()], which runs this gate on every fit.
 #' @export
-survkit_power <- function(formula, data, min_epv = 10) {
-  counts <- .survkit_counts(formula, data)
-  n_pred <- .survkit_n_params(formula, data)
+sest_power <- function(formula, data, min_epv = 10) {
+  counts <- .sest_counts(formula, data)
+  n_pred <- .sest_n_params(formula, data)
   epv <- if (is.na(counts$n_events) || n_pred == 0L) {
     NA_real_
   } else {
@@ -75,14 +75,14 @@ survkit_power <- function(formula, data, min_epv = 10) {
 # fixed-effect model matrix (a factor with k levels is k - 1 columns, an
 # interaction its product), plus one variance per random-effect term
 # `(... | g)`. `strata()` and `cluster()` estimate no coefficient.
-.survkit_n_params <- function(formula, data) {
+.sest_n_params <- function(formula, data) {
   labels <- attr(stats::terms(formula), "term.labels")
   no_coef <- grepl("^(survival::)?(strata|cluster)\\(", labels)
   random <- grepl("|", labels, fixed = TRUE)
   fixed <- labels[!no_coef & !random]
   n_fixed <- 0L
   if (length(fixed) > 0L) {
-    rhs <- .survkit_surv_formula(
+    rhs <- .sest_surv_formula(
       stats::reformulate(fixed, env = environment(formula)))
     n_fixed <- ncol(stats::model.matrix(rhs, data)) - 1L
   }
@@ -90,24 +90,24 @@ survkit_power <- function(formula, data, min_epv = 10) {
 }
 
 # -- Typed refusal --------------------------------------------------------
-# When a caller asks survkit() to abstain rather than warn on an
+# When a caller asks survestimand() to abstain rather than warn on an
 # under-powered fit, the EPV gate's verdict is handed back as a classed
 # refusal instead of a fitted model. The class vector ends in "_refusal" so
 # a leader-side gate can recognise it via the shared naming convention
-# (`is_orchestra_decline()`) without depending on survkit's namespace.
+# (`is_orchestra_decline()`) without depending on survestimand's namespace.
 
 #' A classed refusal from the small-sample power gate
 #'
-#' Construct the typed "will not fit" token [survkit()] returns when
+#' Construct the typed "will not fit" token [survestimand()] returns when
 #' `on_underpowered = "abstain"` and the events-per-variable gate
-#' ([survkit_power()]) flags the model as under-powered. Not signalled as a
+#' ([sest_power()]) flags the model as under-powered. Not signalled as a
 #' condition -- returned as an ordinary value, so a caller inspects it with
-#' [is_survkit_refusal()] rather than a `tryCatch()`.
+#' [is_sest_refusal()] rather than a `tryCatch()`.
 #'
-#' @param power A power-gate result from [survkit_power()], already flagged
+#' @param power A power-gate result from [sest_power()], already flagged
 #'   `underpowered`.
 #'
-#' @return A classed list with class `c("survkit_refusal", "orchestra_refusal",
+#' @return A classed list with class `c("sest_refusal", "orchestra_refusal",
 #'   "error", "condition")` and elements `reason`, `n`, `n_events`,
 #'   `n_predictors`, `events_per_variable`, `min_epv`, `underpowered`
 #'   (always `TRUE`), `message`.
@@ -115,14 +115,14 @@ survkit_power <- function(formula, data, min_epv = 10) {
 #' @examples
 #' df <- data.frame(time = rexp(20), status = rbinom(20, 1, 0.2),
 #'                  x1 = rnorm(20), x2 = rnorm(20))
-#' p <- survkit_power(survival::Surv(time, status) ~ x1 + x2, df)
-#' r <- survkit_refusal(p)
-#' is_survkit_refusal(r)
+#' p <- sest_power(survival::Surv(time, status) ~ x1 + x2, df)
+#' r <- sest_refusal(p)
+#' is_sest_refusal(r)
 #'
 #' @family model-fitting
-#' @seealso [survkit()], [survkit_power()], [is_survkit_refusal()].
+#' @seealso [survestimand()], [sest_power()], [is_sest_refusal()].
 #' @export
-survkit_refusal <- function(power) {
+sest_refusal <- function(power) {
   structure(
     list(
       reason = "underpowered",
@@ -131,27 +131,27 @@ survkit_refusal <- function(power) {
       events_per_variable = power$events_per_variable,
       min_epv = power$min_epv, underpowered = TRUE,
       message = power$advice),
-    class = c("survkit_refusal", "orchestra_refusal", "error", "condition"))
+    class = c("sest_refusal", "orchestra_refusal", "error", "condition"))
 }
 
-#' Is an object a survkit power-gate refusal?
+#' Is an object a survestimand power-gate refusal?
 #'
 #' @param x Any object.
 #' @return A single logical.
 #'
 #' @examples
-#' is_survkit_refusal(42)
+#' is_sest_refusal(42)
 #'
 #' @family model-fitting
-#' @seealso [survkit_refusal()].
+#' @seealso [sest_refusal()].
 #' @export
-is_survkit_refusal <- function(x) {
-  inherits(x, "survkit_refusal")
+is_sest_refusal <- function(x) {
+  inherits(x, "sest_refusal")
 }
 
 #' @export
-print.survkit_refusal <- function(x, ...) {
-  cat("<survkit_refusal>\n")
+print.sest_refusal <- function(x, ...) {
+  cat("<sest_refusal>\n")
   cat("  reason:", x$reason, "\n")
   cat(sprintf("  events per predictor: %.1f (< %g)\n",
               x$events_per_variable, x$min_epv))

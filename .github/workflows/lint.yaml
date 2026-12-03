@@ -1,4 +1,4 @@
-# Lint workflow for survkit, from the r-lib/actions v2 lint example.
+# Lint workflow for survestimand, from the r-lib/actions v2 lint example.
 # Lints are reported in the log and do not fail the job: the package had
 # 145 lints when this workflow was added, mostly long lines and
 # indentation, and they are cleared in their own changes.

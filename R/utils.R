@@ -6,7 +6,7 @@
 # Survival curve from a fitted model, omitting `newdata` when it is NULL: passing
 # an explicit `newdata = NULL` sends survfit down its reconstruction path, which
 # needs the covariates in scope, whereas omitting it uses the reference profile.
-.survkit_survfit <- function(raw, newdata = NULL) {
+.sest_survfit <- function(raw, newdata = NULL) {
   if (is.null(newdata)) {
     survival::survfit(raw)
   } else {
@@ -21,7 +21,7 @@
 # see through. `subset` is applied to `data` (and to `weights` and `id`) here,
 # so the power gate, the counts and the backend all see the same rows. Returns
 # `list(dots, data)`.
-.survkit_eval_dots <- function(exprs, data, env) {
+.sest_eval_dots <- function(exprs, data, env) {
   nms <- names(exprs) %||% character(length(exprs))
   out <- vector("list", length(exprs))
   names(out) <- names(exprs)
@@ -29,7 +29,7 @@
     if (nms[i1] %in% c("weights", "id", "subset")) {
       val <- eval(exprs[[i1]], data, env)
       if (nms[i1] != "subset" || is.logical(val)) {
-        .survkit_check_row_arg(val, nms[i1], nrow(data))
+        .sest_check_row_arg(val, nms[i1], nrow(data))
       }
     } else {
       val <- eval(exprs[[i1]], env)
@@ -52,7 +52,7 @@
   list(dots = out, data = data)
 }
 
-.survkit_check_row_arg <- function(x, name, n) {
+.sest_check_row_arg <- function(x, name, n) {
   if (!is.null(x) && length(x) != n) {
     stop(sprintf("`%s` has length %d; `data` has %d rows.",
                  name, length(x), n), call. = FALSE)
@@ -62,7 +62,7 @@
 
 # Require a backend package, with a message that points at the install and the
 # method that needs it.
-.survkit_require <- function(backend, method) {
+.sest_require <- function(backend, method) {
   if (!requireNamespace(backend, quietly = TRUE)) {
     stop(sprintf("method '%s' needs the '%s' package. Install it with install.packages('%s').",
                  method, backend, backend), call. = FALSE)

@@ -26,16 +26,16 @@
 #' mg$event <- with(mg, factor(ifelse(pstat == 1, "pcm",
 #'                             ifelse(death == 1, "death", "censor")),
 #'                             levels = c("censor", "pcm", "death")))
-#' ci <- survkit_cuminc(survival::Surv(etime, event) ~ 1, mg)
+#' ci <- sest_cuminc(survival::Surv(etime, event) ~ 1, mg)
 #' head(ci)
 #' @family model-fitting
-#' @seealso [survkit()] with `method = "fine_gray"` for a regression on the
+#' @seealso [survestimand()] with `method = "fine_gray"` for a regression on the
 #'   subdistribution hazard.
 #' @export
-survkit_cuminc <- function(formula, data, ...) {
+sest_cuminc <- function(formula, data, ...) {
   raw <- survival::survfit(formula, data = data, ...)
   if (is.null(raw$states)) {
-    stop(paste0("survkit_cuminc() needs a multi-state `Surv(time, event)` ",
+    stop(paste0("sest_cuminc() needs a multi-state `Surv(time, event)` ",
                 "response with `event` a factor (first level censoring)."),
          call. = FALSE)
   }
@@ -73,7 +73,7 @@ survkit_cuminc <- function(formula, data, ...) {
 #' Cox-family and non-parametric fits use the area under `survival::survfit()`
 #' with its standard error.
 #'
-#' @param fit A [survkit_fit].
+#' @param fit A [sest_fit].
 #' @param tau Numeric horizon (a single positive time) the mean is restricted to.
 #' @param newdata A data frame of covariate profiles for the model-based fits.
 #'   The default is the backend's reference profile.
@@ -91,27 +91,27 @@ survkit_cuminc <- function(formula, data, ...) {
 #' never crosses one-half.
 #'
 #' @examples
-#' fit <- survkit(survival::Surv(time, status) ~ 1, survival::lung, method = "km")
-#' survkit_rmst(fit, tau = 365)
+#' fit <- survestimand(survival::Surv(time, status) ~ 1, survival::lung, method = "km")
+#' sest_rmst(fit, tau = 365)
 #' @family model-fitting
-#' @seealso [survkit_curve()] for the curve the mean integrates.
+#' @seealso [sest_curve()] for the curve the mean integrates.
 #' @export
-survkit_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
-  .survkit_check_tau(tau)
+sest_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
+  .sest_check_tau(tau)
   if (identical(fit@kind, "competing")) {
-    .survkit_refuse("not_supported", "a competing-risk fit has no survival ",
-                    "curve to integrate: use survkit_cuminc() for cumulative ",
-                    "incidence and survkit_cr_contrast() for contrasts.")
+    .sest_refuse("not_supported", "a competing-risk fit has no survival ",
+                 "curve to integrate: use sest_cuminc() for cumulative ",
+                 "incidence and sest_cr_contrast() for contrasts.")
   }
-  .survkit_check_has_curve(fit)
+  .sest_check_has_curve(fit)
   if (!is.numeric(seed) || length(seed) != 1L || is.na(seed)) {
-    .survkit_refuse("bad_argument", "`seed` must be a single integer.")
+    .sest_refuse("bad_argument", "`seed` must be a single integer.")
   }
 
   # Parametric / spline / cure: the backend's own restricted mean and interval.
   if (fit@kind %in% c("parametric", "spline", "cure") &&
       requireNamespace("flexsurv", quietly = TRUE)) {
-    s <- .survkit_with_seed(seed, summary(
+    s <- .sest_with_seed(seed, summary(
       fit@fit, type = "rmst", t = tau, newdata = newdata,
       ci = TRUE, se = TRUE, tidy = TRUE))
     return(data.frame(
@@ -124,14 +124,14 @@ survkit_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
   sf <- if (identical(fit@kind, "nonparametric")) {
     fit@fit
   } else {
-    .survkit_survfit(fit@fit, newdata)
+    .sest_survfit(fit@fit, newdata)
   }
-  .survkit_rmst_from_survfit(sf, tau)
+  .sest_rmst_from_survfit(sf, tau)
 }
 
 # Restricted mean and its standard error from a survfit, read off the survival
 # package's own `rmean` table so the number matches the reference implementation.
-.survkit_rmst_from_survfit <- function(sf, tau) {
+.sest_rmst_from_survfit <- function(sf, tau) {
   tab <- summary(sf, rmean = tau)$table
   if (is.null(dim(tab))) {
     tab <- matrix(tab, nrow = 1L, dimnames = list("all", names(tab)))
@@ -149,7 +149,7 @@ survkit_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
 }
 
 # A horizon must be a single positive time.
-.survkit_check_tau <- function(tau) {
+.sest_check_tau <- function(tau) {
   if (!is.numeric(tau) || length(tau) != 1L || is.na(tau) || tau <= 0) {
     stop("`tau` must be a single positive time.", call. = FALSE)
   }

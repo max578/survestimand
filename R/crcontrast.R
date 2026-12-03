@@ -23,7 +23,7 @@
 #' cause on the right-hand side of `formula`, predicts every row's cumulative
 #' incidence with arm set to \eqn{a} (as the product-integral
 #' \eqn{S(t) = \prod (1 - \sum_k dA_k)}), and averages over the sample.
-#' Intervals come from the seeded bootstrap of [survkit_contrast()].
+#' Intervals come from the seeded bootstrap of [sest_contrast()].
 #'
 #' @param formula `survival::Surv(time, event) ~ arm + covariates`, with
 #'   `event` a factor whose first level is censoring. The Aalen-Johansen method
@@ -38,11 +38,11 @@
 #' @param interval `"delta"` (Aalen-Johansen only), `"bootstrap"` or
 #'   `"none"`. The default is `"delta"` for Aalen-Johansen and `"bootstrap"`
 #'   for the Cox method.
-#' @param n_boot,seed,conf_level As for [survkit_contrast()].
+#' @param n_boot,seed,conf_level As for [sest_contrast()].
 #' @param ... Passed to `survival::coxph()` (for example `ties`). `weights`,
 #'   `id` and `subset` are refused.
 #'
-#' @returns A `survkit_contrast` list as from [survkit_contrast()], with
+#' @returns A `sest_contrast` list as from [sest_contrast()], with
 #'   estimands `"cif"` and `"time_lost"` and an extra element `cause`.
 #'
 #' @references
@@ -56,62 +56,62 @@
 #' mg$event <- factor(ifelse(mg$pstat == 1, "pcm",
 #'                           ifelse(mg$death == 1, "death", "censor")),
 #'                    levels = c("censor", "pcm", "death"))
-#' survkit_cr_contrast(survival::Surv(etime, event) ~ sex, mg, arm = "sex",
+#' sest_cr_contrast(survival::Surv(etime, event) ~ sex, mg, arm = "sex",
 #'                     cause = "pcm", times = 120, tau = 240)
 #' @family estimands-and-tests
-#' @seealso [survkit_contrast()], [survkit_cuminc()].
+#' @seealso [sest_contrast()], [sest_cuminc()].
 #' @export
-survkit_cr_contrast <- function(formula, data, arm, cause, times = NULL,
-                                tau = NULL,
-                                method = c("aalen_johansen", "cause_specific_cox"),
-                                reference = NULL, interval = NULL,
-                                n_boot = 200L, seed = 1L, conf_level = 0.95,
-                                ...) {
+sest_cr_contrast <- function(formula, data, arm, cause, times = NULL,
+                             tau = NULL,
+                             method = c("aalen_johansen", "cause_specific_cox"),
+                             reference = NULL, interval = NULL,
+                             n_boot = 200L, seed = 1L, conf_level = 0.95,
+                             ...) {
   method <- match.arg(method)
   row_args <- intersect(...names(), c("weights", "id", "subset"))
   if (length(row_args) > 0L) {
-    .survkit_refuse("not_supported", "`", row_args[1L], "` is not supported ",
-                    "here: each bootstrap sample resamples rows, and an ",
-                    "argument indexed by row would not follow them.")
+    .sest_refuse("not_supported", "`", row_args[1L], "` is not supported ",
+                 "here: each bootstrap sample resamples rows, and an ",
+                 "argument indexed by row would not follow them.")
   }
   is_aj <- identical(method, "aalen_johansen")
   interval <- interval %||% if (is_aj) "delta" else "bootstrap"
   interval <- match.arg(interval, c("bootstrap", "delta", "none"))
   if (identical(interval, "delta") && !is_aj) {
-    .survkit_refuse("not_supported", "the delta interval is available for ",
-                    "the Aalen-Johansen method only.")
+    .sest_refuse("not_supported", "the delta interval is available for ",
+                 "the Aalen-Johansen method only.")
   }
-  prep <- .survkit_arm_prep(formula, data, arm, reference, times, tau,
-                            need_in_model = !is_aj)
+  prep <- .sest_arm_prep(formula, data, arm, reference, times, tau,
+                         need_in_model = !is_aj)
   data <- prep$data
   lv <- prep$levels
-  y <- .survkit_response(formula, data)
+  y <- .sest_response(formula, data)
   states <- attr(y, "states")
   if (is.null(states) || !identical(attr(y, "type"), "mright")) {
-    .survkit_refuse("bad_response", "the response must be a multi-state ",
-                    "`Surv(time, event)` with `event` a factor whose first ",
-                    "level is censoring.")
+    .sest_refuse("bad_response", "the response must be a multi-state ",
+                 "`Surv(time, event)` with `event` a factor whose first ",
+                 "level is censoring.")
   }
   if (!is.character(cause) || length(cause) != 1L || !cause %in% states) {
-    .survkit_refuse("bad_argument", "`cause` must be one level of the event: ",
-                    paste(states, collapse = ", "), ".")
+    .sest_refuse("bad_argument", "`cause` must be one level of the event: ",
+                 paste(states, collapse = ", "), ".")
   }
   dots <- list(...)
 
   point_fun <- function(d) {
     if (is_aj) {
-      .survkit_aj_values(d, formula, arm, lv, cause, times, tau)
+      .sest_aj_values(d, formula, arm, lv, cause, times, tau)
     } else {
-      .survkit_cs_values(d, formula, arm, lv, cause, times, tau, dots)
+      .sest_cs_values(d, formula, arm, lv, cause, times, tau, dots)
     }
   }
   pt <- point_fun(data)
   arms <- pt[, c("estimand", "time", "arm", "estimate")]
   arms$se <- if (is_aj) pt$se else NA_real_
-  res <- .survkit_finish_contrast(arms, lv, interval, conf_level,
+  res <- .sest_finish_contrast(arms, lv, interval, conf_level,
     boot = if (identical(interval, "bootstrap")) {
-      .survkit_bootstrap(data, arm, n_boot, seed,
-                         function(d) point_fun(d)$estimate)
+      .sest_bootstrap(data, arm, n_boot, seed,
+                      function(d) point_fun(d)$estimate)
     })
   res$method <- method
   res$adjustment <- if (is_aj) "unadjusted" else "standardised"
@@ -122,7 +122,7 @@ survkit_cr_contrast <- function(formula, data, arm, cause, times = NULL,
 }
 
 # Event times, at-risk counts, and event counts by state for one sample.
-.survkit_cr_counts <- function(time, status, n_states) {
+.sest_cr_counts <- function(time, status, n_states) {
   tj <- sort(unique(time[status > 0L]))
   n_j <- length(time) - findInterval(tj, sort(time), left.open = TRUE)
   d_kj <- vapply(seq_len(n_states), function(k) {
@@ -133,21 +133,21 @@ survkit_cr_contrast <- function(formula, data, arm, cause, times = NULL,
 
 # Area under a right-continuous step function (values `v` from knots `tk`,
 # zero before the first knot) on [0, tau].
-.survkit_step_area <- function(tk, v, tau) {
+.sest_step_area <- function(tk, v, tau) {
   k <- tk <= tau
   sum(diff(c(tk[k], tau)) * v[k])
 }
 
 # Aalen-Johansen cumulative incidence and time lost per arm, with IJ errors.
-.survkit_aj_values <- function(data, formula, arm, lv, cause, times, tau) {
-  y <- .survkit_response(formula, data)
+.sest_aj_values <- function(data, formula, arm, lv, cause, times, tau) {
+  y <- .sest_response(formula, data)
   states <- attr(y, "states")
   kc <- match(cause, states)
   time <- y[, 1L]
   status <- as.integer(y[, 2L])
   rows <- lapply(lv, function(l) {
     i <- data[[arm]] == l
-    cc <- .survkit_cr_counts(time[i], status[i], length(states))
+    cc <- .sest_cr_counts(time[i], status[i], length(states))
     surv_after <- cumprod(1 - rowSums(cc$d_kj) / cc$n_j)
     s_before <- c(1, utils::head(surv_after, -1L))
     cif <- cumsum(s_before * cc$d_kj[, kc] / cc$n_j)
@@ -166,7 +166,7 @@ survkit_cr_contrast <- function(formula, data, arm, cause, times = NULL,
       tab <- summary(sf, rmean = tau)$table
       out <- rbind(out, data.frame(
         estimand = "time_lost", time = tau,
-        estimate = .survkit_step_area(cc$tj, cif, tau),
+        estimate = .sest_step_area(cc$tj, cif, tau),
         se = unname(tab[match(cause, sf$states), "se(rmean)"])))
     }
     out$arm <- as.character(l)
@@ -177,8 +177,8 @@ survkit_cr_contrast <- function(formula, data, arm, cause, times = NULL,
 }
 
 # Standardised cumulative incidence and time lost from cause-specific Cox fits.
-.survkit_cs_values <- function(data, formula, arm, lv, cause, times, tau, dots) {
-  y <- .survkit_response(formula, data)
+.sest_cs_values <- function(data, formula, arm, lv, cause, times, tau, dots) {
+  y <- .sest_response(formula, data)
   states <- attr(y, "states")
   time <- y[, 1L]
   status <- as.integer(y[, 2L])
@@ -221,7 +221,7 @@ survkit_cr_contrast <- function(formula, data, arm, cause, times = NULL,
     }
     if (!is.null(tau)) {
       out <- rbind(out, data.frame(estimand = "time_lost", time = tau,
-                                   estimate = .survkit_step_area(tg, cif_bar, tau)))
+                                   estimate = .sest_step_area(tg, cif_bar, tau)))
     }
     out$arm <- as.character(l)
     out

@@ -1,11 +1,12 @@
-# The bootstrap in survkit_contrast() refits the model with the original call's
+# The bootstrap in sest_contrast() refits the model with the original call's
 # arguments. Refitting on the data the fit was made on must give the fit back.
 
-test_that("survkit() keeps its call on the fit", {
+test_that("survestimand() keeps its call on the fit", {
   v <- survival::veteran
   v$w <- seq(0.5, 2, length.out = nrow(v))
-  fit <- survkit(survival::Surv(time, status) ~ trt + karno, v, method = "cox",
-                 weights = w)
+  fit <- survestimand(survival::Surv(time, status) ~ trt + karno, v,
+                      method = "cox",
+                      weights = w)
   expect_true(is.call(fit@call))
   expect_identical(fit@call$weights, quote(w))
 })
@@ -13,31 +14,33 @@ test_that("survkit() keeps its call on the fit", {
 test_that("a weighted Cox fit refits to itself", {
   v <- survival::veteran
   v$w <- seq(0.5, 2, length.out = nrow(v))
-  fit <- survkit(survival::Surv(time, status) ~ trt + karno, v, method = "cox",
-                 weights = w)
-  d <- .survkit_attach_fit_columns(fit, v, environment())
-  expect_equal(coef(.survkit_refit(fit, d)), coef(fit))
+  fit <- survestimand(survival::Surv(time, status) ~ trt + karno, v,
+                      method = "cox",
+                      weights = w)
+  d <- .sest_attach_fit_columns(fit, v, environment())
+  expect_equal(coef(.sest_refit(fit, d)), coef(fit))
 })
 
 test_that("a spline fit with k = 3 refits to itself", {
   skip_if_not_installed("flexsurv")
   v <- survival::veteran
-  fit <- survkit(survival::Surv(time, status) ~ trt, v, method = "spline",
-                 k = 3L)
-  expect_equal(coef(.survkit_refit(fit, v)), coef(fit))
+  fit <- survestimand(survival::Surv(time, status) ~ trt, v, method = "spline",
+                      k = 3L)
+  expect_equal(coef(.sest_refit(fit, v)), coef(fit))
 })
 
 test_that("a ridge fit with theta = 5 refits to itself", {
   v <- survival::veteran
-  fit <- survkit(survival::Surv(time, status) ~ trt + karno, v,
-                 method = "cox_ridge", theta = 5)
-  expect_equal(coef(.survkit_refit(fit, v)), coef(fit))
+  fit <- survestimand(survival::Surv(time, status) ~ trt + karno, v,
+                      method = "cox_ridge", theta = 5)
+  expect_equal(coef(.sest_refit(fit, v)), coef(fit))
 })
 
 test_that("a contrast on a fit made with subset is refused", {
   v <- survival::veteran
-  fit <- survkit(survival::Surv(time, status) ~ trt + karno, v, method = "cox",
-                 subset = celltype != "large")
-  expect_error(survkit_contrast(fit, v, arm = "trt", tau = 300, n_boot = 5L),
-               class = "survkit_refusal_not_supported")
+  fit <- survestimand(survival::Surv(time, status) ~ trt + karno, v,
+                      method = "cox",
+                      subset = celltype != "large")
+  expect_error(sest_contrast(fit, v, arm = "trt", tau = 300, n_boot = 5L),
+               class = "sest_refusal_not_supported")
 })

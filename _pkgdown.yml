@@ -7,54 +7,54 @@ reference:
 - title: Fitting
   desc: One interface over the survival stack.
   contents:
-  - survkit
-  - survkit_fit
-  - predict.survkit_fit
-  - survkit_tidy
-  - survkit_curve
+  - survestimand
+  - sest_fit
+  - predict.sest_fit
+  - sest_tidy
+  - sest_curve
 - title: Decision-relevant estimands
   desc: The quantities a decision turns on.
   contents:
-  - survkit_rmst
-  - survkit_cuminc
+  - sest_rmst
+  - sest_cuminc
 - title: Arm contrasts and tests
   desc: Effects of assignment, competing risks and the trial's tests.
   contents:
-  - survkit_contrast
-  - survkit_cr_contrast
-  - survkit_pseudo
-  - survkit_logrank
-  - survkit_ph_check
+  - sest_contrast
+  - sest_cr_contrast
+  - sest_pseudo
+  - sest_logrank
+  - sest_ph_check
 - title: Piecewise-exponential models
   desc: From a Poisson layout to standardised survival quantities.
   contents:
-  - survkit_split
-  - survkit_from_hazard_draws
+  - sest_split
+  - sest_from_hazard_draws
 - title: Simulation
   desc: Planted data with known truths.
   contents:
-  - survkit_simulate
+  - sest_simulate
 - title: Model comparison and scoring
   contents:
-  - survkit_ic
-  - survkit_stack
-  - survkit_score
-  - survkit_power
+  - sest_ic
+  - sest_stack
+  - sest_score
+  - sest_power
 - title: The method registry
   desc: The extension point and its contract.
   contents:
-  - survkit_register
-  - survkit_methods
-  - survkit_contract
-  - survkit_validate_method
+  - sest_register
+  - sest_methods
+  - sest_contract
+  - sest_validate_method
 - title: Composition
   desc: Emission to the ensemble-manifest contract.
   contents:
-  - as_orchestra_manifest.survkit
-  - as_survkit_manifest
-  - survkit_manifest
+  - as_orchestra_manifest.survestimand
+  - as_sest_manifest
+  - sest_manifest
 - title: Refusals
   desc: The typed result returned when a method declines to answer.
   contents:
-  - survkit_refusal
-  - is_survkit_refusal
+  - sest_refusal
+  - is_sest_refusal

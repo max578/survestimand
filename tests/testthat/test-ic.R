@@ -5,11 +5,11 @@ test_that("criteria match flexsurv and stats::AIC", {
   skip_if_not_installed("flexsurv")
   v <- survival::veteran
   f <- survival::Surv(time, status) ~ trt + karno
-  w <- survkit(f, v, method = "weibull")
-  ln <- survkit(f, v, method = "lognormal")
-  cx <- survkit(f, v, method = "cox")
-  km <- survkit(survival::Surv(time, status) ~ 1, v, method = "km")
-  ic <- survkit_ic(weibull = w, lognormal = ln, cox = cx, km = km)
+  w <- survestimand(f, v, method = "weibull")
+  ln <- survestimand(f, v, method = "lognormal")
+  cx <- survestimand(f, v, method = "cox")
+  km <- survestimand(survival::Surv(time, status) ~ 1, v, method = "km")
+  ic <- sest_ic(weibull = w, lognormal = ln, cox = cx, km = km)
   expect_equal(ic$aic[1:2], c(w@fit$AIC, ln@fit$AIC), tolerance = 1e-10)
   expect_equal(ic$bic[1:2], c(w@fit$BIC, ln@fit$BIC), tolerance = 1e-10)
   expect_equal(ic$aic[3L], stats::AIC(cx@fit), tolerance = 1e-10)
@@ -17,16 +17,16 @@ test_that("criteria match flexsurv and stats::AIC", {
   expect_true(is.na(ic$aic[4L]))
   expect_equal(min(ic$delta_aic[1:2]), 0)
   expect_equal(ic$delta_aic[3L], 0)
-  expect_identical(survkit_ic(list(a = w, b = cx))$fit, c("a", "b"))
-  expect_error(survkit_ic(w, survkit(f, v[1:100, ], method = "cox")),
-               class = "survkit_refusal_different_data")
+  expect_identical(sest_ic(list(a = w, b = cx))$fit, c("a", "b"))
+  expect_error(sest_ic(w, survestimand(f, v[1:100, ], method = "cox")),
+               class = "sest_refusal_different_data")
 })
 
 test_that("stacked data give the per-event-type Cox fits", {
-  st <- survkit_stack(survival::mgus2,
-                      events = list(pcm = c("ptime", "pstat"),
-                                    death = c("futime", "death")),
-                      id = "id")
+  st <- sest_stack(survival::mgus2,
+                   events = list(pcm = c("ptime", "pstat"),
+                                 death = c("futime", "death")),
+                   id = "id")
   expect_identical(nrow(st), 2L * nrow(survival::mgus2))
   expect_identical(levels(st$etype), c("pcm", "death"))
   expect_identical(st$time[st$etype == "death"], survival::mgus2$futime)
@@ -40,6 +40,6 @@ test_that("stacked data give the per-event-type Cox fits", {
   expect_false(isTRUE(all.equal(m$var, m$naive.var)))   # robust variance used
   bad <- survival::mgus2
   bad$time <- 1
-  expect_error(survkit_stack(bad, list(pcm = c("ptime", "pstat"))),
-               class = "survkit_refusal_name_clash")
+  expect_error(sest_stack(bad, list(pcm = c("ptime", "pstat"))),
+               class = "sest_refusal_name_clash")
 })

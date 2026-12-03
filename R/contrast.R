@@ -51,7 +51,7 @@
 #' TrialEmulation or lmtp). Horizons beyond the last observed time in any arm
 #' are refused.
 #'
-#' @param fit A [survkit_fit] of kind `"cox"`, `"parametric"`, `"spline"`,
+#' @param fit A [sest_fit] of kind `"cox"`, `"parametric"`, `"spline"`,
 #'   `"cure"` or `"nonparametric"` (`method = "km"`).
 #' @param data The data frame the fit was made on: the sample to standardise
 #'   over, and the source of the Kaplan-Meier curves.
@@ -67,7 +67,7 @@
 #' @param seed Integer seed for the bootstrap.
 #' @param conf_level Confidence level.
 #'
-#' @returns A `survkit_contrast` list: `arms` (data frame of `estimand`,
+#' @returns A `sest_contrast` list: `arms` (data frame of `estimand`,
 #'   `time`, `arm`, `estimate`, `se`, `conf_low`, `conf_high`), `contrasts` (the
 #'   same columns plus `reference`, for each arm minus the reference),
 #'   `method`, `adjustment` (`"standardised"` or `"unadjusted"`), `interval`,
@@ -81,68 +81,69 @@
 #'
 #' @examples
 #' v <- survival::veteran
-#' km <- survkit(survival::Surv(time, status) ~ trt, v, method = "km")
-#' survkit_contrast(km, v, arm = "trt", times = 180, tau = 365)
-#' cx <- survkit(survival::Surv(time, status) ~ trt + karno, v, method = "cox")
-#' survkit_contrast(cx, v, arm = "trt", times = 180, tau = 365, n_boot = 20L)
+#' km <- survestimand(survival::Surv(time, status) ~ trt, v, method = "km")
+#' sest_contrast(km, v, arm = "trt", times = 180, tau = 365)
+#' cx <- survestimand(survival::Surv(time, status) ~ trt + karno, v,
+#'                    method = "cox")
+#' sest_contrast(cx, v, arm = "trt", times = 180, tau = 365, n_boot = 20L)
 #' @family estimands-and-tests
-#' @seealso [survkit_cr_contrast()] for competing risks, [survkit_pseudo()] for
+#' @seealso [sest_cr_contrast()] for competing risks, [sest_pseudo()] for
 #'   the pseudo-observation estimator.
 #' @export
-survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
-                             reference = NULL, interval = NULL, n_boot = 200L,
-                             seed = 1L, conf_level = 0.95) {
+sest_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
+                          reference = NULL, interval = NULL, n_boot = 200L,
+                          seed = 1L, conf_level = 0.95) {
   kinds <- c("cox", "parametric", "spline", "cure", "nonparametric")
-  if (!S7::S7_inherits(fit, survkit_fit) || !fit@kind %in% kinds) {
-    .survkit_refuse("not_supported", "`fit` must be a survkit_fit of kind ",
-                    paste(kinds, collapse = ", "), ".")
+  if (!S7::S7_inherits(fit, sest_fit) || !fit@kind %in% kinds) {
+    .sest_refuse("not_supported", "`fit` must be a sest_fit of kind ",
+                 paste(kinds, collapse = ", "), ".")
   }
-  if (attr(.survkit_response(fit@formula, data), "type") %in%
+  if (attr(.sest_response(fit@formula, data), "type") %in%
       c("counting", "mcounting")) {
-    .survkit_refuse("not_supported", "a (start, stop] response is not ",
-                    "supported: with a time-varying arm the contrast is not ",
-                    "an effect of assignment.")
+    .sest_refuse("not_supported", "a (start, stop] response is not ",
+                 "supported: with a time-varying arm the contrast is not ",
+                 "an effect of assignment.")
   }
   is_km <- identical(fit@kind, "nonparametric")
-  data <- .survkit_attach_fit_columns(fit, data, parent.frame())
-  w <- data$.survkit_w
+  data <- .sest_attach_fit_columns(fit, data, parent.frame())
+  w <- data$.sest_w
   frac_w <- !is.null(w) && any(w != round(w), na.rm = TRUE)
   interval <- interval %||% if (is_km && !frac_w) "delta" else "bootstrap"
   interval <- match.arg(interval, c("bootstrap", "delta", "none"))
   if (identical(interval, "delta") && !is_km) {
-    .survkit_refuse("not_supported", "the delta interval is available for ",
-                    "Kaplan-Meier only; use interval = \"bootstrap\".")
+    .sest_refuse("not_supported", "the delta interval is available for ",
+                 "Kaplan-Meier only; use interval = \"bootstrap\".")
   }
   if (identical(interval, "delta") && frac_w) {
-    .survkit_refuse("not_supported", "the delta interval treats weights as ",
-                    "counts; with non-integer weights use ",
-                    "interval = \"bootstrap\".")
+    .sest_refuse("not_supported", "the delta interval treats weights as ",
+                 "counts; with non-integer weights use ",
+                 "interval = \"bootstrap\".")
   }
   if (identical(fit@kind, "cox") &&
       length(attr(stats::terms(fit@fit), "specials")$strata) > 0L) {
-    .survkit_refuse("not_supported", "stratified Cox fits are not supported.")
+    .sest_refuse("not_supported", "stratified Cox fits are not supported.")
   }
-  prep <- .survkit_arm_prep(fit@formula, data, arm, reference, times, tau,
-                            need_in_model = !is_km)
+  prep <- .sest_arm_prep(fit@formula, data, arm, reference, times, tau,
+                         need_in_model = !is_km)
   data <- prep$data
   lv <- prep$levels
-  if (is_km) .survkit_check_km_rhs(fit@formula, arm)
+  if (is_km) .sest_check_km_rhs(fit@formula, arm)
   cure <- identical(fit@kind, "cure")
 
   point_fun <- function(f, d) {
     if (is_km) {
-      .survkit_km_values(d, f@formula, arm, lv, times, tau)
+      .sest_km_values(d, f@formula, arm, lv, times, tau)
     } else {
-      .survkit_std_values(f, d, arm, lv, times, tau, cure)
+      .sest_std_values(f, d, arm, lv, times, tau, cure)
     }
   }
   pt <- point_fun(fit, data)
   arms <- pt[, c("estimand", "time", "arm", "estimate")]
   arms$se <- if (is_km) pt$se else NA_real_
-  res <- .survkit_finish_contrast(arms, lv, interval, conf_level,
+  res <- .sest_finish_contrast(arms, lv, interval, conf_level,
     boot = if (identical(interval, "bootstrap")) {
-      .survkit_bootstrap(data, arm, n_boot, seed, function(d) {
-        f <- if (is_km) fit else .survkit_refit(fit, d)
+      .sest_bootstrap(data, arm, n_boot, seed, function(d) {
+        f <- if (is_km) fit else .sest_refit(fit, d)
         point_fun(f, d)$estimate
       })
     })
@@ -155,46 +156,46 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
 
 # Validate the arm, horizons and missing rows; return the complete-case data
 # and the arm levels with the reference first.
-.survkit_arm_prep <- function(formula, data, arm, reference, times, tau,
-                              need_in_model = TRUE, cause = NULL) {
+.sest_arm_prep <- function(formula, data, arm, reference, times, tau,
+                           need_in_model = TRUE, cause = NULL) {
   if (!is.data.frame(data)) {
-    .survkit_refuse("bad_argument", "`data` must be a data frame.")
+    .sest_refuse("bad_argument", "`data` must be a data frame.")
   }
   if (!is.character(arm) || length(arm) != 1L || !arm %in% names(data)) {
-    .survkit_refuse("bad_argument", "`arm` must name one column of `data`.")
+    .sest_refuse("bad_argument", "`arm` must name one column of `data`.")
   }
   if (need_in_model && !arm %in% all.vars(formula[[3L]])) {
-    .survkit_refuse("arm_not_in_model", "the arm `", arm,
-                    "` is not a variable of the model; a standardised contrast ",
-                    "needs the model to depend on it.")
+    .sest_refuse("arm_not_in_model", "the arm `", arm,
+                 "` is not a variable of the model; a standardised contrast ",
+                 "needs the model to depend on it.")
   }
   if (is.null(times) && is.null(tau)) {
-    .survkit_refuse("bad_argument", "give `times`, `tau` or both.")
+    .sest_refuse("bad_argument", "give `times`, `tau` or both.")
   }
   if (!is.null(times) && (!is.numeric(times) || any(!is.finite(times)) ||
                           any(times <= 0))) {
-    .survkit_refuse("bad_argument", "`times` must be positive finite times.")
+    .sest_refuse("bad_argument", "`times` must be positive finite times.")
   }
-  if (!is.null(tau)) .survkit_check_time(tau, "tau")
+  if (!is.null(tau)) .sest_check_time(tau, "tau")
   data <- data[stats::complete.cases(data[, unique(c(all.vars(formula), arm)),
                                           drop = FALSE]), , drop = FALSE]
   a <- data[[arm]]
   lv <- if (is.factor(a)) levels(droplevels(a)) else sort(unique(a))
   if (length(lv) < 2L) {
-    .survkit_refuse("one_group", "the arm has fewer than two levels in `data`.")
+    .sest_refuse("one_group", "the arm has fewer than two levels in `data`.")
   }
   reference <- reference %||% lv[1L]
   if (!reference %in% lv) {
-    .survkit_refuse("bad_argument", "`reference` is not a level of the arm.")
+    .sest_refuse("bad_argument", "`reference` is not a level of the arm.")
   }
   lv <- c(reference, setdiff(lv, reference))
   # Horizon within the follow-up of every arm.
-  y <- .survkit_response(formula, data)
+  y <- .sest_response(formula, data)
   tt <- unclass(y)[, if (ncol(unclass(y)) >= 3L) 2L else 1L]
   horizon <- max(c(times, tau))
   last <- min(vapply(lv, function(l) max(tt[data[[arm]] == l]), numeric(1)))
   if (horizon > last) {
-    .survkit_refuse("horizon_beyond_data", sprintf(paste0(
+    .sest_refuse("horizon_beyond_data", sprintf(paste0(
       "the horizon %g is past the last observed time (%g) in at least one ",
       "arm."), horizon, last))
   }
@@ -203,22 +204,22 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
 
 # The Kaplan-Meier contrast compares the arms pooled over everything else, so a
 # fit that also splits by another variable (a strata() term included) is refused.
-.survkit_check_km_rhs <- function(formula, arm) {
+.sest_check_km_rhs <- function(formula, arm) {
   other <- setdiff(all.vars(formula[[3L]]), arm)
   if (length(other) > 0L) {
-    .survkit_refuse("not_supported", "the Kaplan-Meier contrast pools over ",
-                    "every variable but the arm, so the fit's `",
-                    paste(other, collapse = "`, `"), "` would be ignored; ",
-                    "fit `~ ", arm, "` or `~ 1`.")
+    .sest_refuse("not_supported", "the Kaplan-Meier contrast pools over ",
+                 "every variable but the arm, so the fit's `",
+                 paste(other, collapse = "`, `"), "` would be ignored; ",
+                 "fit `~ ", arm, "` or `~ 1`.")
   }
   invisible(TRUE)
 }
 
 # The Surv() response of `formula` evaluated on `data`.
-.survkit_response <- function(formula, data) {
+.sest_response <- function(formula, data) {
   y <- eval(formula[[2L]], data, environment(formula))
   if (!inherits(y, "Surv")) {
-    .survkit_refuse("bad_response", "the response must be a survival::Surv() object.")
+    .sest_refuse("bad_response", "the response must be a survival::Surv() object.")
   }
   y
 }
@@ -226,8 +227,8 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
 # Kaplan-Meier survival at `times` and RMST to `tau`, with Greenwood and
 # area standard errors, for one arm. With case weights `w`, the numbers at
 # risk and the event counts are weighted sums, as in survival::survfit().
-.survkit_km_one <- function(time, status, times, tau,
-                            w = rep(1, length(time))) {
+.sest_km_one <- function(time, status, times, tau,
+                         w = rep(1, length(time))) {
   ev <- status == 1L
   tj <- sort(unique(time[ev]))
   o <- order(time)
@@ -256,18 +257,18 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   out
 }
 
-.survkit_km_values <- function(data, formula, arm, lv, times, tau) {
-  y <- .survkit_response(formula, data)
+.sest_km_values <- function(data, formula, arm, lv, times, tau) {
+  y <- .sest_response(formula, data)
   if (!inherits(y, "Surv") || !identical(attr(y, "type"), "right")) {
-    .survkit_refuse("bad_response", "the Kaplan-Meier contrast needs a ",
-                    "right-censored Surv(time, status) response.")
+    .sest_refuse("bad_response", "the Kaplan-Meier contrast needs a ",
+                 "right-censored Surv(time, status) response.")
   }
   time <- y[, 1L]
   status <- y[, 2L]
-  w <- data$.survkit_w %||% rep(1, nrow(data))
+  w <- data$.sest_w %||% rep(1, nrow(data))
   rows <- lapply(lv, function(l) {
     i <- data[[arm]] == l
-    r <- .survkit_km_one(time[i], status[i], times, tau, w[i])
+    r <- .sest_km_one(time[i], status[i], times, tau, w[i])
     rbind(
       if (!is.null(r$survival)) cbind(estimand = "survival", r$survival),
       if (!is.null(r$rmst)) cbind(estimand = "rmst", r$rmst))
@@ -279,7 +280,7 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
 }
 
 # Standardised survival, RMST (and cured fraction) per arm from a model fit.
-.survkit_std_values <- function(fit, data, arm, lv, times, tau, cure) {
+.sest_std_values <- function(fit, data, arm, lv, times, tau, cure) {
   rows <- lapply(lv, function(l) {
     d <- data
     d[[arm]] <- if (is.factor(data[[arm]])) {
@@ -287,7 +288,7 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
     } else {
       rep(l, nrow(d))
     }
-    out <- .survkit_std_one(fit, d, times, tau, cure)
+    out <- .sest_std_one(fit, d, times, tau, cure)
     out$arm <- as.character(l)
     out
   })
@@ -298,9 +299,9 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
 
 # Survival at `times`, RMST to `tau` (and the cured fraction) of a model fit,
 # averaged over the rows of `d`, with the fit's weights when it has them.
-.survkit_std_one <- function(fit, d, times, tau, cure = FALSE) {
+.sest_std_one <- function(fit, d, times, tau, cure = FALSE) {
   out <- NULL
-  w <- d$.survkit_w
+  w <- d$.sest_w
   # Average over rows: the columns of `m` (curves), or the elements of `x`.
   avg_cols <- function(m) {
     if (is.null(w)) rowMeans(m) else drop(m %*% w) / sum(w)
@@ -308,7 +309,7 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   avg <- function(x) if (is.null(w)) mean(x) else sum(x * w) / sum(w)
   if (fit@kind %in% c("cox", "competing", "recurrent", "frailty")) {
     if (!inherits(fit@fit, "coxph")) {
-      .survkit_refuse("not_supported", "standardisation needs a coxph fit.")
+      .sest_refuse("not_supported", "standardisation needs a coxph fit.")
     }
     sf <- survival::survfit(fit@fit, newdata = d)
     sbar <- avg_cols(matrix(sf$surv, nrow = length(sf$time)))
@@ -345,8 +346,8 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   }
   if (cure) {
     if (!identical(fit@fit$dlist$location, "theta")) {
-      .survkit_refuse("not_supported", "the cure fit's location parameter ",
-                      "is not the cured fraction `theta`.")
+      .sest_refuse("not_supported", "the cure fit's location parameter ",
+                   "is not the cured fraction `theta`.")
     }
     th <- stats::predict(fit@fit, newdata = d, type = "link")[[".pred_link"]]
     out <- rbind(out, data.frame(estimand = "cured_fraction", time = Inf,
@@ -355,33 +356,34 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   out
 }
 
-# The fit's weights and id as `.survkit_w` and `.survkit_id` columns of `data`,
+# The fit's weights and id as `.sest_w` and `.sest_id` columns of `data`,
 # read from the fit's call in `data` and then where the fit was made (the
 # formula's environment), so they follow the rows through the bootstrap. A fit
 # made with `subset` is refused: its rows cannot be recovered from `data`.
-.survkit_attach_fit_columns <- function(fit, data, env) {
+.sest_attach_fit_columns <- function(fit, data, env) {
   cl <- fit@call
   env <- environment(fit@formula) %||% env
   if (!is.null(cl$subset)) {
-    .survkit_refuse("not_supported", "the fit was made with `subset`; fit on ",
-                    "the subset rows as `data` and pass the same rows here.")
+    .sest_refuse("not_supported", "the fit was made with `subset`; fit on ",
+                 "the subset rows as `data` and pass the same rows here.")
   }
   for (nm in c("weights", "id")) {
     if (is.null(cl[[nm]])) next
     v <- eval(cl[[nm]], data, env)
     if (length(v) != nrow(data)) {
-      .survkit_refuse("bad_argument", sprintf(paste0(
+      .sest_refuse("bad_argument", sprintf(paste0(
         "the fit's `%s` give %d values; `data` has %d rows."),
         nm, length(v), nrow(data)))
     }
-    data[[if (nm == "weights") ".survkit_w" else ".survkit_id"]] <- v
+    data[[if (nm == "weights") ".sest_w" else ".sest_id"]] <- v
   }
   data
 }
 
-# Refit a survkit model on new data with the original call's extra arguments.
-# Weights come from the `.survkit_w` column, so a resampled row keeps its own.
-.survkit_refit <- function(fit, data) {
+# Refit a survestimand model on new data with the original call's extra
+# arguments.
+# Weights come from the `.sest_w` column, so a resampled row keeps its own.
+.sest_refit <- function(fit, data) {
   cl <- as.list(fit@call)[-1L]
   drop <- c("formula", "data", "method", "check_power", "warn_underpowered",
             "on_underpowered", "weights", "id", "subset")
@@ -389,29 +391,30 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   extra <- cl[nzchar(nm) & !nm %in% drop]
   env <- environment(fit@formula) %||% globalenv()
   extra <- lapply(extra, eval, envir = env)
-  if (".survkit_w" %in% names(data)) {
-    extra$weights <- as.name(".survkit_w")
+  if (".sest_w" %in% names(data)) {
+    extra$weights <- as.name(".sest_w")
   }
-  do.call(survkit, c(list(formula = fit@formula, data = data,
-                          method = fit@method, check_power = FALSE), extra))
+  do.call(survestimand, c(list(formula = fit@formula, data = data,
+                               method = fit@method,
+                               check_power = FALSE), extra))
 }
 
 # Seeded bootstrap within arm. `stat` maps a data frame to a numeric vector.
 # Returns the replicate matrix (rows = replicates) and the failure count.
-.survkit_bootstrap <- function(data, arm, n_boot, seed, stat) {
+.sest_bootstrap <- function(data, arm, n_boot, seed, stat) {
   if (!is.numeric(n_boot) || length(n_boot) != 1L || n_boot < 2L) {
-    .survkit_refuse("bad_argument", "`n_boot` must be at least 2.")
+    .sest_refuse("bad_argument", "`n_boot` must be at least 2.")
   }
   if (!is.numeric(seed) || length(seed) != 1L || is.na(seed)) {
-    .survkit_refuse("bad_argument", "`seed` must be a single integer.")
+    .sest_refuse("bad_argument", "`seed` must be a single integer.")
   }
-  # The units resampled are rows, or the subjects of `.survkit_id` (each a set
+  # The units resampled are rows, or the subjects of `.sest_id` (each a set
   # of rows), drawn within arm unless an arm varies within a subject.
   arm_chr <- as.character(data[[arm]])
   units <- NULL
   strata <- arm_chr
-  if (".survkit_id" %in% names(data)) {
-    units <- split(seq_len(nrow(data)), data$.survkit_id, drop = TRUE)
+  if (".sest_id" %in% names(data)) {
+    units <- split(seq_len(nrow(data)), data$.sest_id, drop = TRUE)
     unit_arms <- lapply(units, function(r) unique(arm_chr[r]))
     strata <- if (all(lengths(unit_arms) == 1L)) {
       unlist(unit_arms, use.names = FALSE)
@@ -419,7 +422,7 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
       rep("all", length(units))
     }
   }
-  .survkit_with_seed(seed, {
+  .sest_with_seed(seed, {
     idx_by_arm <- split(seq_along(strata), strata)
     reps <- lapply(seq_len(n_boot), function(b) {
       i <- unlist(lapply(idx_by_arm, function(ix) ix[sample.int(length(ix),
@@ -431,7 +434,7 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   })
   failed <- vapply(reps, inherits, logical(1), what = "error")
   if (mean(failed) > 0.1) {
-    .survkit_refuse("bootstrap_failed", sprintf(
+    .sest_refuse("bootstrap_failed", sprintf(
       "%d of %d bootstrap refits failed; first error: %s", sum(failed), n_boot,
       conditionMessage(reps[[which(failed)[1L]]])))
   }
@@ -446,7 +449,7 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
 }
 
 # Evaluate `code` after set.seed(seed), restoring the caller's RNG state.
-.survkit_with_seed <- function(seed, code) {
+.sest_with_seed <- function(seed, code) {
   genv <- globalenv()
   had <- exists(".Random.seed", envir = genv, inherits = FALSE)
   old <- if (had) get(".Random.seed", envir = genv, inherits = FALSE)
@@ -458,7 +461,7 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
 
 # Arms and contrasts tables with intervals; the columns of `boot$mat` follow
 # the rows of `arms`.
-.survkit_finish_contrast <- function(arms, lv, interval, conf_level, boot = NULL) {
+.sest_finish_contrast <- function(arms, lv, interval, conf_level, boot = NULL) {
   z <- stats::qnorm(1 - (1 - conf_level) / 2)
   alpha <- (1 - conf_level) / 2
   key <- paste(arms$estimand, arms$time)
@@ -503,12 +506,12 @@ survkit_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
                  n_boot = if (is.null(boot)) NA_integer_ else boot$n_boot,
                  n_boot_failed = if (is.null(boot)) NA_integer_ else boot$n_failed,
                  conf_level = conf_level),
-            class = "survkit_contrast")
+            class = "sest_contrast")
 }
 
 #' @export
-print.survkit_contrast <- function(x, ...) {
-  cat(sprintf("<survkit_contrast> %s, %s; interval: %s%s\n", x$method,
+print.sest_contrast <- function(x, ...) {
+  cat(sprintf("<sest_contrast> %s, %s; interval: %s%s\n", x$method,
               x$adjustment, x$interval,
               if (identical(x$interval, "bootstrap"))
                 sprintf(" (%d replicates, seed %d)", x$n_boot, x$seed) else ""))

@@ -2,7 +2,7 @@
 # and a five-subject example worked by hand.
 
 test_that("the log-rank statistic matches survdiff on veteran", {
-  lr <- survkit_logrank(survival::Surv(time, status) ~ trt, survival::veteran)
+  lr <- sest_logrank(survival::Surv(time, status) ~ trt, survival::veteran)
   sd <- survival::survdiff(survival::Surv(time, status) ~ trt, survival::veteran)
   expect_equal(lr$statistic, sd$chisq, tolerance = 1e-10)
   expect_identical(lr$df, 1L)
@@ -12,8 +12,8 @@ test_that("the log-rank statistic matches survdiff on veteran", {
 })
 
 test_that("the stratified log-rank matches survdiff with strata()", {
-  lr <- survkit_logrank(survival::Surv(time, status) ~ trt, survival::veteran,
-                        strata = "celltype")
+  lr <- sest_logrank(survival::Surv(time, status) ~ trt, survival::veteran,
+                     strata = "celltype")
   sd <- survival::survdiff(survival::Surv(time, status) ~ trt +
                              survival::strata(celltype), survival::veteran)
   expect_equal(lr$statistic, sd$chisq, tolerance = 1e-10)
@@ -25,7 +25,7 @@ test_that("the stratified log-rank matches survdiff with strata()", {
 test_that("a three-group test matches survdiff on lung, with missing rows", {
   d <- survival::lung
   d$ecog <- pmin(d$ph.ecog, 2)            # one NA row is dropped by both
-  lr <- survkit_logrank(survival::Surv(time, status) ~ ecog, d)
+  lr <- sest_logrank(survival::Surv(time, status) ~ ecog, d)
   sd <- survival::survdiff(survival::Surv(time, status) ~ ecog, d)
   expect_identical(lr$df, 2L)
   expect_equal(lr$statistic, sd$chisq, tolerance = 1e-10)
@@ -42,7 +42,7 @@ test_that("a five-subject example matches the hand calculation", {
   # O_A = 2, E_A = 1.6, V = 0.74, chi-squared = 0.4^2 / 0.74.
   d <- data.frame(time = c(1, 3, 4, 2, 5), status = c(1, 0, 1, 1, 1),
                   g = c("A", "A", "A", "B", "B"))
-  lr <- survkit_logrank(survival::Surv(time, status) ~ g, d)
+  lr <- sest_logrank(survival::Surv(time, status) ~ g, d)
   expect_equal(lr$table$observed, c(2, 2))
   expect_equal(lr$table$expected, c(1.6, 2.4), tolerance = 1e-12)
   expect_equal(lr$variance[1, 1], 0.74, tolerance = 1e-12)
@@ -51,15 +51,15 @@ test_that("a five-subject example matches the hand calculation", {
 
 test_that("bad input is refused with a typed condition", {
   d <- survival::veteran
-  e <- tryCatch(survkit_logrank(survival::Surv(time, status) ~ 1, d),
+  e <- tryCatch(sest_logrank(survival::Surv(time, status) ~ 1, d),
                 error = function(e) e)
-  expect_true(is_survkit_refusal(e))
+  expect_true(is_sest_refusal(e))
   d$one <- 1
-  expect_error(survkit_logrank(survival::Surv(time, status) ~ one, d),
-               class = "survkit_refusal_one_group")
-  expect_error(survkit_logrank(survival::Surv(time, status) ~ trt, d,
-                               strata = "nope"),
-               class = "survkit_refusal")
-  expect_output(print(survkit_logrank(survival::Surv(time, status) ~ trt, d)),
+  expect_error(sest_logrank(survival::Surv(time, status) ~ one, d),
+               class = "sest_refusal_one_group")
+  expect_error(sest_logrank(survival::Surv(time, status) ~ trt, d,
+                            strata = "nope"),
+               class = "sest_refusal")
+  expect_output(print(sest_logrank(survival::Surv(time, status) ~ trt, d)),
                 "chi-squared")
 })

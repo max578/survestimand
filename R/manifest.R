@@ -2,8 +2,8 @@
 # Orchestra composition without coupling. A fitted model is turned into a draw
 # ensemble (a Gaussian approximation of the sampling distribution of the
 # coefficients), shaped like the `pesto_ensemble_manifest` contract (C2) so the
-# composition layer can wrap it without survkit importing any sibling. The
-# emission is self-contained: it produces a `survkit_manifest` that carries the
+# composition layer can wrap it without survestimand importing any sibling. The
+# emission is self-contained: it produces a `sest_manifest` that carries the
 # manifest fields, and stays available with no orchestra package installed.
 
 #' Emit an ensemble manifest from a fitted model
@@ -23,7 +23,7 @@
 #' the baseline-hazard uncertainty, so `outputs` instead holds the
 #' maximum-likelihood survival curve marked with `draw = 0`.
 #'
-#' @param fit A [survkit_fit].
+#' @param fit A [sest_fit].
 #' @param n_draws Integer number of draws (default `200L`).
 #' @param times Optional numeric time grid for the survival outputs. `NULL`
 #'   (default) emits a parameters-only manifest.
@@ -32,19 +32,20 @@
 #' @param seed Optional integer RNG seed (recorded in the manifest). The
 #'   caller's random-number state is restored.
 #'
-#' @returns A [survkit_manifest] object.
+#' @returns A [sest_manifest] object.
 #'
 #' @examplesIf requireNamespace("flexsurv", quietly = TRUE)
-#' fit <- survkit(survival::Surv(time, status) ~ age, survival::lung, method = "weibull")
-#' m <- as_survkit_manifest(fit, n_draws = 50L, seed = 1L)
+#' fit <- survestimand(survival::Surv(time, status) ~ age, survival::lung, method = "weibull")
+#' m <- as_sest_manifest(fit, n_draws = 50L, seed = 1L)
 #' nrow(m@params)
 #'
-#' @seealso [survkit_manifest] for the returned class, [survkit()] for the fit.
+#' @seealso [sest_manifest] for the returned class, [survestimand()] for the
+#'   fit.
 #' @export
-as_survkit_manifest <- function(fit, n_draws = 200L, times = NULL,
+as_sest_manifest <- function(fit, n_draws = 200L, times = NULL,
                                  newdata = NULL, seed = NULL) {
   if (!is.null(seed)) {
-    m <- .survkit_with_seed(seed, as_survkit_manifest(fit, n_draws, times, newdata))
+    m <- .sest_with_seed(seed, as_sest_manifest(fit, n_draws, times, newdata))
     m@seed <- as.integer(seed)
     return(m)
   }
@@ -59,7 +60,7 @@ as_survkit_manifest <- function(fit, n_draws = 200L, times = NULL,
   ens <- NULL
   if (!is.null(times)) {
     grid <- as.numeric(times)
-    ens <- .survkit_surv_ensemble(fit, grid, newdata, n_draws)
+    ens <- .sest_surv_ensemble(fit, grid, newdata, n_draws)
   }
 
   outputs <- NULL
@@ -67,9 +68,9 @@ as_survkit_manifest <- function(fit, n_draws = 200L, times = NULL,
     draws <- ens$coef_draws
     outputs <- ens$outputs
   } else {
-    draws <- .survkit_draw_coef(est, fit@vcov, n_draws)
+    draws <- .sest_draw_coef(est, fit@vcov, n_draws)
     if (!is.null(times)) {
-      pt <- tryCatch(survkit_curve(fit, newdata = newdata, times = grid),
+      pt <- tryCatch(sest_curve(fit, newdata = newdata, times = grid),
                      error = function(e) NULL)
       if (!is.null(pt)) {
         names(pt)[names(pt) == "value"] <- "survival"
@@ -81,10 +82,10 @@ as_survkit_manifest <- function(fit, n_draws = 200L, times = NULL,
 
   params <- data.frame(real_name = paste0("r", seq_len(nrow(draws))),
                        draws, check.names = FALSE, stringsAsFactors = FALSE)
-  survkit_manifest(
+  sest_manifest(
     params = params, outputs = outputs, time_grid = grid,
     method = fit@method,
-    emitter_version = as.character(utils::packageVersion("survkit")),
+    emitter_version = as.character(utils::packageVersion("survestimand")),
     seed = if (is.null(seed)) NA_integer_ else as.integer(seed))
 }
 
@@ -94,7 +95,7 @@ as_survkit_manifest <- function(fit, n_draws = 200L, times = NULL,
 # draws and the survival draws are one consistent ensemble. Returns NULL (the
 # caller then falls back) unless the fit is flexsurv-backed and a single-profile
 # `newdata` is supplied.
-.survkit_surv_ensemble <- function(fit, times, newdata, n_draws) {
+.sest_surv_ensemble <- function(fit, times, newdata, n_draws) {
   if (!fit@kind %in% c("parametric", "spline", "cure")) {
     return(NULL)
   }
@@ -131,7 +132,7 @@ as_survkit_manifest <- function(fit, n_draws = 200L, times = NULL,
 
 # Gaussian draw of coefficients; uses MASS when available, else independent
 # normals on the diagonal (a documented degradation, not a silent one).
-.survkit_draw_coef <- function(est, vcov, n_draws) {
+.sest_draw_coef <- function(est, vcov, n_draws) {
   p <- length(est)
   if (!is.null(vcov) && all(dim(as.matrix(vcov)) == p) &&
       requireNamespace("MASS", quietly = TRUE)) {

@@ -15,7 +15,7 @@
 #' comparable only between fits with the same kind of likelihood on the same
 #' rows; the `delta_aic` column is computed within each likelihood type.
 #'
-#' @param ... [survkit_fit] objects, or one list of them. Names become the
+#' @param ... [sest_fit] objects, or one list of them. Names become the
 #'   `fit` column (the method otherwise).
 #'
 #' @returns A data frame with `fit`, `method`, `likelihood`, `n`, `n_events`,
@@ -24,25 +24,25 @@
 #' @examplesIf requireNamespace("flexsurv", quietly = TRUE)
 #' v <- survival::veteran
 #' f <- survival::Surv(time, status) ~ trt + karno
-#' survkit_ic(weibull = survkit(f, v, method = "weibull"),
-#'            lognormal = survkit(f, v, method = "lognormal"),
-#'            cox = survkit(f, v, method = "cox"))
+#' sest_ic(weibull = survestimand(f, v, method = "weibull"),
+#'            lognormal = survestimand(f, v, method = "lognormal"),
+#'            cox = survestimand(f, v, method = "cox"))
 #' @family model-fitting
 #' @export
-survkit_ic <- function(...) {
+sest_ic <- function(...) {
   fits <- list(...)
   if (length(fits) == 1L && is.list(fits[[1L]]) &&
-      !S7::S7_inherits(fits[[1L]], survkit_fit)) {
+      !S7::S7_inherits(fits[[1L]], sest_fit)) {
     fits <- fits[[1L]]
   }
   if (length(fits) == 0L ||
-      !all(vapply(fits, S7::S7_inherits, logical(1), class = survkit_fit))) {
-    .survkit_refuse("bad_argument", "give survkit_fit objects.")
+      !all(vapply(fits, S7::S7_inherits, logical(1), class = sest_fit))) {
+    .sest_refuse("bad_argument", "give sest_fit objects.")
   }
   ns <- vapply(fits, function(f) f@n, integer(1))
   if (length(unique(ns)) > 1L) {
-    .survkit_refuse("different_data", "the fits use different numbers of rows; ",
-                    "their criteria are not comparable.")
+    .sest_refuse("different_data", "the fits use different numbers of rows; ",
+                 "their criteria are not comparable.")
   }
   nm <- names(fits) %||% rep("", length(fits))
   methods <- vapply(fits, function(f) f@method, character(1))
@@ -93,7 +93,7 @@ survkit_ic <- function(...) {
 #' \doi{10.1080/01621459.1989.10478873}
 #'
 #' @examples
-#' st <- survkit_stack(survival::mgus2,
+#' st <- sest_stack(survival::mgus2,
 #'                     events = list(pcm = c("ptime", "pstat"),
 #'                                   death = c("futime", "death")),
 #'                     id = "id")
@@ -101,25 +101,25 @@ survkit_ic <- function(...) {
 #'                 data = st, cluster = id)
 #' @family model-fitting
 #' @export
-survkit_stack <- function(data, events, id = NULL) {
+sest_stack <- function(data, events, id = NULL) {
   if (!is.data.frame(data) || !is.list(events) || is.null(names(events)) ||
       any(!nzchar(names(events))) ||
       any(lengths(events) != 2L) || !all(unlist(events) %in% names(data))) {
-    .survkit_refuse("bad_argument", "`events` must be a named list of ",
-                    "(time, status) column pairs of `data`.")
+    .sest_refuse("bad_argument", "`events` must be a named list of ",
+                 "(time, status) column pairs of `data`.")
   }
   if (is.null(id)) {
     id <- ".id"
     data[[id]] <- seq_len(nrow(data))
   } else if (!id %in% names(data) || anyDuplicated(data[[id]])) {
-    .survkit_refuse("bad_argument", "`id` must name a column of `data` with ",
-                    "one row per subject.")
+    .sest_refuse("bad_argument", "`id` must name a column of `data` with ",
+                 "one row per subject.")
   }
   keep <- setdiff(names(data), unlist(events))
   clash <- intersect(keep, c("etype", "time", "status"))
   if (length(clash)) {
-    .survkit_refuse("name_clash", "`data` already has columns that the stacked ",
-                    "data adds: ", paste(clash, collapse = ", "), ".")
+    .sest_refuse("name_clash", "`data` already has columns that the stacked ",
+                 "data adds: ", paste(clash, collapse = ", "), ".")
   }
   parts <- lapply(names(events), function(e) {
     data.frame(data[keep], etype = e, time = data[[events[[e]][1L]]],

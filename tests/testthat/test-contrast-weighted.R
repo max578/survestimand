@@ -11,15 +11,15 @@
 
 .std_pair <- function(method, ...) {
   d <- .fx_freq()
-  fw_fit <- survkit(survival::Surv(time, status) ~ trt + karno, d$v,
-                    method = method, weights = fw, ...)
-  ex_fit <- survkit(survival::Surv(time, status) ~ trt + karno, d$ve,
-                    method = method, ...)
+  fw_fit <- survestimand(survival::Surv(time, status) ~ trt + karno, d$v,
+                         method = method, weights = fw, ...)
+  ex_fit <- survestimand(survival::Surv(time, status) ~ trt + karno, d$ve,
+                         method = method, ...)
   list(
-    w = survkit_contrast(fw_fit, d$v, arm = "trt", times = 180, tau = 300,
-                         interval = "none"),
-    e = survkit_contrast(ex_fit, d$ve, arm = "trt", times = 180, tau = 300,
-                         interval = "none"))
+    w = sest_contrast(fw_fit, d$v, arm = "trt", times = 180, tau = 300,
+                      interval = "none"),
+    e = sest_contrast(ex_fit, d$ve, arm = "trt", times = 180, tau = 300,
+                      interval = "none"))
 }
 
 test_that("frequency-weighted Cox standardisation equals the expanded data", {
@@ -46,23 +46,25 @@ test_that("frequency-weighted spline standardisation equals the expanded data", 
 test_that("unit weights give the unweighted standardised contrast", {
   v <- survival::veteran
   v$one <- 1
-  a <- survkit(survival::Surv(time, status) ~ trt + karno, v, method = "cox",
-               weights = one)
-  b <- survkit(survival::Surv(time, status) ~ trt + karno, v, method = "cox")
+  a <- survestimand(survival::Surv(time, status) ~ trt + karno, v,
+                    method = "cox",
+                    weights = one)
+  b <- survestimand(survival::Surv(time, status) ~ trt + karno, v,
+                    method = "cox")
   expect_identical(
-    survkit_contrast(a, v, arm = "trt", tau = 300, interval = "none")$arms,
-    survkit_contrast(b, v, arm = "trt", tau = 300, interval = "none")$arms)
+    sest_contrast(a, v, arm = "trt", tau = 300, interval = "none")$arms,
+    sest_contrast(b, v, arm = "trt", tau = 300, interval = "none")$arms)
 })
 
 test_that("frequency-weighted cure standardisation equals the expanded data", {
   skip_if_not_installed("flexsurvcure")
   d <- .fx_cure_weighted()
   de <- d[rep(seq_len(nrow(d)), d$fw), ]
-  a <- survkit(survival::Surv(time, status) ~ x + z, d, method = "cure",
-               weights = fw)
-  b <- survkit(survival::Surv(time, status) ~ x + z, de, method = "cure")
-  ra <- survkit_contrast(a, d, arm = "x", times = 2, tau = 4, interval = "none")
-  rb <- survkit_contrast(b, de, arm = "x", times = 2, tau = 4, interval = "none")
+  a <- survestimand(survival::Surv(time, status) ~ x + z, d, method = "cure",
+                    weights = fw)
+  b <- survestimand(survival::Surv(time, status) ~ x + z, de, method = "cure")
+  ra <- sest_contrast(a, d, arm = "x", times = 2, tau = 4, interval = "none")
+  rb <- sest_contrast(b, de, arm = "x", times = 2, tau = 4, interval = "none")
   expect_true("cured_fraction" %in% ra$arms$estimand)
   expect_equal(ra$arms$estimate, rb$arms$estimate, tolerance = 1e-6)
 })

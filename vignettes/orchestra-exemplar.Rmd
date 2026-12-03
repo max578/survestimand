@@ -21,7 +21,7 @@ malignancy (PCM) and death without it. Its comparison by sex is descriptive,
 not causal, because sex is not assigned.
 
 ```{r}
-library(survkit)
+library(survestimand)
 v <- survival::veteran
 v$trt <- factor(v$trt, levels = 1:2, labels = c("standard", "test"))
 ```
@@ -31,17 +31,17 @@ v$trt <- factor(v$trt, levels = 1:2, labels = c("standard", "test"))
 ### Log-rank test and proportional hazards
 
 ```{r}
-survkit_logrank(survival::Surv(time, status) ~ trt, v)
+sest_logrank(survival::Surv(time, status) ~ trt, v)
 ```
 
 A hazard ratio from a Cox model is a single number only if the hazards stay
-proportional. `survkit_ph_check()` tests that for each term and shows the
+proportional. `sest_ph_check()` tests that for each term and shows the
 hazard ratio in separate time windows.
 
 ```{r}
-cx <- survkit(survival::Surv(time, status) ~ trt + karno + celltype, v,
-              method = "cox")
-ph <- survkit_ph_check(cx, cuts = 90)
+cx <- survestimand(survival::Surv(time, status) ~ trt + karno + celltype, v,
+                   method = "cox")
+ph <- sest_ph_check(cx, cuts = 90)
 ph$test
 ph$hr_by_window[ph$hr_by_window$term %in% c("trttest", "karno"), ]
 ```
@@ -62,16 +62,16 @@ treatment.
 The Kaplan-Meier contrast uses no covariates.
 
 ```{r}
-km <- survkit(survival::Surv(time, status) ~ trt, v, method = "km")
-survkit_contrast(km, v, arm = "trt", times = 180, tau = 365)$contrasts
+km <- survestimand(survival::Surv(time, status) ~ trt, v, method = "km")
+sest_contrast(km, v, arm = "trt", times = 180, tau = 365)$contrasts
 ```
 
 A model-based contrast predicts every patient's curve under each arm and
 averages them (standardisation). Its interval comes from a seeded bootstrap.
 
 ```{r}
-survkit_contrast(cx, v, arm = "trt", times = 180, tau = 365,
-                 n_boot = 50L, seed = 1L)$contrasts
+sest_contrast(cx, v, arm = "trt", times = 180, tau = 365,
+              n_boot = 50L, seed = 1L)$contrasts
 ```
 
 The pseudo-observation estimator regresses each patient's pseudo-value for
@@ -80,20 +80,20 @@ correct covariate model; it assumes that censoring does not depend on the
 covariates.
 
 ```{r}
-po <- survkit_pseudo(survival::Surv(time, status) ~ trt + karno + celltype,
-                     v, arm = "trt", type = "rmst", time = 365)
+po <- sest_pseudo(survival::Surv(time, status) ~ trt + karno + celltype,
+                  v, arm = "trt", type = "rmst", time = 365)
 po$contrasts
 ```
 
 ### Which parametric model fits best?
 
-`survkit_ic()` compares the parametric fits by AIC.
+`sest_ic()` compares the parametric fits by AIC.
 
 ```{r, eval = has_flexsurv}
 f <- survival::Surv(time, status) ~ trt + karno
-survkit_ic(weibull = survkit(f, v, method = "weibull"),
-           lognormal = survkit(f, v, method = "lognormal"),
-           loglogistic = survkit(f, v, method = "loglogistic"))
+sest_ic(weibull = survestimand(f, v, method = "weibull"),
+        lognormal = survestimand(f, v, method = "lognormal"),
+        loglogistic = survestimand(f, v, method = "loglogistic"))
 ```
 
 ### A piecewise-exponential model
@@ -105,7 +105,7 @@ of each arm's standardised RMST.
 
 ```{r}
 cuts <- c(30, 90, 180)
-sp <- survkit_split(survival::Surv(time, status) ~ trt + karno, v, cuts = cuts)
+sp <- sest_split(survival::Surv(time, status) ~ trt + karno, v, cuts = cuts)
 g <- stats::glm(event ~ 0 + interval + trt + karno + offset(log_exposure),
                 family = stats::poisson(), data = sp)
 set.seed(2L)
@@ -113,8 +113,8 @@ dr <- matrix(stats::rnorm(500 * length(stats::coef(g))), 500) %*%
   chol(stats::vcov(g))
 dr <- sweep(dr, 2L, stats::coef(g), `+`)
 colnames(dr) <- names(stats::coef(g))
-survkit_from_hazard_draws(dr, cuts, ~ trt + karno, v, arm = "trt",
-                          times = 180, tau = 365)$contrasts
+sest_from_hazard_draws(dr, cuts, ~ trt + karno, v, arm = "trt",
+                       times = 180, tau = 365)$contrasts
 ```
 
 ## Competing risks
@@ -132,30 +132,30 @@ The cumulative incidence of PCM at 10 years (120 months) and the time lost to
 PCM within 20 years, by sex, from the Aalen-Johansen estimator:
 
 ```{r}
-survkit_cr_contrast(survival::Surv(etime, event) ~ sex, mg, arm = "sex",
-                    cause = "pcm", times = 120, tau = 240)$contrasts
+sest_cr_contrast(survival::Surv(etime, event) ~ sex, mg, arm = "sex",
+                 cause = "pcm", times = 120, tau = 240)$contrasts
 ```
 
 Standardised over age with cause-specific Cox models, and by pseudo-values:
 
 ```{r}
-survkit_cr_contrast(survival::Surv(etime, event) ~ sex + age, mg, arm = "sex",
-                    cause = "pcm", times = 120, tau = 240,
-                    method = "cause_specific_cox", n_boot = 30L)$contrasts
-survkit_pseudo(survival::Surv(etime, event) ~ sex + age, mg, arm = "sex",
-               type = "time_lost", time = 240, cause = "pcm")$contrasts
+sest_cr_contrast(survival::Surv(etime, event) ~ sex + age, mg, arm = "sex",
+                 cause = "pcm", times = 120, tau = 240,
+                 method = "cause_specific_cox", n_boot = 30L)$contrasts
+sest_pseudo(survival::Surv(etime, event) ~ sex + age, mg, arm = "sex",
+            type = "time_lost", time = 240, cause = "pcm")$contrasts
 ```
 
 ## Checking an analysis against planted truths
 
-`survkit_simulate()` replaces the outcomes of a data set with recurrence and
+`sest_simulate()` replaces the outcomes of a data set with recurrence and
 death drawn from rates you choose (here per year), keeping its arms and covariates. It returns
 the true value of each estimand, computed two ways that must agree. Here the
 test arm lowers the recurrence rate by a hazard ratio of 0.6 for the first
 year only.
 
 ```{r}
-sim <- survkit_simulate(v, "trt", cuts = 1,
+sim <- sest_simulate(v, "trt", cuts = 1,
   rates = list(recurrence = c(0.6, 0.3), death = c(0.1, 0.2),
                death_after = c(1, 0.8)),
   arm_effects = list(recurrence = c(test = log(0.6))),
@@ -168,9 +168,9 @@ The planted data can then be analysed like the real data, and each estimate
 compared with its truth.
 
 ```{r}
-survkit_cr_contrast(survival::Surv(efs_time, efs_event) ~ trt, sim$data,
-                    arm = "trt", cause = "recurrence", times = 2,
-                    tau = 2)$contrasts
+sest_cr_contrast(survival::Surv(efs_time, efs_event) ~ trt, sim$data,
+                 arm = "trt", cause = "recurrence", times = 2,
+                 tau = 2)$contrasts
 ```
 
 ## Results as orchestra manifests
@@ -187,7 +187,7 @@ orchestraManifest::verify_manifest(m)$ok
 ```
 
 ```{r, eval = has_om}
-r <- tryCatch(survkit_contrast(km, v, arm = "trt", tau = 2000),
+r <- tryCatch(sest_contrast(km, v, arm = "trt", tau = 2000),
               error = function(e) e)
 orchestraManifest::as_orchestra_manifest(r)@summary$abstain_reason
 ```

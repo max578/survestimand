@@ -23,14 +23,14 @@
 #'
 #' Stratified, counting-process, weighted and penalised fits are refused.
 #'
-#' @param fit A [survkit_fit] of kind `"cox"` from `method = "cox"`.
+#' @param fit A [sest_fit] of kind `"cox"` from `method = "cox"`.
 #' @param transform Time transform for the test: `"km"` (default),
 #'   `"identity"`, `"log"` or `"rank"`.
 #' @param cuts Interior cut points (in time units) for the hazard ratio by
 #'   window. The default cuts at the tertiles of the event times.
 #' @param conf_level Confidence level for the window intervals.
 #'
-#' @returns A `survkit_ph_check` list: `test` (data frame of `term`, `chisq`,
+#' @returns A `sest_ph_check` list: `test` (data frame of `term`, `chisq`,
 #'   `df`, `p_value`, with a final `GLOBAL` row), `hr_by_window` (data frame of
 #'   `window`, `start`, `end`, `events`, `term`, `log_hr`, `se`, `hr`,
 #'   `conf_low`, `conf_high`), `transform` and `cuts`.
@@ -41,16 +41,16 @@
 #' \doi{10.1093/biomet/81.3.515}
 #'
 #' @examples
-#' fit <- survkit(survival::Surv(time, status) ~ trt + karno,
+#' fit <- survestimand(survival::Surv(time, status) ~ trt + karno,
 #'                survival::veteran, method = "cox")
-#' survkit_ph_check(fit, cuts = c(60, 180))
+#' sest_ph_check(fit, cuts = c(60, 180))
 #' @family estimands-and-tests
-#' @seealso [survkit_logrank()].
+#' @seealso [sest_logrank()].
 #' @export
-survkit_ph_check <- function(fit, transform = c("km", "identity", "log", "rank"),
-                             cuts = NULL, conf_level = 0.95) {
+sest_ph_check <- function(fit, transform = c("km", "identity", "log", "rank"),
+                          cuts = NULL, conf_level = 0.95) {
   transform <- match.arg(transform)
-  raw <- .survkit_check_plain_cox(fit)
+  raw <- .sest_check_plain_cox(fit)
   y <- raw$y
   time <- y[, 1L]
   status <- y[, 2L]
@@ -68,8 +68,8 @@ survkit_ph_check <- function(fit, transform = c("km", "identity", "log", "rank")
       1 - c(1, km$surv)[findInterval(time, km$time, left.open = TRUE) + 1L]
     })
 
-  st <- .survkit_score_test(x, time, status, beta, g_all,
-                            efron = identical(raw$method, "efron"))
+  st <- .sest_score_test(x, time, status, beta, g_all,
+                         efron = identical(raw$method, "efron"))
   asgn <- raw$assign
   p <- length(beta)
   test_one <- function(cols) {
@@ -92,44 +92,44 @@ survkit_ph_check <- function(fit, transform = c("km", "identity", "log", "rank")
     cuts <- unname(stats::quantile(time[status == 1L], c(1, 2) / 3))
   }
   cuts <- sort(unique(as.numeric(cuts)))
-  hr <- .survkit_hr_by_window(x, time, status, cuts, raw$method, conf_level)
+  hr <- .sest_hr_by_window(x, time, status, cuts, raw$method, conf_level)
   structure(list(test = test, hr_by_window = hr, transform = transform,
                  cuts = cuts),
-            class = "survkit_ph_check")
+            class = "sest_ph_check")
 }
 
 # The coxph object of a plain (unstratified, right-censored, unweighted,
 # unpenalised) Cox fit, or a typed refusal.
-.survkit_check_plain_cox <- function(fit) {
-  if (!S7::S7_inherits(fit, survkit_fit) || !inherits(fit@fit, "coxph")) {
-    .survkit_refuse("not_cox", "`fit` must be a survkit_fit from method = \"cox\".")
+.sest_check_plain_cox <- function(fit) {
+  if (!S7::S7_inherits(fit, sest_fit) || !inherits(fit@fit, "coxph")) {
+    .sest_refuse("not_cox", "`fit` must be a sest_fit from method = \"cox\".")
   }
   raw <- fit@fit
   if (!identical(fit@method, "cox") || !is.null(raw$coxlist2) ||
       !is.null(raw$pterms)) {
-    .survkit_refuse("not_supported", "penalised Cox fits are not supported.")
+    .sest_refuse("not_supported", "penalised Cox fits are not supported.")
   }
   if (length(attr(stats::terms(raw), "specials")$strata) > 0L) {
-    .survkit_refuse("not_supported", "stratified Cox fits are not supported.")
+    .sest_refuse("not_supported", "stratified Cox fits are not supported.")
   }
   if (is.null(raw$y) || ncol(raw$y) != 2L) {
-    .survkit_refuse("not_supported",
-                    "only right-censored Surv(time, status) fits are supported.")
+    .sest_refuse("not_supported",
+                 "only right-censored Surv(time, status) fits are supported.")
   }
   if (!is.null(raw$weights) && any(raw$weights != 1)) {
-    .survkit_refuse("not_supported", "weighted Cox fits are not supported.")
+    .sest_refuse("not_supported", "weighted Cox fits are not supported.")
   }
   if (!is.null(raw$naive.var)) {
-    .survkit_refuse("not_supported", "fits with a robust (cluster or id) ",
-                    "variance are not supported: the test assumes independent ",
-                    "subjects.")
+    .sest_refuse("not_supported", "fits with a robust (cluster or id) ",
+                 "variance are not supported: the test assumes independent ",
+                 "subjects.")
   }
   raw
 }
 
 # Score for gamma and the full information matrix of (beta, gamma) at
 # (beta-hat, 0) for the model with extra terms x * g(t).
-.survkit_score_test <- function(x, time, status, beta, g_all, efron) {
+.sest_score_test <- function(x, time, status, beta, g_all, efron) {
   x <- sweep(x, 2L, colMeans(x))
   p <- ncol(x)
   r <- exp(drop(x %*% beta))
@@ -166,7 +166,7 @@ survkit_ph_check <- function(fit, transform = c("km", "identity", "log", "rank")
 }
 
 # One Cox fit per time window, with entry at the window's start.
-.survkit_hr_by_window <- function(x, time, status, cuts, ties, conf_level) {
+.sest_hr_by_window <- function(x, time, status, cuts, ties, conf_level) {
   edges <- c(0, cuts, Inf)
   z <- stats::qnorm(1 - (1 - conf_level) / 2)
   out <- lapply(seq_len(length(edges) - 1L), function(k) {
@@ -176,7 +176,7 @@ survkit_ph_check <- function(fit, transform = c("km", "identity", "log", "rank")
     tstop <- pmin(time[i], b)
     ev <- as.integer(status[i] == 1L & time[i] <= b)
     if (sum(ev) == 0L) {
-      .survkit_refuse("empty_window", sprintf(
+      .sest_refuse("empty_window", sprintf(
         "the window [%g, %g) has no events; choose other `cuts`.", a, b))
     }
     xw <- x[i, , drop = FALSE]
@@ -184,7 +184,7 @@ survkit_ph_check <- function(fit, transform = c("km", "identity", "log", "rank")
                           ties = ties)
     est <- stats::coef(cf)
     if (anyNA(est)) {
-      .survkit_refuse("empty_window", sprintf(
+      .sest_refuse("empty_window", sprintf(
         "a covariate is not estimable in the window [%g, %g); choose other `cuts`.",
         a, b))
     }
@@ -198,8 +198,8 @@ survkit_ph_check <- function(fit, transform = c("km", "identity", "log", "rank")
 }
 
 #' @export
-print.survkit_ph_check <- function(x, ...) {
-  cat(sprintf("<survkit_ph_check> transform = %s\n", x$transform))
+print.sest_ph_check <- function(x, ...) {
+  cat(sprintf("<sest_ph_check> transform = %s\n", x$transform))
   print(x$test, row.names = FALSE, digits = 4L)
   cat("\n  hazard ratio by time window:\n")
   print(x$hr_by_window[, c("window", "start", "end", "events", "term", "hr",
