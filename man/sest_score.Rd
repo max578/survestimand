@@ -18,8 +18,8 @@ sest_score(fit, data, times)
 }
 \value{
 A data frame with \code{time}, \code{cindex} (Harrell's C using predicted risk
-at that horizon), \code{brier} (IPCW Brier) and \code{ipa} (index of prediction
-accuracy).
+at that horizon), \code{cindex_uno} (Uno's C truncated at that horizon),
+\code{brier} (IPCW Brier) and \code{ipa} (index of prediction accuracy).
 }
 \description{
 Evaluate a fitted model's predictions at one or more horizons: the concordance
@@ -40,6 +40,12 @@ where \eqn{\hat S(\cdot \mid x_i)} is the predicted survival probability,
 function, and the index of prediction accuracy is
 \eqn{IPA(t) = 1 - BS(t) / BS_0(t)} against a covariate-free reference
 \eqn{BS_0}.
+
+Uno's C at horizon \eqn{t} weights each comparable pair, whose shorter time
+\eqn{T_i < t} is an event, by \eqn{\hat G(T_i)^{-2}}, so that it estimates a
+concordance that does not depend on the censoring distribution (Uno et al.
+2011). It is computed by \code{survival::concordance()} with
+\code{timewt = "n/G2"} and \code{ymax = t}.
 }
 \examples{
 fit <- survestimand(survival::Surv(time, status) ~ age + sex, survival::lung,
@@ -51,12 +57,18 @@ Graf E, Schmoor C, Sauerbrei W, Schumacher M. Assessment and comparison of
 prognostic classification schemes for survival data. \emph{Statistics in
 Medicine} 1999; 18(17-18): 2529-2545.
 \doi{10.1002/(SICI)1097-0258(19990915/30)18:17/18<2529::AID-SIM274>3.0.CO;2-5}
+
+Uno H, Cai T, Pencina MJ, D'Agostino RB, Wei LJ. On the C-statistics for
+evaluating overall adequacy of risk prediction procedures with censored
+survival data. \emph{Statistics in Medicine} 2011; 30(10): 1105-1117.
+\doi{10.1002/sim.4154}
 }
 \seealso{
 \code{\link[=sest_curve]{sest_curve()}} for the predictions scored here.
 
 Other model-fitting:
 \code{\link[=is_sest_refusal]{is_sest_refusal()}},
+\code{\link[=sest_calibration]{sest_calibration()}},
 \code{\link[=sest_cuminc]{sest_cuminc()}},
 \code{\link[=sest_ic]{sest_ic()}},
 \code{\link[=sest_power]{sest_power()}},

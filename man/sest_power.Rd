@@ -55,6 +55,7 @@ analysis. \emph{Journal of Clinical Epidemiology} 1996; 49(12): 1373-1379.
 
 Other model-fitting:
 \code{\link[=is_sest_refusal]{is_sest_refusal()}},
+\code{\link[=sest_calibration]{sest_calibration()}},
 \code{\link[=sest_cuminc]{sest_cuminc()}},
 \code{\link[=sest_ic]{sest_ic()}},
 \code{\link[=sest_refusal]{sest_refusal()}},

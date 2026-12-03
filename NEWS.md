@@ -1,3 +1,28 @@
+# survestimand 0.2.0
+
+## New features
+
+* `sest_occupation()` estimates state occupation in an illness-death model
+  (alive without the intermediate event, alive after it, dead): the
+  probability of each state at given times and the mean time in each state up
+  to a horizon, by arm and against a reference arm. It reads one row per
+  subject with the time and status of the intermediate event and of death.
+  `method = "aalen_johansen"` is unadjusted; `method = "pseudo"` adjusts for
+  covariates by pseudo-observation regression.
+* `sest_calibration()` reports the calibration of a fit's predicted risk at a
+  horizon: observed against expected risk, the calibration slope, and the
+  integrated calibration index with its median, 90th centile and maximum,
+  from a smooth calibration curve (Austin, Harrell and van Klaveren 2020).
+* `sest_score()` adds `cindex_uno`, Uno's C truncated at each horizon.
+* `sest_simulate()` adds `efs_survival` and `efs_rmst` to its truth table:
+  the probability of being alive without recurrence and its restricted mean.
+
+## Bug fixes
+
+* `sest_score()` on a parametric, spline or cure fit at a single horizon
+  scored every row with the first row's prediction. It now uses each row's
+  own prediction.
+
 # survestimand 0.1.0
 
 First release under the new name. It follows survkit 0.2.2, whose entries

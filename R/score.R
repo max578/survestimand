@@ -21,8 +21,8 @@
 #' @param times Numeric horizons at which to score.
 #'
 #' @returns A data frame with `time`, `cindex` (Harrell's C using predicted risk
-#'   at that horizon), `brier` (IPCW Brier) and `ipa` (index of prediction
-#'   accuracy).
+#'   at that horizon), `cindex_uno` (Uno's C truncated at that horizon),
+#'   `brier` (IPCW Brier) and `ipa` (index of prediction accuracy).
 #'
 #' @details
 #' The inverse-probability-of-censoring-weighted Brier score at horizon
@@ -38,11 +38,22 @@
 #' \eqn{IPA(t) = 1 - BS(t) / BS_0(t)} against a covariate-free reference
 #' \eqn{BS_0}.
 #'
+#' Uno's C at horizon \eqn{t} weights each comparable pair, whose shorter time
+#' \eqn{T_i < t} is an event, by \eqn{\hat G(T_i)^{-2}}, so that it estimates a
+#' concordance that does not depend on the censoring distribution (Uno et al.
+#' 2011). It is computed by `survival::concordance()` with
+#' `timewt = "n/G2"` and `ymax = t`.
+#'
 #' @references
 #' Graf E, Schmoor C, Sauerbrei W, Schumacher M. Assessment and comparison of
 #' prognostic classification schemes for survival data. *Statistics in
 #' Medicine* 1999; 18(17-18): 2529-2545.
 #' \doi{10.1002/(SICI)1097-0258(19990915/30)18:17/18<2529::AID-SIM274>3.0.CO;2-5}
+#'
+#' Uno H, Cai T, Pencina MJ, D'Agostino RB, Wei LJ. On the C-statistics for
+#' evaluating overall adequacy of risk prediction procedures with censored
+#' survival data. *Statistics in Medicine* 2011; 30(10): 1105-1117.
+#' \doi{10.1002/sim.4154}
 #'
 #' @examples
 #' fit <- survestimand(survival::Surv(time, status) ~ age + sex, survival::lung,
@@ -86,9 +97,16 @@ sest_score <- function(fit, data, times) {
     survival::concordance(
       survival::Surv(.time, .status) ~ marker, data = df)$concordance
   }, numeric(1))
+  cindex_uno <- vapply(seq_along(times), function(k) {
+    df <- data.frame(.time = rc$time, .status = rc$status,
+                     marker = surv_mat[, k])
+    survival::concordance(
+      survival::Surv(.time, .status) ~ marker, data = df, timewt = "n/G2",
+      ymax = times[k])$concordance
+  }, numeric(1))
 
-  data.frame(time = times, cindex = cindex, brier = brier, ipa = ipa,
-             stringsAsFactors = FALSE)
+  data.frame(time = times, cindex = cindex, cindex_uno = cindex_uno,
+             brier = brier, ipa = ipa, stringsAsFactors = FALSE)
 }
 
 # Per-subject predicted survival on the time grid, as an n-by-length(times)

@@ -40,6 +40,7 @@ sest_ic(weibull = survestimand(f, v, method = "weibull"),
 \seealso{
 Other model-fitting:
 \code{\link[=is_sest_refusal]{is_sest_refusal()}},
+\code{\link[=sest_calibration]{sest_calibration()}},
 \code{\link[=sest_cuminc]{sest_cuminc()}},
 \code{\link[=sest_power]{sest_power()}},
 \code{\link[=sest_refusal]{sest_refusal()}},

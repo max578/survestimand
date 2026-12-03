@@ -96,6 +96,7 @@ of death. \emph{Statistics in Medicine} 2013; 32(30): 5278-5285.
 Other estimands-and-tests:
 \code{\link[=sest_contrast]{sest_contrast()}},
 \code{\link[=sest_logrank]{sest_logrank()}},
+\code{\link[=sest_occupation]{sest_occupation()}},
 \code{\link[=sest_ph_check]{sest_ph_check()}},
 \code{\link[=sest_pseudo]{sest_pseudo()}}
 }

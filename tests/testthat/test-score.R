@@ -70,3 +70,33 @@ test_that("a parametric fit scored at one horizon keeps one prediction per row",
   expect_equal(one, two[1L, ], ignore_attr = TRUE)
   expect_gt(one$cindex, 0.55)
 })
+
+test_that("Uno's C matches a direct computation of its weighted pairs", {
+  # Oracle: the definition of Uno et al. (2011) computed pair by pair here, with
+  # the censoring Kaplan-Meier taken just before each event time.
+  uno_direct <- function(time, status, eta, tau) {
+    g <- survival::survfit(survival::Surv(time, 1 - status) ~ 1)
+    g_left <- stats::stepfun(g$time, c(1, g$surv), right = TRUE)
+    w <- ifelse(status == 1 & time < tau, 1 / g_left(time)^2, 0)
+    num <- 0
+    den <- 0
+    for (i in which(w > 0)) {
+      j <- time > time[i]
+      den <- den + w[i] * sum(j)
+      num <- num + w[i] * (sum(eta[i] > eta[j]) + 0.5 * sum(eta[i] == eta[j]))
+    }
+    num / den
+  }
+  d <- .sest_with_seed(5L, {
+    n <- 600L
+    x <- stats::rnorm(n)
+    t <- stats::rexp(n, 0.2 * exp(0.8 * x))
+    cz <- stats::runif(n, 1, 6)
+    data.frame(time = pmin(t, cz), status = as.integer(t <= cz), x = x)
+  })
+  fit <- survestimand(survival::Surv(time, status) ~ x, d, method = "cox")
+  sc <- sest_score(fit, d, times = c(1, 3))
+  expect_equal(sc$cindex_uno,
+               c(uno_direct(d$time, d$status, d$x, 1),
+                 uno_direct(d$time, d$status, d$x, 3)), tolerance = 1e-6)
+})
