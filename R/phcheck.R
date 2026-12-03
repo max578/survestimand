@@ -119,6 +119,11 @@ survkit_ph_check <- function(fit, transform = c("km", "identity", "log", "rank")
   if (!is.null(raw$weights) && any(raw$weights != 1)) {
     .survkit_refuse("not_supported", "weighted Cox fits are not supported.")
   }
+  if (!is.null(raw$naive.var)) {
+    .survkit_refuse("not_supported", "fits with a robust (cluster or id) ",
+                    "variance are not supported: the test assumes independent ",
+                    "subjects.")
+  }
   raw
 }
 

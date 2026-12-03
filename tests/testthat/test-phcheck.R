@@ -71,3 +71,10 @@ test_that("unsupported fits and empty windows are refused", {
                class = "survkit_refusal_empty_window")
   expect_output(print(survkit_ph_check(fit)), "GLOBAL")
 })
+
+test_that("a fit with a robust (cluster) variance is refused", {
+  l <- .fx_lung()
+  cl <- survkit(survival::Surv(time, status) ~ age + sex + cluster(inst), l,
+                method = "cox")
+  expect_error(survkit_ph_check(cl), class = "survkit_refusal_not_supported")
+})
