@@ -49,7 +49,13 @@
 #' @export
 sest_ph_check <- function(fit, transform = c("km", "identity", "log", "rank"),
                           cuts = NULL, conf_level = 0.95) {
-  transform <- match.arg(transform)
+  transform <- .sest_match_arg(transform, c("km", "identity", "log", "rank"),
+                               "transform")
+  .sest_check_conf_level(conf_level)
+  if (!is.null(cuts) && (!is.numeric(cuts) || length(cuts) == 0L ||
+                         any(!is.finite(cuts)) || any(cuts <= 0))) {
+    .sest_refuse("bad_argument", "`cuts` must be positive finite times.")
+  }
   raw <- .sest_check_plain_cox(fit)
   y <- raw$y
   time <- y[, 1L]

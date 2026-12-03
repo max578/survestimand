@@ -102,6 +102,14 @@ sest_simulate <- function(data, arm, cuts = numeric(0), rates,
                  "`recurrence`, `death` and `death_after` vectors of length ",
                  length(cuts) + 1L, ".")
   }
+  for (arg in c("arm_effects", "covariate_effects", "arm_modifiers")) {
+    eff <- get(arg)
+    if (!is.list(eff) || (length(eff) > 0L &&
+                          (is.null(names(eff)) || !all(names(eff) %in% trans)))) {
+      .sest_refuse("bad_argument", "`", arg, "` must be a list named by ",
+                   "transitions: ", paste(trans, collapse = ", "), ".")
+    }
+  }
   if (!is.null(fade_time)) .sest_check_time(fade_time, "fade_time")
   if (!is.numeric(censor_time) || !length(censor_time) %in% c(1L, nrow(data)) ||
       any(!is.finite(censor_time)) || any(censor_time <= 0)) {
@@ -113,6 +121,7 @@ sest_simulate <- function(data, arm, cuts = numeric(0), rates,
   lv <- if (is.factor(a)) levels(droplevels(a)) else sort(unique(a))
   reference <- reference %||% lv[1L]
   lv <- as.character(c(reference, setdiff(lv, reference)))
+  .sest_check_count(n_mc, "n_mc", 1L)
   n_mc <- as.integer(n_mc)
 
   # Centred covariates named in any effect.

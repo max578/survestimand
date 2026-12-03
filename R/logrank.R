@@ -45,6 +45,8 @@
 #' @seealso [sest_ph_check()] for the proportional-hazards check.
 #' @export
 sest_logrank <- function(formula, data, strata = NULL) {
+  .sest_check_formula(formula)
+  .sest_check_data(data)
   if (!is.null(strata) && !all(strata %in% names(data))) {
     .sest_refuse("bad_argument", "`strata` must name columns of `data`.")
   }

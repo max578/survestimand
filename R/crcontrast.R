@@ -67,7 +67,10 @@ sest_cr_contrast <- function(formula, data, arm, cause, times = NULL,
                              reference = NULL, interval = NULL,
                              n_boot = 200L, seed = 1L, conf_level = 0.95,
                              ...) {
-  method <- match.arg(method)
+  method <- .sest_match_arg(method, c("aalen_johansen", "cause_specific_cox"),
+                            "method")
+  .sest_check_formula(formula)
+  .sest_check_conf_level(conf_level)
   row_args <- intersect(...names(), c("weights", "id", "subset"))
   if (length(row_args) > 0L) {
     .sest_refuse("not_supported", "`", row_args[1L], "` is not supported ",
@@ -76,7 +79,8 @@ sest_cr_contrast <- function(formula, data, arm, cause, times = NULL,
   }
   is_aj <- identical(method, "aalen_johansen")
   interval <- interval %||% if (is_aj) "delta" else "bootstrap"
-  interval <- match.arg(interval, c("bootstrap", "delta", "none"))
+  interval <- .sest_match_arg(interval, c("bootstrap", "delta", "none"),
+                              "interval")
   if (identical(interval, "delta") && !is_aj) {
     .sest_refuse("not_supported", "the delta interval is available for ",
                  "the Aalen-Johansen method only.")

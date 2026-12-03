@@ -50,6 +50,12 @@
 #' @seealso [survestimand()], which runs this gate on every fit.
 #' @export
 sest_power <- function(formula, data, min_epv = 10) {
+  .sest_check_formula(formula)
+  .sest_check_data(data)
+  if (!is.numeric(min_epv) || length(min_epv) != 1L || !is.finite(min_epv) ||
+      min_epv <= 0) {
+    .sest_refuse("bad_argument", "`min_epv` must be a single positive number.")
+  }
   counts <- .sest_counts(formula, data)
   n_pred <- .sest_n_params(formula, data)
   epv <- if (is.na(counts$n_events) || n_pred == 0L) {
@@ -84,7 +90,8 @@ sest_power <- function(formula, data, min_epv = 10) {
   if (length(fixed) > 0L) {
     rhs <- .sest_surv_formula(
       stats::reformulate(fixed, env = environment(formula)))
-    n_fixed <- ncol(stats::model.matrix(rhs, data)) - 1L
+    n_fixed <- ncol(.sest_backend(stats::model.matrix(rhs, data),
+                                  "the model matrix")) - 1L
   }
   as.integer(n_fixed + sum(random))
 }
@@ -123,6 +130,10 @@ sest_power <- function(formula, data, min_epv = 10) {
 #' @seealso [survestimand()], [sest_power()], [is_sest_refusal()].
 #' @export
 sest_refusal <- function(power) {
+  if (!is.list(power) || !isTRUE(power$underpowered)) {
+    .sest_refuse("bad_argument", "`power` must be a result of sest_power() ",
+                 "that is flagged under-powered.")
+  }
   structure(
     list(
       reason = "underpowered",

@@ -7,7 +7,9 @@
 sest_rmst(fit, tau, newdata = NULL, seed = 1L)
 }
 \arguments{
-\item{fit}{A \link{sest_fit}.}
+\item{fit}{A \link{sest_fit} of kind \code{"parametric"}, \code{"spline"}, \code{"cure"},
+\code{"cox"} or \code{"nonparametric"}. Frailty, interval-censored, competing-risk
+and recurrent-event fits have no survival curve and are refused.}
 
 \item{tau}{Numeric horizon (a single positive time) the mean is restricted to.}
 

@@ -44,14 +44,19 @@
 #' @export
 as_sest_manifest <- function(fit, n_draws = 200L, times = NULL,
                                  newdata = NULL, seed = NULL) {
+  .sest_check_fit(fit)
+  .sest_check_count(n_draws, "n_draws", 1L)
+  .sest_check_times(times, "times")
   if (!is.null(seed)) {
+    .sest_check_seed(seed)
     m <- .sest_with_seed(seed, as_sest_manifest(fit, n_draws, times, newdata))
     m@seed <- as.integer(seed)
     return(m)
   }
   est <- fit@coefficients
   if (length(est) == 0L) {
-    stop("the fit has no coefficients to draw from.", call. = FALSE)
+    .sest_refuse("no_coefficients", "the fit has no coefficients to draw ",
+                 "from.")
   }
 
   # Prefer a genuine per-draw survival ensemble; fall back to Gaussian parameter
@@ -70,8 +75,9 @@ as_sest_manifest <- function(fit, n_draws = 200L, times = NULL,
   } else {
     draws <- .sest_draw_coef(est, fit@vcov, n_draws)
     if (!is.null(times)) {
+      # A fit with no survival curve keeps its parameter draws and no outputs.
       pt <- tryCatch(sest_curve(fit, newdata = newdata, times = grid),
-                     error = function(e) NULL)
+                     sest_refusal_not_supported = function(e) NULL)
       if (!is.null(pt)) {
         names(pt)[names(pt) == "value"] <- "survival"
         pt$draw <- 0L
@@ -103,14 +109,14 @@ as_sest_manifest <- function(fit, n_draws = 200L, times = NULL,
     return(NULL)
   }
   raw <- fit@fit
-  dfns <- tryCatch(raw$dfns, error = function(e) NULL)
+  dfns <- raw$dfns
   if (is.null(dfns) || is.null(dfns$p)) {
     return(NULL)
   }
-  nb <- tryCatch(
+  nb <- .sest_backend(
     flexsurv::normboot.flexsurvreg(raw, B = n_draws, newdata = newdata),
-    error = function(e) NULL)
-  if (is.null(nb) || is.null(attr(nb, "rawsim"))) {
+    "flexsurv")
+  if (is.null(attr(nb, "rawsim"))) {
     return(NULL)
   }
 

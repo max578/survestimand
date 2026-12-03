@@ -47,12 +47,18 @@
 survestimand <- function(formula, data, method = "weibull", ...,
                          check_power = TRUE, warn_underpowered = TRUE,
                          on_underpowered = c("warn", "abstain")) {
-  on_underpowered <- match.arg(on_underpowered)
+  .sest_check_formula(formula)
+  .sest_check_data(data)
+  .sest_check_flag(check_power, "check_power")
+  .sest_check_flag(warn_underpowered, "warn_underpowered")
+  on_underpowered <- .sest_match_arg(on_underpowered, c("warn", "abstain"),
+                                     "on_underpowered")
   spec <- .sest_lookup(method)
   .sest_require(spec$backend, method)
   ev <- .sest_eval_dots(match.call(expand.dots = FALSE)$...,
                         data, parent.frame())
   data <- ev$data
+  .sest_check_response(formula, data, spec$kind)
 
   power <- if (isTRUE(check_power)) {
     sest_power(formula, data)
@@ -68,10 +74,17 @@ survestimand <- function(formula, data, method = "weibull", ...,
     }
   }
 
-  res <- do.call(spec$fit, c(list(formula, data), ev$dots))
+  res <- .sest_backend(do.call(spec$fit, c(list(formula, data), ev$dots)),
+                       spec$backend)
+  cf <- res$coef %||% numeric(0)
+  if (length(cf) > 0L && all(is.na(cf))) {
+    .sest_refuse("not_estimable", "no coefficient of the model can be ",
+                 "estimated from these data.")
+  }
   out <- sest_fit(
     method = method, kind = res$kind, backend = res$backend, fit = res$raw,
-    coefficients = res$coef %||% numeric(0), vcov = res$vcov,
+    coefficients = stats::setNames(as.numeric(cf), names(cf)),
+    vcov = res$vcov,
     loglik = res$loglik %||% NA_real_,
     n = as.integer(res$n %||% NA_integer_),
     n_events = as.integer(res$n_events %||% NA_integer_),

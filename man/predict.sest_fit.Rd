@@ -8,9 +8,10 @@ Whatever the backend's \code{predict} method returns.
 }
 \description{
 \code{predict(object, ...)} on a \link{sest_fit} calls \code{stats::predict()} on the
-backend fit inside it (e.g. \code{predict.coxph()}, \code{predict.survreg()}) and
-passes \code{...} to it unchanged. For a backend-independent survival, hazard or
-quantile prediction on a common time grid, use \code{\link[=sest_curve]{sest_curve()}} instead.
+backend fit inside it (e.g. \code{predict.coxph()}, \code{predict.flexsurvreg()}) and
+passes \code{...} to it unchanged. A Kaplan-Meier fit has no such method and is
+refused. For a backend-independent survival, hazard or quantile prediction
+on a common time grid, use \code{\link[=sest_curve]{sest_curve()}} instead.
 }
 \examples{
 fit <- survestimand(survival::Surv(time, status) ~ age + sex, survival::lung,

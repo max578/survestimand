@@ -54,8 +54,12 @@
 
 .sest_check_row_arg <- function(x, name, n) {
   if (!is.null(x) && length(x) != n) {
-    stop(sprintf("`%s` has length %d; `data` has %d rows.",
-                 name, length(x), n), call. = FALSE)
+    .sest_refuse("bad_argument", sprintf(
+      "`%s` has length %d; `data` has %d rows.", name, length(x), n))
+  }
+  if (identical(name, "weights") && !is.null(x) &&
+      (!is.numeric(x) || any(!is.finite(x)) || any(x < 0))) {
+    .sest_refuse("bad_argument", "`weights` must be finite and not negative.")
   }
   invisible(TRUE)
 }
@@ -64,8 +68,9 @@
 # method that needs it.
 .sest_require <- function(backend, method) {
   if (!requireNamespace(backend, quietly = TRUE)) {
-    stop(sprintf("method '%s' needs the '%s' package. Install it with install.packages('%s').",
-                 method, backend, backend), call. = FALSE)
+    .sest_refuse("backend_missing", sprintf(
+      "method '%s' needs the '%s' package. Install it with install.packages('%s').",
+      method, backend, backend))
   }
   invisible(TRUE)
 }

@@ -40,9 +40,10 @@ S7::method(logLik, sest_fit) <- function(object, ...) {
 #' Predict from the raw backend fit
 #'
 #' `predict(object, ...)` on a [sest_fit] calls `stats::predict()` on the
-#' backend fit inside it (e.g. `predict.coxph()`, `predict.survreg()`) and
-#' passes `...` to it unchanged. For a backend-independent survival, hazard or
-#' quantile prediction on a common time grid, use [sest_curve()] instead.
+#' backend fit inside it (e.g. `predict.coxph()`, `predict.flexsurvreg()`) and
+#' passes `...` to it unchanged. A Kaplan-Meier fit has no such method and is
+#' refused. For a backend-independent survival, hazard or quantile prediction
+#' on a common time grid, use [sest_curve()] instead.
 #'
 #' @name predict.sest_fit
 #' @usage NULL
@@ -53,7 +54,11 @@ S7::method(logLik, sest_fit) <- function(object, ...) {
 #' head(predict(fit, type = "lp"))
 #' @seealso [sest_curve()] for a backend-independent prediction grid.
 S7::method(predict, sest_fit) <- function(object, ...) {
-  stats::predict(object@fit, ...)
+  if (identical(object@kind, "nonparametric")) {
+    .sest_refuse("not_supported", "a Kaplan-Meier fit has no `predict` ",
+                 "method: use sest_curve().")
+  }
+  .sest_backend(stats::predict(object@fit, ...), object@backend)
 }
 
 # Summarise a fitted model: prints the fit header then the coefficient table,
@@ -91,6 +96,8 @@ S7::method(summary, sest_fit) <- function(object, ...) {
 #' @seealso [sest_curve()] for predicted survival.
 #' @export
 sest_tidy <- function(fit, conf_level = 0.95) {
+  .sest_check_fit(fit)
+  .sest_check_conf_level(conf_level)
   est <- fit@coefficients
   empty <- data.frame(
     term = character(0), component = character(0), estimate = numeric(0),
@@ -129,17 +136,20 @@ sest_tidy <- function(fit, conf_level = 0.95) {
 #'
 #' Backend-aware predictions over a time grid for one or more covariate
 #' profiles. Parametric, spline and cure fits use the backend's own distribution
-#' function and support every `type`; Cox-family and non-parametric fits use
-#' `survival::survfit()` and support the survival curve.
+#' function and support every `type`. Cox and Kaplan-Meier fits use
+#' `survival::survfit()` and support `"survival"` and `"cumhaz"`. Frailty,
+#' interval-censored, competing-risk and recurrent-event fits have no survival
+#' curve and are refused.
 #'
-#' @param fit A [sest_fit].
+#' @param fit A [sest_fit] of kind `"parametric"`, `"spline"`, `"cure"`,
+#'   `"cox"` or `"nonparametric"`.
 #' @param newdata A data frame of covariate profiles. The default is the
 #'   backend's reference profile.
 #' @param times Numeric times at which to evaluate. The default is an automatic
 #'   grid from the backend.
 #' @param type Character quantity to predict: `"survival"` (default),
-#'   `"hazard"`, `"cumhaz"` or `"quantile"`. The last three need a parametric,
-#'   spline or cure fit.
+#'   `"hazard"`, `"cumhaz"` or `"quantile"`. `"hazard"` and `"quantile"` need a
+#'   parametric, spline or cure fit.
 #'
 #' @returns A data frame with `time`, `value` (named for `type` when returned by
 #'   the backend) and a `profile` index.
@@ -152,8 +162,17 @@ sest_tidy <- function(fit, conf_level = 0.95) {
 #' @export
 sest_curve <- function(fit, newdata = NULL, times = NULL,
                        type = c("survival", "hazard", "cumhaz", "quantile")) {
-  type <- match.arg(type)
+  type <- .sest_match_arg(type, c("survival", "hazard", "cumhaz", "quantile"),
+                          "type")
+  .sest_check_fit(fit)
+  .sest_check_times(times, "times")
   .sest_check_has_curve(fit)
+  model_based <- fit@kind %in% c("parametric", "spline", "cure")
+  if (!model_based && !type %in% c("survival", "cumhaz")) {
+    .sest_refuse("not_supported", sprintf(paste0(
+      "type '%s' needs a parametric, spline or cure fit; a Cox or ",
+      "Kaplan-Meier fit offers 'survival' and 'cumhaz'."), type))
+  }
 
   # Non-parametric: the raw object is already a survfit.
   if (identical(fit@kind, "nonparametric")) {
@@ -161,30 +180,25 @@ sest_curve <- function(fit, newdata = NULL, times = NULL,
   }
 
   # Parametric / spline / cure: the backend's own distribution function.
-  if (fit@kind %in% c("parametric", "spline", "cure") &&
-      requireNamespace("flexsurv", quietly = TRUE)) {
-    s <- summary(fit@fit, newdata = newdata, t = times, type = type,
-                 tidy = TRUE, ci = FALSE)
+  if (model_based && requireNamespace("flexsurv", quietly = TRUE)) {
+    s <- .sest_backend(
+      summary(fit@fit, newdata = newdata, t = times, type = type,
+              tidy = TRUE, ci = FALSE),
+      fit@backend)
     names(s)[names(s) == "est"] <- "value"
     s$profile <- if ("strata" %in% names(s)) s$strata else 1L
     keep <- intersect(c("time", "quantile", "value", "profile"), names(s))
     return(s[, keep, drop = FALSE])
   }
 
-  # Cox-family: survfit on the raw fit.
-  sf <- .sest_survfit(fit@fit, newdata)
+  # Cox: survfit on the raw fit.
+  sf <- .sest_backend(.sest_survfit(fit@fit, newdata), fit@backend)
   .sest_curve_survfit(sf, times, type)
 }
 
-# Turn a survfit object into a tidy per-profile curve. Non-parametric and
-# Cox-family fits share this path; only the survival and cumulative-hazard
-# quantities are available here (the richer types need a parametric fit).
+# Turn a survfit object into a tidy per-profile curve of `type`, "survival" or
+# "cumhaz". Kaplan-Meier and Cox fits share this path.
 .sest_curve_survfit <- function(sf, times, type = "survival") {
-  if (!type %in% c("survival", "cumhaz")) {
-    stop(sprintf(paste0("type '%s' needs a parametric, spline or cure fit; a ",
-                        "survfit-based method offers 'survival' and 'cumhaz'."),
-                 type), call. = FALSE)
-  }
   ss <- summary(sf, times = times %||% sf$time, extend = TRUE)
   mat <- if (identical(type, "cumhaz")) {
     if (!is.null(ss$cumhaz)) ss$cumhaz else -log(ss$surv)

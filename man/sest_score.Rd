@@ -7,8 +7,9 @@
 sest_score(fit, data, times)
 }
 \arguments{
-\item{fit}{A \link{sest_fit} with a right-censored \code{survival::Surv(time, status)}
-response.}
+\item{fit}{A \link{sest_fit} of kind \code{"parametric"}, \code{"spline"}, \code{"cure"},
+\code{"cox"} or \code{"nonparametric"} with a right-censored
+\code{survival::Surv(time, status)} response. Other kinds are refused.}
 
 \item{data}{A data frame carrying the response and covariates to score on
 (in-sample if it is the training data, out-of-sample otherwise).}

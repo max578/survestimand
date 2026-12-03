@@ -98,6 +98,8 @@ sest_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
     .sest_refuse("not_supported", "`fit` must be a sest_fit of kind ",
                  paste(kinds, collapse = ", "), ".")
   }
+  .sest_check_data(data)
+  .sest_check_conf_level(conf_level)
   if (attr(.sest_response(fit@formula, data), "type") %in%
       c("counting", "mcounting")) {
     .sest_refuse("not_supported", "a (start, stop] response is not ",
@@ -109,7 +111,8 @@ sest_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   w <- data$.sest_w
   frac_w <- !is.null(w) && any(w != round(w), na.rm = TRUE)
   interval <- interval %||% if (is_km && !frac_w) "delta" else "bootstrap"
-  interval <- match.arg(interval, c("bootstrap", "delta", "none"))
+  interval <- .sest_match_arg(interval, c("bootstrap", "delta", "none"),
+                              "interval")
   if (identical(interval, "delta") && !is_km) {
     .sest_refuse("not_supported", "the delta interval is available for ",
                  "Kaplan-Meier only; use interval = \"bootstrap\".")
@@ -217,10 +220,12 @@ sest_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
 
 # The Surv() response of `formula` evaluated on `data`.
 .sest_response <- function(formula, data) {
-  y <- eval(formula[[2L]], data, environment(formula))
+  y <- .sest_backend(eval(formula[[2L]], data, environment(formula)),
+                     "the response")
   if (!inherits(y, "Surv")) {
     .sest_refuse("bad_response", "the response must be a survival::Surv() object.")
   }
+  .sest_check_surv_times(y)
   y
 }
 

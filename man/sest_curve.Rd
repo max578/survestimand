@@ -12,7 +12,8 @@ sest_curve(
 )
 }
 \arguments{
-\item{fit}{A \link{sest_fit}.}
+\item{fit}{A \link{sest_fit} of kind \code{"parametric"}, \code{"spline"}, \code{"cure"},
+\code{"cox"} or \code{"nonparametric"}.}
 
 \item{newdata}{A data frame of covariate profiles. The default is the
 backend's reference profile.}
@@ -21,8 +22,8 @@ backend's reference profile.}
 grid from the backend.}
 
 \item{type}{Character quantity to predict: \code{"survival"} (default),
-\code{"hazard"}, \code{"cumhaz"} or \code{"quantile"}. The last three need a parametric,
-spline or cure fit.}
+\code{"hazard"}, \code{"cumhaz"} or \code{"quantile"}. \code{"hazard"} and \code{"quantile"} need a
+parametric, spline or cure fit.}
 }
 \value{
 A data frame with \code{time}, \code{value} (named for \code{type} when returned by
@@ -31,8 +32,10 @@ the backend) and a \code{profile} index.
 \description{
 Backend-aware predictions over a time grid for one or more covariate
 profiles. Parametric, spline and cure fits use the backend's own distribution
-function and support every \code{type}; Cox-family and non-parametric fits use
-\code{survival::survfit()} and support the survival curve.
+function and support every \code{type}. Cox and Kaplan-Meier fits use
+\code{survival::survfit()} and support \code{"survival"} and \code{"cumhaz"}. Frailty,
+interval-censored, competing-risk and recurrent-event fits have no survival
+curve and are refused.
 }
 \examples{
 \dontshow{if (requireNamespace("flexsurv", quietly = TRUE)) withAutoprint(\{ # examplesIf}

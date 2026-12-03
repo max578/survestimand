@@ -59,8 +59,11 @@ sest_pseudo <- function(formula, data, arm,
                         type = c("rmst", "survival", "cif", "time_lost"),
                         time, cause = NULL, reference = NULL,
                         conf_level = 0.95) {
-  type <- match.arg(type)
+  type <- .sest_match_arg(type, c("rmst", "survival", "cif", "time_lost"),
+                          "type")
+  .sest_check_formula(formula)
   .sest_check_time(time, "time")
+  .sest_check_conf_level(conf_level)
   cr <- type %in% c("cif", "time_lost")
   prep <- .sest_arm_prep(formula, data, arm, reference,
                          times = time, tau = NULL, need_in_model = TRUE)
@@ -82,6 +85,11 @@ sest_pseudo <- function(formula, data, arm,
                  "right-censored Surv(time, status) response.")
   }
 
+  if (!any(as.integer(y[, 2L]) != 0L)) {
+    .sest_refuse("no_events", "the response has no events, so there is ",
+                 "nothing to contrast.")
+  }
+
   # Pooled survfit with the data embedded in the call, so survival::pseudo()
   # can rebuild the model frame from inside this function.
   pd <- data.frame(.t = y[, 1L], .s = if (cr) {
@@ -92,7 +100,8 @@ sest_pseudo <- function(formula, data, arm,
   sf <- do.call(survival::survfit,
                 list(formula = survival::Surv(.t, .s) ~ 1, data = pd, model = TRUE))
   ptype <- if (type %in% c("rmst", "time_lost")) "sojourn" else "pstate"
-  ps <- survival::pseudo(sf, times = time, type = ptype)
+  ps <- .sest_backend(survival::pseudo(sf, times = time, type = ptype),
+                      "survival")
   ps <- if (cr) {
     matrix(ps, nrow = nrow(data))[, match(cause, sf$states)]
   } else if (identical(type, "rmst")) {

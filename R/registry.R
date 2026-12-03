@@ -37,7 +37,16 @@
 #' @seealso [sest_methods()] to list what is registered.
 #' @export
 sest_register <- function(name, kind, backend, fit, note = "") {
-  stopifnot(is.character(name), length(name) == 1L, is.function(fit))
+  for (arg in c("name", "kind", "backend", "note")) {
+    val <- get(arg)
+    if (!is.character(val) || length(val) != 1L || is.na(val)) {
+      .sest_refuse("bad_argument", "`", arg, "` must be a single string.")
+    }
+  }
+  if (!is.function(fit)) {
+    .sest_refuse("bad_argument", "`fit` must be a function of ",
+                 "(formula, data, ...).")
+  }
   .sest_registry[[name]] <- list(
     name = name, kind = kind, backend = backend, fit = fit, note = note)
   invisible(name)
@@ -69,11 +78,14 @@ sest_methods <- function() {
 
 # Resolve a method, with a helpful message listing the alternatives.
 .sest_lookup <- function(name) {
+  if (!is.character(name) || length(name) != 1L || is.na(name)) {
+    .sest_refuse("bad_argument", "`method` must be a single string.")
+  }
   s <- .sest_registry[[name]]
   if (is.null(s)) {
-    stop(sprintf("unknown method '%s'. Registered: %s.",
-                 name, paste(ls(.sest_registry, sorted = TRUE), collapse = ", ")),
-         call. = FALSE)
+    .sest_refuse("unknown_method", sprintf(
+      "unknown method '%s'. Registered: %s.", name,
+      paste(ls(.sest_registry, sorted = TRUE), collapse = ", ")))
   }
   s
 }

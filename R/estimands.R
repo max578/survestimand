@@ -33,12 +33,16 @@
 #'   subdistribution hazard.
 #' @export
 sest_cuminc <- function(formula, data, ...) {
-  raw <- survival::survfit(formula, data = data, ...)
-  if (is.null(raw$states)) {
-    stop(paste0("sest_cuminc() needs a multi-state `Surv(time, event)` ",
-                "response with `event` a factor (first level censoring)."),
-         call. = FALSE)
+  .sest_check_formula(formula)
+  .sest_check_data(data)
+  y <- .sest_response(formula, data)
+  if (is.null(attr(y, "states"))) {
+    .sest_refuse("bad_response", "sest_cuminc() needs a multi-state ",
+                 "`Surv(time, event)` response with `event` a factor whose ",
+                 "first level is censoring.")
   }
+  raw <- .sest_backend(survival::survfit(formula, data = data, ...),
+                       "survival")
 
   # Every state except the event-free "(s0)" is a competing event; its column of
   # the state-occupancy matrix is that event's cumulative incidence.
@@ -73,7 +77,9 @@ sest_cuminc <- function(formula, data, ...) {
 #' Cox-family and non-parametric fits use the area under `survival::survfit()`
 #' with its standard error.
 #'
-#' @param fit A [sest_fit].
+#' @param fit A [sest_fit] of kind `"parametric"`, `"spline"`, `"cure"`,
+#'   `"cox"` or `"nonparametric"`. Frailty, interval-censored, competing-risk
+#'   and recurrent-event fits have no survival curve and are refused.
 #' @param tau Numeric horizon (a single positive time) the mean is restricted to.
 #' @param newdata A data frame of covariate profiles for the model-based fits.
 #'   The default is the backend's reference profile.
@@ -97,23 +103,19 @@ sest_cuminc <- function(formula, data, ...) {
 #' @seealso [sest_curve()] for the curve the mean integrates.
 #' @export
 sest_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
-  .sest_check_tau(tau)
-  if (identical(fit@kind, "competing")) {
-    .sest_refuse("not_supported", "a competing-risk fit has no survival ",
-                 "curve to integrate: use sest_cuminc() for cumulative ",
-                 "incidence and sest_cr_contrast() for contrasts.")
-  }
+  .sest_check_fit(fit)
+  .sest_check_time(tau, "tau")
   .sest_check_has_curve(fit)
-  if (!is.numeric(seed) || length(seed) != 1L || is.na(seed)) {
-    .sest_refuse("bad_argument", "`seed` must be a single integer.")
-  }
+  .sest_check_seed(seed)
 
   # Parametric / spline / cure: the backend's own restricted mean and interval.
   if (fit@kind %in% c("parametric", "spline", "cure") &&
       requireNamespace("flexsurv", quietly = TRUE)) {
-    s <- .sest_with_seed(seed, summary(
-      fit@fit, type = "rmst", t = tau, newdata = newdata,
-      ci = TRUE, se = TRUE, tidy = TRUE))
+    s <- .sest_backend(
+      .sest_with_seed(seed, summary(
+        fit@fit, type = "rmst", t = tau, newdata = newdata,
+        ci = TRUE, se = TRUE, tidy = TRUE)),
+      fit@backend)
     return(data.frame(
       tau = tau, profile = seq_len(nrow(s)), rmst = s$est,
       se = s$se, conf_low = s$lcl, conf_high = s$ucl,
@@ -124,9 +126,9 @@ sest_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
   sf <- if (identical(fit@kind, "nonparametric")) {
     fit@fit
   } else {
-    .sest_survfit(fit@fit, newdata)
+    .sest_backend(.sest_survfit(fit@fit, newdata), fit@backend)
   }
-  .sest_rmst_from_survfit(sf, tau)
+  .sest_backend(.sest_rmst_from_survfit(sf, tau), "survival")
 }
 
 # Restricted mean and its standard error from a survfit, read off the survival
@@ -146,12 +148,4 @@ sest_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
     tau = tau, group = rownames(tab), rmst = rmean, se = se,
     conf_low = rmean - z * se, conf_high = rmean + z * se,
     stringsAsFactors = FALSE)
-}
-
-# A horizon must be a single positive time.
-.sest_check_tau <- function(tau) {
-  if (!is.numeric(tau) || length(tau) != 1L || is.na(tau) || tau <= 0) {
-    stop("`tau` must be a single positive time.", call. = FALSE)
-  }
-  invisible(TRUE)
 }

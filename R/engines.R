@@ -11,14 +11,14 @@
 # records how the exponentiated covariate coefficient should be read (a hazard
 # ratio for proportional-hazards fits, a time ratio for accelerated-failure-time
 # fits) and `aux_pars` names the baseline distribution parameters so the tidier
-# can keep them out of the ratio column.
+# can keep them out of the ratio column. `loglik` is for a backend whose fit
+# has no logLik() method.
 .sest_normalise <- function(raw, kind, backend, formula, data,
-                            ratio_type = "HR", aux_pars = character(0)) {
-  cf <- tryCatch(stats::coef(raw), error = function(e) numeric(0))
-  vc <- tryCatch(stats::vcov(raw), error = function(e) NULL)
-  ll <- tryCatch(as.numeric(stats::logLik(raw)), error = function(e) NA_real_)
+                            ratio_type = "HR", aux_pars = character(0),
+                            loglik = NULL) {
   counts <- .sest_counts(formula, data)
-  list(raw = raw, coef = cf, vcov = vc, loglik = ll,
+  list(raw = raw, coef = stats::coef(raw), vcov = stats::vcov(raw),
+       loglik = loglik %||% as.numeric(stats::logLik(raw)),
        n = counts$n, n_events = counts$n_events, kind = kind, backend = backend,
        ratio_type = ratio_type, aux_pars = aux_pars)
 }
@@ -58,7 +58,7 @@
 # by the tidier; covariate coefficients that model an ancillary parameter (named
 # like `shape(age)`) are not in this set and stay covariates.
 .sest_flexsurv_aux <- function(raw) {
-  p <- tryCatch(raw$dlist$pars, error = function(e) NULL)
+  p <- raw$dlist$pars
   if (is.character(p)) p else character(0)
 }
 
@@ -85,8 +85,9 @@
 
 # Extract n and event count from the Surv() response on the left of `formula`.
 .sest_counts <- function(formula, data) {
-  resp <- stats::model.response(
-    stats::model.frame(.sest_surv_formula(formula), data))
+  resp <- stats::model.response(.sest_backend(
+    stats::model.frame(.sest_surv_formula(formula), data),
+    "the model frame"))
   n <- nrow(data)
   n_events <- NA_integer_
   if (inherits(resp, "Surv")) {
@@ -105,6 +106,31 @@
   list(n = as.integer(n), n_events = n_events)
 }
 
+# The response of `formula` on `data`, checked before a backend runs: a Surv()
+# object with finite, non-negative times, at least one complete row and, for a
+# model that estimates coefficients, at least one event.
+.sest_check_response <- function(formula, data, kind) {
+  mf <- .sest_backend(
+    stats::model.frame(.sest_surv_formula(formula), data),
+    "the model frame")
+  y <- stats::model.response(mf)
+  if (!inherits(y, "Surv")) {
+    .sest_refuse("bad_response",
+                 "the response must be a survival::Surv() object.")
+  }
+  .sest_check_surv_times(y)
+  if (nrow(mf) == 0L) {
+    .sest_refuse("no_data", "`data` has no complete rows.")
+  }
+  m <- unclass(y)
+  if (is.null(attr(y, "states")) && !identical(kind, "nonparametric") &&
+      !any(m[, ncol(m)] != 0, na.rm = TRUE)) {
+    .sest_refuse("no_events", "the response has no events, so the model ",
+                 "has nothing to estimate from.")
+  }
+  invisible(TRUE)
+}
+
 # Parametric accelerated-failure-time families (flexsurv).
 .sest_make_flexsurv <- function(dist) {
   force(dist)
@@ -121,6 +147,7 @@
 # the spline scale: proportional hazards, proportional odds, or a normal (probit)
 # link.
 .sest_fit_spline <- function(formula, data, k = 2L, scale = "hazard", ...) {
+  scale <- .sest_match_arg(scale, c("hazard", "odds", "normal"), "scale")
   raw <- .sest_call_backend(quote(flexsurv::flexsurvspline), formula, data,
                                 k = k, scale = scale, ...)
   ratio <- switch(scale, hazard = "HR", odds = "OR", normal = "probit",
@@ -145,6 +172,10 @@
 # fit time so prediction on new data keeps the coding. `strata()`, `cluster()`
 # and `offset()` terms stay outside the penalty.
 .sest_fit_cox_ridge <- function(formula, data, theta = 1, ...) {
+  if (!is.numeric(theta) || length(theta) != 1L || !is.finite(theta) ||
+      theta <= 0) {
+    .sest_refuse("bad_argument", "`theta` must be a single positive number.")
+  }
   tt <- stats::terms(formula)
   labels <- attr(tt, "term.labels")
   special <- grepl("^(survival::)?(strata|cluster)\\(", labels)
@@ -208,8 +239,8 @@
       }
       f <- factor(as.character(x), levels = s$levels)
       if (anyNA(f[!is.na(x)])) {
-        stop("`", s$label, "` has a level not seen in the fitting data.",
-             call. = FALSE)
+        .sest_refuse("bad_argument", "`", s$label,
+                     "` has a level not seen in the fitting data.")
       }
       vapply(s$levels[-1L], function(l) as.numeric(f == l),
              numeric(length(x)))
@@ -253,9 +284,17 @@
 # builds the weighted risk set, then a weighted Cox fit gives the subdistribution
 # hazard ratios.
 .sest_fit_fine_gray <- function(formula, data, cause, ...) {
-  if (missing(cause)) {
-    stop("fine_gray needs `cause` -- the competing-event level of interest.",
-         call. = FALSE)
+  states <- attr(stats::model.response(
+    stats::model.frame(.sest_surv_formula(formula), data)), "states")
+  if (is.null(states)) {
+    .sest_refuse("bad_response", "fine_gray needs a multi-state ",
+                 "`Surv(time, event)` response with `event` a factor whose ",
+                 "first level is censoring.")
+  }
+  if (missing(cause) || !is.character(cause) || length(cause) != 1L ||
+      !cause %in% states) {
+    .sest_refuse("bad_argument", "fine_gray needs `cause`, one level of ",
+                 "the event: ", paste(states, collapse = ", "), ".")
   }
   if (any(c("weights", "id") %in% names(list(...)))) {
     .sest_refuse("not_supported", "fine_gray does not take `weights` or ",
@@ -311,7 +350,8 @@
   raw <- .sest_call_backend(quote(icenReg::ic_par), formula, data,
                                 model = model, dist = dist, ...)
   ratio <- switch(model, ph = "HR", po = "OR", aft = "TR", NA_character_)
-  aux <- tryCatch(names(raw$baseline), error = function(e) character(0))
   .sest_normalise(raw, "interval", "icenReg", formula, data,
-                  ratio_type = ratio, aux_pars = aux %||% character(0))
+                  ratio_type = ratio,
+                  aux_pars = names(raw$baseline) %||% character(0),
+                  loglik = raw$llk)
 }

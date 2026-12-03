@@ -13,8 +13,9 @@
 #' score with its index of prediction accuracy (calibration and accuracy against
 #' a covariate-free Kaplan-Meier reference).
 #'
-#' @param fit A [sest_fit] with a right-censored `survival::Surv(time, status)`
-#'   response.
+#' @param fit A [sest_fit] of kind `"parametric"`, `"spline"`, `"cure"`,
+#'   `"cox"` or `"nonparametric"` with a right-censored
+#'   `survival::Surv(time, status)` response. Other kinds are refused.
 #' @param data A data frame carrying the response and covariates to score on
 #'   (in-sample if it is the training data, out-of-sample otherwise).
 #' @param times Numeric horizons at which to score.
@@ -51,15 +52,21 @@
 #' @seealso [sest_curve()] for the predictions scored here.
 #' @export
 sest_score <- function(fit, data, times) {
+  .sest_check_fit(fit)
+  .sest_check_data(data)
+  .sest_check_times(times, "times", null_ok = FALSE)
   if (identical(fit@kind, "competing")) {
     .sest_refuse("not_supported", "competing-risk fits are not scored: the ",
                  "C-index and Brier score here assume a single event type.")
   }
-  resp <- stats::model.response(
-    stats::model.frame(.sest_surv_formula(fit@formula), data))
+  .sest_check_has_curve(fit)
+  resp <- stats::model.response(.sest_backend(
+    stats::model.frame(.sest_surv_formula(fit@formula), data),
+    "the model frame"))
   rc <- .sest_right_censored(resp)
 
-  surv_mat <- .sest_predict_matrix(fit, data, times)
+  surv_mat <- .sest_backend(.sest_predict_matrix(fit, data, times),
+                            fit@backend)
   brier <- .sest_brier(surv_mat, rc$time, rc$status, times)
 
   # Reference Brier: the covariate-free Kaplan-Meier survival for everyone.
@@ -76,10 +83,8 @@ sest_score <- function(fit, data, times) {
   cindex <- vapply(seq_along(times), function(k) {
     df <- data.frame(.time = rc$time, .status = rc$status,
                      marker = surv_mat[, k])
-    tryCatch(
-      survival::concordance(
-        survival::Surv(.time, .status) ~ marker, data = df)$concordance,
-      error = function(e) NA_real_)
+    survival::concordance(
+      survival::Surv(.time, .status) ~ marker, data = df)$concordance
   }, numeric(1))
 
   data.frame(time = times, cindex = cindex, brier = brier, ipa = ipa,
@@ -143,16 +148,17 @@ sest_score <- function(fit, data, times) {
 # Pull time and 0/1 status from a two-column right-censored Surv response.
 .sest_right_censored <- function(resp) {
   if (!inherits(resp, "Surv")) {
-    stop("scoring needs a `survival::Surv()` response.", call. = FALSE)
+    .sest_refuse("bad_response", "scoring needs a `survival::Surv()` ",
+                 "response.")
   }
   rm <- unclass(resp)
   if (ncol(rm) != 2L) {
-    stop(paste0("scoring supports a right-censored `Surv(time, status)` ",
-                "response only."), call. = FALSE)
+    .sest_refuse("bad_response", "scoring supports a right-censored ",
+                 "`Surv(time, status)` response only.")
   }
   status <- rm[, 2L]
   if (!is.numeric(status) || any(!status %in% c(0, 1), na.rm = TRUE)) {
-    stop("the status must be 0/1 (right-censored).", call. = FALSE)
+    .sest_refuse("bad_response", "the status must be 0/1 (right-censored).")
   }
   list(time = rm[, 1L], status = as.integer(status))
 }
