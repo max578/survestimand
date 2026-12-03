@@ -146,9 +146,9 @@ sest_occupation <- function(formula, data, arm, illness, death, times = NULL,
   if (identical(method, "aalen_johansen")) {
     rows <- lapply(lv, function(l) {
       d_local <- long[long$.arm == l, , drop = FALSE]
-      sf <- .sest_backend(survival::survfit(
-        survival::Surv(.tstart, .tstop, .event) ~ 1, data = d_local,
-        id = .id), "survival")
+      sf <- .sest_backend(do.call(survival::survfit, list(
+        formula = survival::Surv(.tstart, .tstop, .event) ~ 1, data = d_local,
+        id = quote(.id))), "survival")
       out <- .sest_occupation_values(sf, times, tau, states)
       out$arm <- l
       out
