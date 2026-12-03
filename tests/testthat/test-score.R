@@ -31,3 +31,12 @@ test_that("scoring rejects a multi-state (non-right-censored) response", {
                 cause = "pcm", warn_underpowered = FALSE)
   expect_error(survkit_score(fg, mg, times = 60), "right-censored")
 })
+
+test_that("scoring a fit with strata() needs survival only through the formula", {
+  vet <- survival::veteran
+  f <- survival::Surv(time, status) ~ trt + karno + strata(celltype)
+  fq <- survival::Surv(time, status) ~ trt + karno + survival::strata(celltype)
+  sc <- survkit_score(survkit(f, vet, method = "cox"), vet, times = c(50, 100))
+  ref <- survkit_score(survkit(fq, vet, method = "cox"), vet, times = c(50, 100))
+  expect_equal(sc, ref)
+})

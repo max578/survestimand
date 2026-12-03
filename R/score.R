@@ -51,7 +51,8 @@
 #' @seealso [survkit_curve()] for the predictions scored here.
 #' @export
 survkit_score <- function(fit, data, times) {
-  resp <- stats::model.response(stats::model.frame(fit@formula, data))
+  resp <- stats::model.response(
+    stats::model.frame(.survkit_surv_formula(fit@formula), data))
   rc <- .survkit_right_censored(resp)
 
   surv_mat <- .survkit_predict_matrix(fit, data, times)
