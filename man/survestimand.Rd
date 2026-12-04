@@ -7,7 +7,7 @@
 survestimand(
   formula,
   data,
-  method = "weibull",
+  method = "cox",
   ...,
   check_power = TRUE,
   warn_underpowered = TRUE,
@@ -19,7 +19,7 @@ survestimand(
 
 \item{data}{A data frame.}
 
-\item{method}{Character registry key (default \code{"weibull"}); see
+\item{method}{Character registry key (default \code{"cox"}); see
 \code{\link[=sest_methods]{sest_methods()}}.}
 
 \item{...}{Passed to the backend estimator. \code{weights}, \code{id}, \code{cluster},
@@ -56,12 +56,14 @@ The left-hand side of \code{formula} is a \code{survival::Surv()} response. Extr
 arguments in \code{...} pass to the backend estimator.
 }
 \examples{
-\dontshow{if (requireNamespace("flexsurv", quietly = TRUE)) withAutoprint(\{ # examplesIf}
-df <- survival::lung
-fit <- survestimand(survival::Surv(time, status) ~ age + sex, df, method = "weibull")
+fit <- survestimand(survival::Surv(time, status) ~ age + sex, survival::lung)
 fit
 coef(fit)
-\dontshow{\}) # examplesIf}
+if (requireNamespace("flexsurv", quietly = TRUE)) {
+  survestimand(survival::Surv(time, status) ~ age + sex, survival::lung,
+               method = "weibull")
+}
+
 }
 \seealso{
 \code{\link[=sest_methods]{sest_methods()}} for the registry, \code{\link[=sest_power]{sest_power()}} for the gate.

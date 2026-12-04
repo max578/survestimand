@@ -5,6 +5,15 @@ below keep the old names.
 
 ## Breaking changes
 
+* The default `method` of `survestimand()` is `"cox"`, which needs only
+  survival. It was `"weibull"`, which needs the suggested flexsurv.
+
+  ```r
+  # before: a Weibull fit, or an error without flexsurv
+  survestimand(Surv(time, status) ~ age, lung)
+  # now: a Cox fit; ask for Weibull by name
+  survestimand(Surv(time, status) ~ age, lung, method = "weibull")
+  ```
 * The package is renamed from survkit to survestimand. `survkit()` is now
   `survestimand()`, and every other `survkit_*` function is now `sest_*`
   (for example `sest_contrast()`, `sest_rmst()`), as are

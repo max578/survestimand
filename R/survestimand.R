@@ -13,7 +13,7 @@
 #'
 #' @param formula A model formula, e.g. `survival::Surv(time, status) ~ x`.
 #' @param data A data frame.
-#' @param method Character registry key (default `"weibull"`); see
+#' @param method Character registry key (default `"cox"`); see
 #'   [sest_methods()].
 #' @param ... Passed to the backend estimator. `weights`, `id`, `cluster`,
 #'   `istate` and `subset` are read as the backend reads them: a bare name or
@@ -34,16 +34,19 @@
 #' @return A [sest_fit] object, or a [sest_refusal()] when
 #'   `on_underpowered = "abstain"` and the power gate is not satisfied.
 #'
-#' @examplesIf requireNamespace("flexsurv", quietly = TRUE)
-#' df <- survival::lung
-#' fit <- survestimand(survival::Surv(time, status) ~ age + sex, df, method = "weibull")
+#' @examples
+#' fit <- survestimand(survival::Surv(time, status) ~ age + sex, survival::lung)
 #' fit
 #' coef(fit)
+#' if (requireNamespace("flexsurv", quietly = TRUE)) {
+#'   survestimand(survival::Surv(time, status) ~ age + sex, survival::lung,
+#'                method = "weibull")
+#' }
 #'
 #' @family model-fitting
 #' @seealso [sest_methods()] for the registry, [sest_power()] for the gate.
 #' @export
-survestimand <- function(formula, data, method = "weibull", ...,
+survestimand <- function(formula, data, method = "cox", ...,
                          check_power = TRUE, warn_underpowered = TRUE,
                          on_underpowered = c("warn", "abstain")) {
   .sest_check_formula(formula)

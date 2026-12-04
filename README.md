@@ -31,8 +31,8 @@ pak::pak("max578/survestimand")
 ```
 
 survestimand needs only survival and S7. flexsurv, flexsurvcure, coxme and
-icenReg are optional, but the default method, `weibull`, and every other
-parametric, spline and cure method need flexsurv. A method that needs a
+icenReg are optional: the parametric, spline and cure methods need flexsurv,
+and the default method, `cox`, needs only survival. A method that needs a
 missing package stops with an error naming the package to install.
 
 ## Example
