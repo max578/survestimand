@@ -4,7 +4,7 @@
 \alias{sest_rmst}
 \title{Compute the restricted mean survival time}
 \usage{
-sest_rmst(fit, tau, newdata = NULL, seed = 1L)
+sest_rmst(fit, tau, newdata = NULL, seed = 1L, conf_level = 0.95)
 }
 \arguments{
 \item{fit}{A \link{sest_fit} of kind \code{"parametric"}, \code{"spline"}, \code{"cure"},
@@ -23,10 +23,16 @@ columns. Give \code{newdata} for a profile that exists.}
 
 \item{seed}{Integer seed for the simulated interval of parametric, spline
 and cure fits. The caller's random-number state is restored.}
+
+\item{conf_level}{Confidence level of the interval.}
 }
 \value{
-A data frame with \code{tau}, \code{group} (or \code{profile}), \code{rmst}, \code{se},
-\code{conf_low} and \code{conf_high}.
+A data frame with \code{tau}, \code{profile} (the row of \code{newdata}, or the
+group of a Kaplan-Meier fit), \code{group} (the group label of a Kaplan-Meier
+fit with groups, otherwise \code{NA}), \code{rmst}, \code{se}, \code{conf_low} and
+\code{conf_high}. The interval of a parametric, spline or cure fit is the
+percentile interval of the simulated restricted means; that of a Cox or
+Kaplan-Meier fit is the normal interval from the standard error.
 }
 \description{
 The restricted mean survival time (RMST) to a horizon \code{tau}: the area under

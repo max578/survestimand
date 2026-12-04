@@ -95,6 +95,10 @@ below keep the old names.
   first; unsorted cuts ended in a base R error.
 * The help of `sest_curve()` and `sest_rmst()` says what the default
   profile is: the covariate means, which for a 1/2 arm is 1.5.
+* `sest_rmst()` gains `conf_level` and returns the same columns for every
+  kind of fit: `profile` (the row of `newdata`, or the group) and `group`
+  (the group label of a Kaplan-Meier fit, otherwise `NA`). It returned
+  `group` or `profile` depending on the fit and always a 95 % interval.
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.

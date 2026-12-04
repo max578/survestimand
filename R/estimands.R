@@ -90,9 +90,14 @@ sest_cuminc <- function(formula, data, ...) {
 #'   columns. Give `newdata` for a profile that exists.
 #' @param seed Integer seed for the simulated interval of parametric, spline
 #'   and cure fits. The caller's random-number state is restored.
+#' @param conf_level Confidence level of the interval.
 #'
-#' @returns A data frame with `tau`, `group` (or `profile`), `rmst`, `se`,
-#'   `conf_low` and `conf_high`.
+#' @returns A data frame with `tau`, `profile` (the row of `newdata`, or the
+#'   group of a Kaplan-Meier fit), `group` (the group label of a Kaplan-Meier
+#'   fit with groups, otherwise `NA`), `rmst`, `se`, `conf_low` and
+#'   `conf_high`. The interval of a parametric, spline or cure fit is the
+#'   percentile interval of the simulated restricted means; that of a Cox or
+#'   Kaplan-Meier fit is the normal interval from the standard error.
 #'
 #' @details
 #' \deqn{RMST(\tau) = \int_0^{\tau} S(t)\,dt}
@@ -107,9 +112,11 @@ sest_cuminc <- function(formula, data, ...) {
 #' @family model-fitting
 #' @seealso [sest_curve()] for the curve the mean integrates.
 #' @export
-sest_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
+sest_rmst <- function(fit, tau, newdata = NULL, seed = 1L,
+                      conf_level = 0.95) {
   .sest_check_fit(fit)
   .sest_check_time(tau, "tau")
+  .sest_check_conf_level(conf_level)
   engine <- .sest_check_has_curve(fit)
   .sest_check_seed(seed)
   if (identical(engine, "cox") &&
@@ -135,11 +142,11 @@ sest_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
     s <- .sest_backend(
       .sest_with_seed(seed, summary(
         fit@fit, type = "rmst", t = tau, newdata = newdata,
-        ci = TRUE, se = TRUE, tidy = TRUE)),
+        ci = TRUE, se = TRUE, cl = conf_level, tidy = TRUE)),
       fit@backend)
     return(data.frame(
-      tau = tau, profile = seq_len(nrow(s)), rmst = s$est,
-      se = s$se, conf_low = s$lcl, conf_high = s$ucl,
+      tau = tau, profile = seq_len(nrow(s)), group = NA_character_,
+      rmst = s$est, se = s$se, conf_low = s$lcl, conf_high = s$ucl,
       stringsAsFactors = FALSE))
   }
 
@@ -149,7 +156,12 @@ sest_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
   } else {
     .sest_backend(.sest_survfit(fit@fit, newdata), fit@backend)
   }
-  .sest_backend(.sest_rmst_from_survfit(sf, tau), "survival")
+  out <- .sest_backend(.sest_rmst_from_survfit(sf, tau, conf_level),
+                       "survival")
+  if (!identical(engine, "km") || is.null(sf$strata)) {
+    out$group <- NA_character_
+  }
+  out
 }
 
 # The last observed time of the data a fit was made on; for a Kaplan-Meier
@@ -169,7 +181,7 @@ sest_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
 
 # Restricted mean and its standard error from a survfit, read off the survival
 # package's own `rmean` table so the number matches the reference implementation.
-.sest_rmst_from_survfit <- function(sf, tau) {
+.sest_rmst_from_survfit <- function(sf, tau, conf_level = 0.95) {
   tab <- summary(sf, rmean = tau)$table
   if (is.null(dim(tab))) {
     tab <- matrix(tab, nrow = 1L, dimnames = list("all", names(tab)))
@@ -179,9 +191,10 @@ sest_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
   i_se <- which(grepl("rmean", cn) & grepl("se", cn))
   rmean <- as.numeric(tab[, i_rm])
   se <- if (length(i_se) > 0L) as.numeric(tab[, i_se]) else rep(NA_real_, length(rmean))
-  z <- stats::qnorm(0.975)
+  z <- stats::qnorm(1 - (1 - conf_level) / 2)
   data.frame(
-    tau = tau, group = rownames(tab), rmst = rmean, se = se,
+    tau = tau, profile = seq_along(rmean), group = rownames(tab),
+    rmst = rmean, se = se,
     conf_low = rmean - z * se, conf_high = rmean + z * se,
     stringsAsFactors = FALSE)
 }

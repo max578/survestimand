@@ -139,3 +139,31 @@ test_that("sest_rmst refuses a horizon past follow-up and a (start, stop] Cox fi
   expect_error(sest_rmst(w, tau = 5000),
                class = "sest_refusal_horizon_beyond_data")
 })
+
+test_that("sest_rmst returns one shape for every kind and honours conf_level", {
+  v <- survival::veteran
+  cols <- c("tau", "profile", "group", "rmst", "se", "conf_low", "conf_high")
+  km <- sest_rmst(survestimand(survival::Surv(time, status) ~ trt, v,
+                               method = "km"), tau = 300, conf_level = 0.9)
+  expect_named(km, cols)
+  expect_identical(km$group, c("trt=1", "trt=2"))
+  expect_identical(km$profile, 1:2)
+  # Oracle: survival's own restricted mean and its standard error.
+  tab <- summary(survival::survfit(survival::Surv(time, status) ~ trt, v),
+                 rmean = 300)$table
+  expect_equal(km$rmst, unname(tab[, "rmean"]))
+  expect_equal(km$conf_high - km$rmst,
+               unname(tab[, "se(rmean)"]) * stats::qnorm(0.95))
+  cx <- sest_rmst(survestimand(survival::Surv(time, status) ~ trt + karno, v,
+                               method = "cox"), tau = 300, newdata = v[1:2, ])
+  expect_named(cx, cols)
+  expect_identical(cx$profile, 1:2)
+  expect_true(all(is.na(cx$group)))
+  skip_if_not_installed("flexsurv")
+  w <- survestimand(survival::Surv(time, status) ~ trt + karno, v,
+                    method = "weibull")
+  a <- sest_rmst(w, tau = 300, newdata = v[1:2, ], conf_level = 0.8)
+  b <- sest_rmst(w, tau = 300, newdata = v[1:2, ])
+  expect_named(a, cols)
+  expect_true(all(a$conf_high - a$conf_low < b$conf_high - b$conf_low))
+})
