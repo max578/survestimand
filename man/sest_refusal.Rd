@@ -11,7 +11,7 @@ sest_refusal(power)
 \code{underpowered}.}
 }
 \value{
-A classed list with class \code{c("sest_refusal", "orchestra_refusal", "error", "condition")} and elements \code{reason}, \code{n}, \code{n_events},
+A classed list with class \code{c("sest_refusal_underpowered", "sest_refusal", "orchestra_refusal", "error", "condition")} and elements \code{reason}, \code{n}, \code{n_events},
 \code{n_predictors}, \code{events_per_variable}, \code{min_epv}, \code{underpowered}
 (always \code{TRUE}), \code{message}.
 }

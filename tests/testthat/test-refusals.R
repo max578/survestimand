@@ -177,3 +177,15 @@ test_that("an interval-censored fit records its log-likelihood", {
   ic <- sest_ic(fit)
   expect_equal(ic$aic, -2 * raw$llk + 2 * length(stats::coef(raw)))
 })
+
+test_that("exact ties in the PH check and the power-gate refusal carry their classes", {
+  cx <- survestimand(survival::Surv(time, status) ~ trt + karno,
+                     survival::veteran, method = "cox", ties = "exact")
+  refused(sest_ph_check(cx), "not_supported")
+  df <- data.frame(time = c(1:20), status = rep(c(1, 0, 0, 0), 5),
+                   x1 = seq(0, 1, length.out = 20), x2 = rep(0:1, 10))
+  r <- survestimand(survival::Surv(time, status) ~ x1 + x2, df,
+                    method = "cox", on_underpowered = "abstain")
+  expect_s3_class(r, "sest_refusal_underpowered")
+  expect_s3_class(r, "sest_refusal")
+})

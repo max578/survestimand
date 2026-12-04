@@ -21,7 +21,8 @@
 #' every risk set lies inside one window, these fits equal the
 #' window-by-covariate interaction model with a common baseline.
 #'
-#' Stratified, counting-process, weighted and penalised fits are refused.
+#' Stratified, counting-process, weighted and penalised fits, and fits with
+#' `ties = "exact"`, are refused.
 #'
 #' @param fit A [sest_fit] of kind `"cox"` from `method = "cox"`.
 #' @param transform Time transform for the test: `"km"` (default),
@@ -117,6 +118,10 @@ sest_ph_check <- function(fit, transform = c("km", "identity", "log", "rank"),
   }
   if (length(attr(stats::terms(raw), "specials")$strata) > 0L) {
     .sest_refuse("not_supported", "stratified Cox fits are not supported.")
+  }
+  if (identical(raw$method, "exact")) {
+    .sest_refuse("not_supported", "the test handles Efron or Breslow ties; ",
+                 "refit with `ties = \"efron\"` or `\"breslow\"`.")
   }
   if (is.null(raw$y) || ncol(raw$y) != 2L) {
     .sest_refuse("not_supported",

@@ -76,6 +76,10 @@ below keep the old names.
 * `sest_rmst()` refuses a `tau` past the last observed time
   (`sest_refusal_horizon_beyond_data`) and a Cox fit with a `(start, stop]`
   response. It extended the last value of the curve past follow-up.
+* `sest_ph_check()` refuses a fit with `ties = "exact"` with
+  `sest_refusal_not_supported`; it stopped with an untyped error. The
+  power-gate refusal carries the class `sest_refusal_underpowered`, like
+  every other refusal.
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.

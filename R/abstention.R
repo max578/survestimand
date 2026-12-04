@@ -118,8 +118,8 @@ sest_power <- function(formula, data, min_epv = 10, cause = NULL) {
 #' @param power A power-gate result from [sest_power()], already flagged
 #'   `underpowered`.
 #'
-#' @return A classed list with class `c("sest_refusal", "orchestra_refusal",
-#'   "error", "condition")` and elements `reason`, `n`, `n_events`,
+#' @return A classed list with class `c("sest_refusal_underpowered",
+#'   "sest_refusal", "orchestra_refusal", "error", "condition")` and elements `reason`, `n`, `n_events`,
 #'   `n_predictors`, `events_per_variable`, `min_epv`, `underpowered`
 #'   (always `TRUE`), `message`.
 #'
@@ -178,7 +178,8 @@ sest_refusal <- function(power) {
       events_per_variable = power$events_per_variable,
       min_epv = power$min_epv, underpowered = TRUE,
       message = power$advice),
-    class = c("sest_refusal", "orchestra_refusal", "error", "condition"))
+    class = c("sest_refusal_underpowered", "sest_refusal", "orchestra_refusal",
+              "error", "condition"))
 }
 
 #' Is an object a survestimand power-gate refusal?
