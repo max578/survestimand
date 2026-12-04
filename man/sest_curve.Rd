@@ -26,8 +26,11 @@ grid from the backend.}
 parametric, spline or cure fit.}
 }
 \value{
-A data frame with \code{time}, \code{value} (named for \code{type} when returned by
-the backend) and a \code{profile} index.
+A data frame with \code{time} (or \code{quantile}), \code{value} and \code{profile},
+the row of \code{newdata} the curve is for. For a fit with groups (a
+Kaplan-Meier fit by a variable, or a stratified Cox fit) a \code{group} column
+gives each curve's group, and a Kaplan-Meier \code{profile} numbers the
+groups.
 }
 \description{
 Backend-aware predictions over a time grid for one or more covariate

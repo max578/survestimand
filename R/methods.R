@@ -151,8 +151,11 @@ sest_tidy <- function(fit, conf_level = 0.95) {
 #'   `"hazard"`, `"cumhaz"` or `"quantile"`. `"hazard"` and `"quantile"` need a
 #'   parametric, spline or cure fit.
 #'
-#' @returns A data frame with `time`, `value` (named for `type` when returned by
-#'   the backend) and a `profile` index.
+#' @returns A data frame with `time` (or `quantile`), `value` and `profile`,
+#'   the row of `newdata` the curve is for. For a fit with groups (a
+#'   Kaplan-Meier fit by a variable, or a stratified Cox fit) a `group` column
+#'   gives each curve's group, and a Kaplan-Meier `profile` numbers the
+#'   groups.
 #' @examplesIf requireNamespace("flexsurv", quietly = TRUE)
 #' fit <- survestimand(survival::Surv(time, status) ~ age, survival::lung, method = "weibull")
 #' head(sest_curve(fit, times = c(100, 300, 500)))
@@ -181,14 +184,19 @@ sest_curve <- function(fit, newdata = NULL, times = NULL,
 
   # Parametric / spline / cure: the backend's own distribution function.
   if (model_based && requireNamespace("flexsurv", quietly = TRUE)) {
-    s <- .sest_backend(
+    curves <- .sest_backend(
       summary(fit@fit, newdata = newdata, t = times, type = type,
-              tidy = TRUE, ci = FALSE),
+              ci = FALSE),
       fit@backend)
+    s <- do.call(rbind, Map(function(d, j) {
+      d$profile <- j
+      d
+    }, unname(curves), seq_along(curves)))
     names(s)[names(s) == "est"] <- "value"
-    s$profile <- if ("strata" %in% names(s)) s$strata else 1L
     keep <- intersect(c("time", "quantile", "value", "profile"), names(s))
-    return(s[, keep, drop = FALSE])
+    s <- s[, keep, drop = FALSE]
+    rownames(s) <- NULL
+    return(s)
   }
 
   # Cox: survfit on the raw fit.
@@ -205,12 +213,15 @@ sest_curve <- function(fit, newdata = NULL, times = NULL,
   } else {
     ss$surv
   }
-  if (is.null(dim(mat))) {
-    return(data.frame(time = ss$time, value = as.numeric(mat), profile = 1L,
-                      stringsAsFactors = FALSE))
-  }
-  do.call(rbind, lapply(seq_len(ncol(mat)), function(j) {
+  mat <- matrix(mat, nrow = length(ss$time))
+  out <- do.call(rbind, lapply(seq_len(ncol(mat)), function(j) {
     data.frame(time = ss$time, value = mat[, j], profile = j,
                stringsAsFactors = FALSE)
   }))
+  # Curves of a stratified survfit are stacked; label each with its group.
+  if (!is.null(ss$strata)) {
+    out$group <- rep(as.character(ss$strata), ncol(mat))
+    if (ncol(mat) == 1L) out$profile <- as.integer(ss$strata)
+  }
+  out
 }

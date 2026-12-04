@@ -37,6 +37,10 @@ below keep the old names.
   censoring at a tied time and weights a death by the censoring survival just
   before it, so the Brier score and IPA equal those of riskRegression. They
   differed in the fourth decimal place on data with tied times.
+* `sest_curve()` numbers the curves of a parametric, spline or cure fit by
+  the row of `newdata` they are for, and labels the curves of a Kaplan-Meier
+  fit by a variable with a `group` column. Every curve was labelled
+  `profile = 1`.
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.

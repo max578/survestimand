@@ -85,3 +85,26 @@ test_that("Cox survival curves carry one column per covariate profile", {
                   times = c(200, 400))
   expect_setequal(unique(s$profile), c(1L, 2L))
 })
+
+test_that("sest_curve labels each newdata row of a parametric fit as its own profile", {
+  skip_if_not_installed("flexsurv")
+  df <- .fx_lung()
+  w <- survestimand(survival::Surv(time, status) ~ age, df, method = "weibull",
+                    warn_underpowered = FALSE)
+  nd <- data.frame(age = c(50, 70))
+  s <- sest_curve(w, newdata = nd, times = c(100, 300))
+  expect_equal(s$profile, c(1L, 1L, 2L, 2L))
+  one <- sest_curve(w, newdata = nd[2L, , drop = FALSE], times = c(100, 300))
+  expect_equal(s$value[s$profile == 2L], one$value)
+})
+
+test_that("sest_curve on a grouped Kaplan-Meier fit labels each group's curve", {
+  v <- survival::veteran
+  km <- survestimand(survival::Surv(time, status) ~ trt, v, method = "km")
+  s <- sest_curve(km, times = c(30, 100))
+  ref <- summary(survival::survfit(survival::Surv(time, status) ~ trt, v),
+                 times = c(30, 100))
+  expect_equal(s$profile, c(1L, 1L, 2L, 2L))
+  expect_equal(s$group, c("trt=1", "trt=1", "trt=2", "trt=2"))
+  expect_equal(s$value, ref$surv)
+})
