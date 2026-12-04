@@ -53,9 +53,11 @@ test_that("unit weights give the unweighted standardised contrast", {
                     weights = one)
   b <- survestimand(survival::Surv(time, status) ~ trt + karno, v,
                     method = "cox")
-  expect_identical(
+  # Equal to rounding: the weighted path sums in a different order.
+  expect_equal(
     sest_contrast(a, v, arm = "trt", tau = 300, interval = "none")$arms,
-    sest_contrast(b, v, arm = "trt", tau = 300, interval = "none")$arms)
+    sest_contrast(b, v, arm = "trt", tau = 300, interval = "none")$arms,
+    tolerance = 1e-12)
 })
 
 test_that("frequency-weighted cure standardisation equals the expanded data", {
