@@ -94,7 +94,8 @@
 sest_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
                           reference = NULL, interval = NULL, n_boot = 200L,
                           seed = 1L, conf_level = 0.95) {
-  kinds <- c("cox", "parametric", "spline", "cure", "nonparametric")
+  kinds <- setdiff(.sest_kinds, c("frailty", "competing", "recurrent",
+                                 "interval"))
   if (!S7::S7_inherits(fit, sest_fit) || !fit@kind %in% kinds) {
     .sest_refuse("not_supported", "`fit` must be a sest_fit of kind ",
                  paste(kinds, collapse = ", "), ".")
