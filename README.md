@@ -134,6 +134,13 @@ Royston-Parmar splines; mixture cure; shared frailty; Fine-Gray and
 cause-specific hazards for competing risks; Andersen-Gill for recurrent
 events; and interval-censored regression.
 
+## Stability
+
+survestimand is experimental and its interface may change before version
+1.0.0. Every change that breaks existing code is listed in
+[NEWS.md](NEWS.md) under a "Breaking changes" heading for the version that
+makes it.
+
 ## Related packages
 
 - [survival](https://CRAN.R-project.org/package=survival) provides
