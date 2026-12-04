@@ -25,7 +25,8 @@
 #' arm as a main effect only, the contrast is the arm coefficient. Under
 #' randomisation it estimates the marginal difference in the chosen quantity
 #' even if the covariate part of the linear model is wrong, provided censoring
-#' does not depend on the covariates.
+#' depends neither on the covariates nor on the arm: the pseudo-observations
+#' come from one Kaplan-Meier (or Aalen-Johansen) fit of the pooled sample.
 #'
 #' @param formula `survival::Surv(time, status) ~ arm + covariates` (or a
 #'   multi-state `Surv(time, event)` for `"cif"` and `"time_lost"`).

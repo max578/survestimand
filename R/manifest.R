@@ -1,19 +1,13 @@
 # -- Ensemble-manifest emission -----------------------------------------------
-# Orchestra composition without coupling. A fitted model is turned into a draw
-# ensemble (a Gaussian approximation of the sampling distribution of the
-# coefficients), shaped like the `pesto_ensemble_manifest` contract (C2) so the
-# composition layer can wrap it without survestimand importing any sibling. The
-# emission is self-contained: it produces a `sest_manifest` that carries the
-# manifest fields, and stays available with no orchestra package installed.
+# A fitted model as a draw ensemble: coefficients drawn from their Gaussian
+# sampling approximation, and survival per draw where the backend allows it.
 
 #' Emit an ensemble manifest from a fitted model
 #'
-#' Produce a draw ensemble for orchestra composition. Coefficients are drawn from
-#' their Gaussian sampling approximation (mean = estimate, covariance = `vcov`;
-#' a fit without a finite covariance matrix is refused),
-#' and the result is shaped to the ensemble-manifest contract (a parameter draw
-#' frame with provenance) so a `pesto_ensemble_manifest`-compatible adapter can
-#' consume it.
+#' Draw the coefficients of a fit from their Gaussian sampling approximation
+#' (mean = estimate, covariance = `vcov`; a fit without a finite covariance
+#' matrix is refused) and return them, with provenance, as a
+#' [sest_manifest].
 #'
 #' When `times` and a single-profile `newdata` are given and the fit is
 #' parametric, spline or cure, the `outputs` slot carries a genuine per-draw

@@ -1,9 +1,6 @@
-# -- Decision-relevant estimands ----------------------------------------------
-# Two summaries that live above any single fit: the non-parametric cumulative
-# incidence of competing events (the Aalen-Johansen estimator, via a multi-state
-# survfit), and the restricted mean survival time (the area under the survival
-# curve to a horizon). Both are the quantities a decision actually turns on, and
-# both read straight off the established survival machinery.
+# -- Cumulative incidence and restricted mean ----------------------------------
+# The Aalen-Johansen cumulative incidence of competing events, from a
+# multi-state survfit, and the restricted mean survival time of a fit.
 
 #' Compute cumulative incidence for competing risks
 #'
@@ -70,8 +67,8 @@ sest_cuminc <- function(formula, data, ...) {
 #' Compute the restricted mean survival time
 #'
 #' The restricted mean survival time (RMST) to a horizon `tau`: the area under
-#' the survival curve on `[0, tau]`, a decision-relevant summary that stays
-#' defined when the median is not reached. Parametric, spline and cure fits use
+#' the survival curve on `[0, tau]`, which is defined when the median is not
+#' reached. Parametric, spline and cure fits use
 #' flexsurv's RMST; its standard error and interval come from 1000 draws of the
 #' parameters from their asymptotic normal distribution, seeded by `seed`.
 #' Cox-family and non-parametric fits use the area under `survival::survfit()`

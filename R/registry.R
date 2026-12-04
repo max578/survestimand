@@ -1,8 +1,7 @@
 # -- Method registry ----------------------------------------------------------
-# The extension point. Every estimator is a registry entry; `survestimand()` is a thin
-# dispatcher over it. Adding a method -- a new family, a new backend, a bespoke
-# engine -- is one `sest_register()` call and needs no change to the public
-# API. This is what keeps the toolkit small at the core and open at the edges.
+# The table of estimators survestimand() dispatches to: sest_register() adds
+# one, sest_methods() lists them, and the built-in methods are registered at
+# load.
 
 .sest_registry <- new.env(parent = emptyenv())
 
@@ -119,7 +118,7 @@ sest_methods <- function() {
     sest_register(nm, "parametric", "flexsurv",
       fit = .sest_make_flexsurv(parametric[[nm]]),
       note = sprintf("parametric %s, flexsurvreg(dist = '%s')",
-                     if (.sest_aft_ratio_type(parametric[[nm]]) == "HR") "PH" else "AFT",
+                     if (identical(.sest_aft_ratio_type(parametric[[nm]]), "HR")) "PH" else "AFT",
                      parametric[[nm]]))
   }
   sest_register("spline", "spline", "flexsurv",

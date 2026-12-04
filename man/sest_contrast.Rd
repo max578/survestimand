@@ -83,9 +83,9 @@ side must be the arm or \code{1}; a fit that also splits by another variable,
 a \code{strata()} term included, is refused.
 
 \strong{Intervals.} \code{"delta"} (Kaplan-Meier only) treats the arms as independent
-samples and adds the variances. It treats weights as counts, so with
-non-integer weights it is refused and the default is \code{"bootstrap"}, the
-boundary at which \code{\link[survival:survfit]{survival::survfit()}} moves to a robust variance.
+samples and adds the variances. It treats weights as counts, so it is
+refused with non-integer weights, where \code{\link[survival:survfit]{survival::survfit()}} also moves to
+a robust variance; the default is then \code{"bootstrap"}.
 \code{"bootstrap"} resamples rows (with their weights) within arm,
 or, for a fit made with \code{id}, whole subjects: within arm when the arm is
 constant within each subject, across arms otherwise. It

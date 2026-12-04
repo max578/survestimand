@@ -30,12 +30,10 @@ caller's random-number state is restored.}
 A \link{sest_manifest} object.
 }
 \description{
-Produce a draw ensemble for orchestra composition. Coefficients are drawn from
-their Gaussian sampling approximation (mean = estimate, covariance = \code{vcov};
-a fit without a finite covariance matrix is refused),
-and the result is shaped to the ensemble-manifest contract (a parameter draw
-frame with provenance) so a \code{pesto_ensemble_manifest}-compatible adapter can
-consume it.
+Draw the coefficients of a fit from their Gaussian sampling approximation
+(mean = estimate, covariance = \code{vcov}; a fit without a finite covariance
+matrix is refused) and return them, with provenance, as a
+\link{sest_manifest}.
 }
 \details{
 When \code{times} and a single-profile \code{newdata} are given and the fit is

@@ -74,6 +74,10 @@ below keep the old names.
 * `sest_tidy()` reports a ratio only for hazard, time and odds ratios. It
   exponentiated probit-scale spline coefficients and the coefficients of a
   fit that declared no ratio type (an intercept of 1261 read as a ratio).
+* `sest_tidy()` reports no ratio for `method = "gamma"`. flexsurv puts its
+  covariates on the rate, so exp(coefficient) is the inverse of a time
+  ratio; it was labelled a time ratio (`lung`, sex: 0.65 for a time ratio of
+  about 1.54).
 * `as_sest_manifest()` draws the coefficients from their covariance with
   base R, and refuses a fit without a finite covariance matrix
   (`sest_refusal_no_covariance`). Without MASS it drew independent normals

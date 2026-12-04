@@ -30,10 +30,9 @@ sest_manifest(
 A \code{sest_manifest} S7 object.
 }
 \description{
-A self-contained, manifest-compatible emission for orchestra composition: a
-draw ensemble of parameters and predicted survival, with provenance. Produced
-by \code{\link[=as_sest_manifest]{as_sest_manifest()}}; convertible to a \code{pesto_ensemble_manifest} when
-that contract is available (see the manifest emitter).
+A draw ensemble of parameters and predicted survival, with provenance,
+produced by \code{\link[=as_sest_manifest]{as_sest_manifest()}}. With 'orchestraManifest' installed it
+converts to an \code{orchestraManifest::orchestra_manifest}.
 }
 \examples{
 \dontshow{if (requireNamespace("flexsurv", quietly = TRUE)) withAutoprint(\{ # examplesIf}

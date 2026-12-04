@@ -32,9 +32,9 @@
 #' a `strata()` term included, is refused.
 #'
 #' **Intervals.** `"delta"` (Kaplan-Meier only) treats the arms as independent
-#' samples and adds the variances. It treats weights as counts, so with
-#' non-integer weights it is refused and the default is `"bootstrap"`, the
-#' boundary at which [survival::survfit()] moves to a robust variance.
+#' samples and adds the variances. It treats weights as counts, so it is
+#' refused with non-integer weights, where [survival::survfit()] also moves to
+#' a robust variance; the default is then `"bootstrap"`.
 #' `"bootstrap"` resamples rows (with their weights) within arm,
 #' or, for a fit made with `id`, whole subjects: within arm when the arm is
 #' constant within each subject, across arms otherwise. It

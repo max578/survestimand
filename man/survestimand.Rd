@@ -33,12 +33,10 @@ to \code{data} before the power gate, so the counts describe the rows fitted.
 \item{warn_underpowered}{Logical; warn when the gate flags the model
 under-powered (default \code{TRUE}). Ignored when \code{on_underpowered = "abstain"}.}
 
-\item{on_underpowered}{One of \code{"warn"} (default) or \code{"abstain"}. \code{"warn"}
-preserves the historical behaviour: the model is fitted regardless, with
-a warning when \code{warn_underpowered} is \code{TRUE}. \code{"abstain"} declines to
-fit at all when the gate flags the model under-powered, returning a
-\code{\link[=sest_refusal]{sest_refusal()}} instead -- the typed token an orchestra-level caller
-can recognise via \code{is_orchestra_decline()}.}
+\item{on_underpowered}{One of \code{"warn"} (default) or \code{"abstain"}. With
+\code{"warn"} the model is fitted, with a warning when \code{warn_underpowered} is
+\code{TRUE}. With \code{"abstain"} a model the gate flags under-powered is not
+fitted, and a \code{\link[=sest_refusal]{sest_refusal()}} is returned instead.}
 }
 \value{
 A \link{sest_fit} object, or a \code{\link[=sest_refusal]{sest_refusal()}} when

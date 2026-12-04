@@ -36,8 +36,8 @@ Kaplan-Meier fit is the normal interval from the standard error.
 }
 \description{
 The restricted mean survival time (RMST) to a horizon \code{tau}: the area under
-the survival curve on \verb{[0, tau]}, a decision-relevant summary that stays
-defined when the median is not reached. Parametric, spline and cure fits use
+the survival curve on \verb{[0, tau]}, which is defined when the median is not
+reached. Parametric, spline and cure fits use
 flexsurv's RMST; its standard error and interval come from 1000 draws of the
 parameters from their asymptotic normal distribution, seeded by \code{seed}.
 Cox-family and non-parametric fits use the area under \code{survival::survfit()}

@@ -23,10 +23,13 @@ A list: \code{n}, \code{n_events}, \code{n_predictors}, \code{events_per_variabl
 \code{"unknown"}) and \code{advice}.
 }
 \description{
-Assess whether a survival model is identifiable from the available events.
-Returns the event count, the predictor count, the events-per-variable ratio
-and a verdict. \code{\link[=survestimand]{survestimand()}} attaches this to every fit and warns when a
-model is under-powered.
+Count the events per estimated parameter of a survival model and compare
+the count with a floor. The floor of 10 is a heuristic from simulations of
+the Cox model (Peduzzi et al. 1995), not a guarantee: below it the
+coefficients were biased and their standard errors inaccurate in those
+simulations.
+\code{\link[=survestimand]{survestimand()}} attaches the result to every fit and warns when a model
+falls below the floor.
 }
 \details{
 The event count comes from the last column of the \code{survival::Surv()} response.
@@ -50,10 +53,11 @@ sest_power(survival::Surv(time, status) ~ x1 + x2, df)$verdict
 
 }
 \references{
-Peduzzi P, Concato J, Kemper E, Holford TR, Feinstein AR. A simulation
-study of the number of events per variable in logistic regression
-analysis. \emph{Journal of Clinical Epidemiology} 1996; 49(12): 1373-1379.
-\doi{10.1016/S0895-4356(96)00236-3}
+Peduzzi P, Concato J, Feinstein AR, Holford TR. Importance of events per
+independent variable in proportional hazards regression analysis II.
+Accuracy and precision of regression estimates. \emph{Journal of Clinical
+Epidemiology} 1995; 48(12): 1503-1510.
+\doi{10.1016/0895-4356(95)00048-8}
 }
 \seealso{
 \code{\link[=survestimand]{survestimand()}}, which runs this gate on every fit.

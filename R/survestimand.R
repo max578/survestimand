@@ -24,12 +24,10 @@
 #' @param warn_underpowered Logical; warn when the gate flags the model
 #'   under-powered (default `TRUE`). Ignored when `on_underpowered =
 #'   "abstain"`.
-#' @param on_underpowered One of `"warn"` (default) or `"abstain"`. `"warn"`
-#'   preserves the historical behaviour: the model is fitted regardless, with
-#'   a warning when `warn_underpowered` is `TRUE`. `"abstain"` declines to
-#'   fit at all when the gate flags the model under-powered, returning a
-#'   [sest_refusal()] instead -- the typed token an orchestra-level caller
-#'   can recognise via `is_orchestra_decline()`.
+#' @param on_underpowered One of `"warn"` (default) or `"abstain"`. With
+#'   `"warn"` the model is fitted, with a warning when `warn_underpowered` is
+#'   `TRUE`. With `"abstain"` a model the gate flags under-powered is not
+#'   fitted, and a [sest_refusal()] is returned instead.
 #'
 #' @return A [sest_fit] object, or a [sest_refusal()] when
 #'   `on_underpowered = "abstain"` and the power gate is not satisfied.

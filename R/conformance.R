@@ -1,9 +1,6 @@
 # -- Registry conformance contract --------------------------------------------
-# The registry is only as trustworthy as the closures put into it. This is the
-# contract every registered `fit` closure must honour, and a checker that fits a
-# method on a fixture and confirms the returned object meets it. It is
-# survestimand's analogue of a backend conformance test: a new estimator is welcome, but it must
-# return the one shape the rest of the toolkit relies on.
+# The fields a registered `fit` closure returns, and a checker that fits a
+# method on given data and tests the result against them.
 
 # The fields a normalised fit result must carry, with a predicate each must
 # satisfy. `raw` may be any object; the rest are typed.

@@ -152,3 +152,16 @@ test_that("sest_tidy names flexsurv baseline parameters on the scale they are re
   expect_equal(exp(aux$estimate), unname(w@fit$res[c("shape", "scale"), "est"]))
   expect_identical(names(coef(w)), c("shape", "scale", "age"))
 })
+
+test_that("the gamma family, whose covariates act on the rate, reports no time ratio", {
+  skip_if_not_installed("flexsurv")
+  df <- .fx_lung()
+  g <- survestimand(survival::Surv(time, status) ~ sex, df, method = "gamma",
+                    warn_underpowered = FALSE)
+  # Oracle: flexsurv puts gamma covariates on the rate, so exp(beta) is the
+  # inverse of a time ratio.
+  expect_identical(g@fit$dlist$location, "rate")
+  td <- sest_tidy(g)
+  expect_true(is.na(td$ratio_type[td$term == "sex"]))
+  expect_true(is.na(td$ratio[td$term == "sex"]))
+})

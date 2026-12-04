@@ -1,6 +1,5 @@
 # -- Predictive scoring -------------------------------------------------------
-# What makes a wedge credible is measuring whether the predictions are any good.
-# This scores a fit on held-out (or in-sample) data at a set of horizons:
+# Scores a fit on held-out (or in-sample) data at a set of horizons:
 # discrimination by Harrell's concordance, and calibration-and-accuracy by the
 # inverse-probability-of-censoring-weighted Brier score (Graf et al. 1999) with
 # its index of prediction accuracy (one minus the Brier relative to a

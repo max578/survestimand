@@ -1,9 +1,6 @@
 # -- S7 classes ---------------------------------------------------------------
-# A single typed result (`sest_fit`) for every method, so every downstream
-# verb -- print, summary, predict, tidy, the manifest emitter -- has one shape to
-# work against regardless of which backend produced the fit. A second class
-# (`sest_manifest`) carries the ensemble-manifest emission for orchestra
-# composition; it is self-contained so the package stays standalone.
+# `sest_fit`, the one result type of every method, and `sest_manifest`, the
+# draw ensemble from as_sest_manifest().
 
 #' Represent a fitted survival model
 #'
@@ -63,10 +60,9 @@ sest_fit <- S7::new_class(
 
 #' Represent an ensemble-manifest emission
 #'
-#' A self-contained, manifest-compatible emission for orchestra composition: a
-#' draw ensemble of parameters and predicted survival, with provenance. Produced
-#' by [as_sest_manifest()]; convertible to a `pesto_ensemble_manifest` when
-#' that contract is available (see the manifest emitter).
+#' A draw ensemble of parameters and predicted survival, with provenance,
+#' produced by [as_sest_manifest()]. With 'orchestraManifest' installed it
+#' converts to an `orchestraManifest::orchestra_manifest`.
 #'
 #' @param params Data frame of parameter draws (`n_draw` rows).
 #' @param outputs Data frame of predicted survival draws on a time grid.
