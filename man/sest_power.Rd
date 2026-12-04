@@ -4,7 +4,7 @@
 \alias{sest_power}
 \title{Assess a fit's small-sample power (events per variable)}
 \usage{
-sest_power(formula, data, min_epv = 10)
+sest_power(formula, data, min_epv = 10, cause = NULL)
 }
 \arguments{
 \item{formula}{A model formula with a \code{survival::Surv()} response.}
@@ -12,6 +12,10 @@ sest_power(formula, data, min_epv = 10)
 \item{data}{A data frame.}
 
 \item{min_epv}{Numeric events-per-variable floor (default \code{10}).}
+
+\item{cause}{For a multi-state response, the level of the event whose
+events are counted. \code{\link[=survestimand]{survestimand()}} passes the \code{cause} of a
+\code{fine_gray} fit.}
 }
 \value{
 A list: \code{n}, \code{n_events}, \code{n_predictors}, \code{events_per_variable},
@@ -26,8 +30,9 @@ model is under-powered.
 }
 \details{
 The event count comes from the last column of the \code{survival::Surv()} response.
-When that column is a multi-state factor (competing risks) the event count
-cannot be read as a single 0/1 flag, so the verdict is \code{"unknown"}. For a
+For a multi-state response (competing risks) it is the number of events of
+\code{cause}; without \code{cause} the count is not defined and the verdict is
+\code{"unknown"}. For a
 counting-process response (recurrent events) the count is the
 number of event rows, not the number of distinct subjects.
 

@@ -84,7 +84,9 @@
 }
 
 # Extract n and event count from the Surv() response on the left of `formula`.
-.sest_counts <- function(formula, data) {
+# A multi-state response counts the events of `cause`, and has no count
+# without it.
+.sest_counts <- function(formula, data, cause = NULL) {
   resp <- stats::model.response(.sest_backend(
     stats::model.frame(.sest_surv_formula(formula), data),
     "the model frame"))
@@ -93,14 +95,16 @@
   if (inherits(resp, "Surv")) {
     rm <- unclass(resp)
     n <- nrow(rm)
-    # A multi-state response (competing risks) has several event states; pooling
-    # them into one count would misread the power, so leave the count NA and let
-    # each competing engine set its own cause-specific count.
-    if (is.null(attr(resp, "states"))) {
-      status <- rm[, ncol(rm)]                     # last column is the event flag
-      if (is.numeric(status)) {                    # 0/1 (or counting-process) status
-        n_events <- as.integer(sum(status != 0, na.rm = TRUE))
+    status <- rm[, ncol(rm)]                       # last column is the event flag
+    states <- attr(resp, "states")
+    if (is.null(states)) {
+      n_events <- as.integer(sum(status != 0, na.rm = TRUE))
+    } else if (!is.null(cause)) {
+      if (!is.character(cause) || length(cause) != 1L || !cause %in% states) {
+        .sest_refuse("bad_argument", "`cause` must be one level of the ",
+                     "event: ", paste(states, collapse = ", "), ".")
       }
+      n_events <- as.integer(sum(status == match(cause, states), na.rm = TRUE))
     }
   }
   list(n = as.integer(n), n_events = n_events)

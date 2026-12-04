@@ -15,8 +15,9 @@
 #'
 #' @details
 #' The event count comes from the last column of the `survival::Surv()` response.
-#' When that column is a multi-state factor (competing risks) the event count
-#' cannot be read as a single 0/1 flag, so the verdict is `"unknown"`. For a
+#' For a multi-state response (competing risks) it is the number of events of
+#' `cause`; without `cause` the count is not defined and the verdict is
+#' `"unknown"`. For a
 #' counting-process response (recurrent events) the count is the
 #' number of event rows, not the number of distinct subjects.
 #'
@@ -30,6 +31,9 @@
 #' @param formula A model formula with a `survival::Surv()` response.
 #' @param data A data frame.
 #' @param min_epv Numeric events-per-variable floor (default `10`).
+#' @param cause For a multi-state response, the level of the event whose
+#'   events are counted. [survestimand()] passes the `cause` of a
+#'   `fine_gray` fit.
 #'
 #' @return A list: `n`, `n_events`, `n_predictors`, `events_per_variable`,
 #'   `min_epv`, `underpowered` (logical), `verdict` (`"ok"` / `"underpowered"` /
@@ -49,14 +53,14 @@
 #' @family model-fitting
 #' @seealso [survestimand()], which runs this gate on every fit.
 #' @export
-sest_power <- function(formula, data, min_epv = 10) {
+sest_power <- function(formula, data, min_epv = 10, cause = NULL) {
   .sest_check_formula(formula)
   .sest_check_data(data)
   if (!is.numeric(min_epv) || length(min_epv) != 1L || !is.finite(min_epv) ||
       min_epv <= 0) {
     .sest_refuse("bad_argument", "`min_epv` must be a single positive number.")
   }
-  counts <- .sest_counts(formula, data)
+  counts <- .sest_counts(formula, data, cause)
   n_pred <- .sest_n_params(formula, data)
   epv <- if (is.na(counts$n_events) || n_pred == 0L) {
     NA_real_

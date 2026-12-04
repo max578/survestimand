@@ -19,11 +19,29 @@ test_that("the gate flags an under-powered model and survestimand() warns", {
     "events per predictor")
 })
 
-test_that("a multi-state response gives an unknown verdict, not a guess", {
+test_that("a multi-state response counts the events of `cause`", {
   df <- .fx_mgus()
   p <- sest_power(survival::Surv(etime, event) ~ age + sex, df)
   expect_identical(p$verdict, "unknown")
   expect_true(is.na(p$events_per_variable))
+  p <- sest_power(survival::Surv(etime, event) ~ age + sex, df, cause = "pcm")
+  expect_identical(p$n_events, sum(df$event == "pcm"))
+  expect_equal(p$events_per_variable, sum(df$event == "pcm") / 2)
+  expect_error(sest_power(survival::Surv(etime, event) ~ age, df,
+                          cause = "relapse"),
+               class = "sest_refusal_bad_argument")
+})
+
+test_that("fine_gray is gated on the events of its cause", {
+  df <- .fx_mgus()
+  df <- rbind(df[df$event == "pcm", ][1L, ], df[df$event != "pcm", ][1:59, ])
+  f <- survival::Surv(etime, event) ~ age + sex
+  r <- survestimand(f, df, method = "fine_gray", cause = "pcm",
+                    on_underpowered = "abstain")
+  expect_true(is_sest_refusal(r))
+  expect_identical(r$n_events, 1L)
+  expect_warning(survestimand(f, df, method = "fine_gray", cause = "pcm"),
+                 "events per predictor")
 })
 
 test_that("the gate counts parameters, as coxph estimates them, not terms", {

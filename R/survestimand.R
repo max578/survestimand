@@ -61,9 +61,15 @@ survestimand <- function(formula, data, method = "weibull", ...,
   .sest_check_response(formula, data, spec$kind)
 
   power <- if (isTRUE(check_power)) {
-    sest_power(formula, data)
+    sest_power(formula, data, cause = ev$dots$cause)
   } else {
     list(verdict = "unchecked")
+  }
+  if (identical(power$verdict, "unknown") && power$n_predictors > 0L &&
+      !identical(spec$kind, "nonparametric") && isTRUE(warn_underpowered)) {
+    warning("survestimand(): the events per predictor cannot be counted for ",
+            "a multi-state response without `cause`, so the power gate did ",
+            "not run.", call. = FALSE)
   }
   if (isTRUE(check_power) && isTRUE(power$underpowered)) {
     if (identical(on_underpowered, "abstain")) {

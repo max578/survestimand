@@ -48,6 +48,11 @@ below keep the old names.
 * `sest_contrast()` refuses `data` whose complete rows differ from the fit's
   in number or in events (`sest_refusal_different_data`). It standardised
   over whatever data it was given and refitted the bootstrap on it.
+* `sest_power()` gains `cause`: for a multi-state response it counts the
+  events of that cause, and `survestimand()` passes the `cause` of a
+  `fine_gray` fit. The gate gave `"unknown"` for every competing-risks
+  response, so `fine_gray` never warned or abstained. A multi-state response
+  without `cause` warns that the gate did not run.
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.
