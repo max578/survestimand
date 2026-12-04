@@ -41,7 +41,7 @@ below keep the old names.
 * `as_sest_manifest(seed = )` no longer changes the global random-number
   state.
 * These cases now stop with a classed error instead of returning a wrong
-  result or an error from the underlying package: `sest_rmst()` and
+  result or the backend's own error: `sest_rmst()` and
   `sest_score()` on competing-risk fits, `sest_ph_check()` on fits with a
   clustered (robust) variance, `sest_rmst()` and `sest_curve()` on frailty
   and interval-censored fits, and `weights`, `id` or `subset` passed to

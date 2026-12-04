@@ -26,7 +26,7 @@ and \code{reason} (why it was skipped, if it was).
 Fit a registered method on the supplied data and check that its normalised
 result honours the registry contract (\code{\link[=sest_contract]{sest_contract()}}): every required
 field is present and of the right type. When the method's backend is not
-installed the check is skipped rather than failed.
+installed the check is skipped and \code{ok} is \code{NA}.
 }
 \examples{
 sest_validate_method("cox", survival::Surv(time, status) ~ age,

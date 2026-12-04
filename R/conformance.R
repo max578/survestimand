@@ -40,7 +40,7 @@ sest_contract <- function() {
 #' Fit a registered method on the supplied data and check that its normalised
 #' result honours the registry contract ([sest_contract()]): every required
 #' field is present and of the right type. When the method's backend is not
-#' installed the check is skipped rather than failed.
+#' installed the check is skipped and `ok` is `NA`.
 #'
 #' @param name Character registry key to validate.
 #' @param formula A model formula appropriate for the method (competing-risks and

@@ -16,14 +16,14 @@
 #' @details
 #' The event count comes from the last column of the `survival::Surv()` response.
 #' When that column is a multi-state factor (competing risks) the event count
-#' cannot be read as a single 0/1 flag, so the verdict is `"unknown"` rather than
-#' a guess. For a counting-process response (recurrent events) the count is the
+#' cannot be read as a single 0/1 flag, so the verdict is `"unknown"`. For a
+#' counting-process response (recurrent events) the count is the
 #' number of event rows, not the number of distinct subjects.
 #'
 #' The predictor count is the number of parameters the right-hand side asks
 #' the model to estimate: the columns of the fixed-effect model matrix, so a
 #' factor with k levels counts k - 1 and an interaction counts its columns, plus
-#' one variance for each random-effect term such as `(1 | g)`. `strata()` and
+#' one variance for each random-effect term (`(1 | g)` counts one). `strata()` and
 #' `cluster()` terms estimate no coefficient and are not counted. A penalised
 #' spline counts its basis columns, not its effective degrees of freedom.
 #'
@@ -109,7 +109,7 @@ sest_power <- function(formula, data, min_epv = 10) {
 #' `on_underpowered = "abstain"` and the events-per-variable gate
 #' ([sest_power()]) flags the model as under-powered. Not signalled as a
 #' condition -- returned as an ordinary value, so a caller inspects it with
-#' [is_sest_refusal()] rather than a `tryCatch()`.
+#' [is_sest_refusal()] and needs no `tryCatch()`.
 #'
 #' @param power A power-gate result from [sest_power()], already flagged
 #'   `underpowered`.

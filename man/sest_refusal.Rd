@@ -20,7 +20,7 @@ Construct the typed "will not fit" token \code{\link[=survestimand]{survestimand
 \code{on_underpowered = "abstain"} and the events-per-variable gate
 (\code{\link[=sest_power]{sest_power()}}) flags the model as under-powered. Not signalled as a
 condition -- returned as an ordinary value, so a caller inspects it with
-\code{\link[=is_sest_refusal]{is_sest_refusal()}} rather than a \code{tryCatch()}.
+\code{\link[=is_sest_refusal]{is_sest_refusal()}} and needs no \code{tryCatch()}.
 }
 \examples{
 df <- data.frame(time = rexp(20), status = rbinom(20, 1, 0.2),

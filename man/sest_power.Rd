@@ -27,14 +27,14 @@ model is under-powered.
 \details{
 The event count comes from the last column of the \code{survival::Surv()} response.
 When that column is a multi-state factor (competing risks) the event count
-cannot be read as a single 0/1 flag, so the verdict is \code{"unknown"} rather than
-a guess. For a counting-process response (recurrent events) the count is the
+cannot be read as a single 0/1 flag, so the verdict is \code{"unknown"}. For a
+counting-process response (recurrent events) the count is the
 number of event rows, not the number of distinct subjects.
 
 The predictor count is the number of parameters the right-hand side asks
 the model to estimate: the columns of the fixed-effect model matrix, so a
 factor with k levels counts k - 1 and an interaction counts its columns, plus
-one variance for each random-effect term such as \code{(1 | g)}. \code{strata()} and
+one variance for each random-effect term (\code{(1 | g)} counts one). \code{strata()} and
 \code{cluster()} terms estimate no coefficient and are not counted. A penalised
 spline counts its basis columns, not its effective degrees of freedom.
 }
