@@ -31,7 +31,8 @@ A \link{sest_manifest} object.
 }
 \description{
 Produce a draw ensemble for orchestra composition. Coefficients are drawn from
-their Gaussian sampling approximation (mean = estimate, covariance = \code{vcov}),
+their Gaussian sampling approximation (mean = estimate, covariance = \code{vcov};
+a fit without a finite covariance matrix is refused),
 and the result is shaped to the ensemble-manifest contract (a parameter draw
 frame with provenance) so a \code{pesto_ensemble_manifest}-compatible adapter can
 consume it.

@@ -143,6 +143,7 @@ sest_power <- function(formula, data, min_epv = 10, cause = NULL) {
 #' | `not_supported` | the function does not answer for this kind of fit or option |
 #' | `not_cox` | [sest_ph_check()] was given a fit that is not `method = "cox"` |
 #' | `no_coefficients` | the fit has no coefficients to draw from |
+#' | `no_covariance` | the fit has no finite, positive semi-definite covariance matrix to draw from |
 #' | `arm_not_in_model` | the arm is not a term of the formula |
 #' | `horizon_beyond_data` | the horizon is past the last observed time in an arm |
 #' | `empty_window` | a window of [sest_ph_check()] has no events |

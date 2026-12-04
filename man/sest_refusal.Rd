@@ -41,6 +41,7 @@ reason, for example \code{tryCatch(expr, sest_refusal_no_events = function(e) NU
    \code{not_supported} \tab the function does not answer for this kind of fit or option \cr
    \code{not_cox} \tab \code{\link[=sest_ph_check]{sest_ph_check()}} was given a fit that is not \code{method = "cox"} \cr
    \code{no_coefficients} \tab the fit has no coefficients to draw from \cr
+   \code{no_covariance} \tab the fit has no finite, positive semi-definite covariance matrix to draw from \cr
    \code{arm_not_in_model} \tab the arm is not a term of the formula \cr
    \code{horizon_beyond_data} \tab the horizon is past the last observed time in an arm \cr
    \code{empty_window} \tab a window of \code{\link[=sest_ph_check]{sest_ph_check()}} has no events \cr

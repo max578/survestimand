@@ -56,3 +56,26 @@ test_that("the manifest errors on a coefficient-free fit", {
                      method = "km")
   expect_error(as_sest_manifest(km), "no coefficients")
 })
+
+test_that("coefficient draws carry the fit's covariance, with or without MASS", {
+  fit <- survestimand(survival::Surv(time, status) ~ age + sex + ph.ecog,
+                      .fx_lung(), method = "cox", warn_underpowered = FALSE)
+  m <- as_sest_manifest(fit, n_draws = 4000L, seed = 2L)
+  d <- as.matrix(m@params[, names(coef(fit))])
+  # Oracle: the covariance survival::coxph() reports.
+  expect_equal(stats::cov(d), unname(vcov(fit)), tolerance = 0.08,
+               ignore_attr = TRUE)
+  expect_equal(stats::cor(d)[1L, 3L],
+               stats::cov2cor(vcov(fit))[1L, 3L], tolerance = 0.05)
+  skip_if_not_installed("MASS")
+  ref <- .sest_with_seed(2L, MASS::mvrnorm(4000L, coef(fit), vcov(fit)))
+  expect_equal(d, ref, ignore_attr = TRUE)
+})
+
+test_that("a fit without a usable covariance is refused, not drawn with unit variance", {
+  fit <- survestimand(survival::Surv(time, status) ~ age, .fx_lung(),
+                      method = "cox", warn_underpowered = FALSE)
+  fit@vcov <- NULL
+  expect_error(as_sest_manifest(fit, n_draws = 10L),
+               class = "sest_refusal_no_covariance")
+})

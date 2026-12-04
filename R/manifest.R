@@ -9,7 +9,8 @@
 #' Emit an ensemble manifest from a fitted model
 #'
 #' Produce a draw ensemble for orchestra composition. Coefficients are drawn from
-#' their Gaussian sampling approximation (mean = estimate, covariance = `vcov`),
+#' their Gaussian sampling approximation (mean = estimate, covariance = `vcov`;
+#' a fit without a finite covariance matrix is refused),
 #' and the result is shaped to the ensemble-manifest contract (a parameter draw
 #' frame with provenance) so a `pesto_ensemble_manifest`-compatible adapter can
 #' consume it.
@@ -136,19 +137,24 @@ as_sest_manifest <- function(fit, n_draws = 200L, times = NULL,
   list(outputs = outputs, coef_draws = as.data.frame(attr(nb, "rawsim")))
 }
 
-# Gaussian draw of coefficients; uses MASS when available, else independent
-# normals on the diagonal (a documented degradation, not a silent one).
+# Gaussian draws of the coefficients with mean `est` and covariance `vcov`,
+# from the eigendecomposition of the covariance (the construction of
+# MASS::mvrnorm(), so a seeded draw is the same with or without MASS).
 .sest_draw_coef <- function(est, vcov, n_draws) {
   p <- length(est)
-  if (!is.null(vcov) && all(dim(as.matrix(vcov)) == p) &&
-      requireNamespace("MASS", quietly = TRUE)) {
-    z <- MASS::mvrnorm(n_draws, mu = est, Sigma = as.matrix(vcov))
-  } else {
-    sds <- if (is.null(vcov)) rep(1, p) else sqrt(pmax(diag(as.matrix(vcov)), 0))
-    z <- matrix(stats::rnorm(n_draws * p, rep(est, each = n_draws),
-                             rep(sds, each = n_draws)), nrow = n_draws)
+  v <- if (is.null(vcov)) NULL else as.matrix(vcov)
+  if (is.null(v) || !identical(dim(v), c(p, p)) || any(!is.finite(v))) {
+    .sest_refuse("no_covariance", "the fit has no finite covariance matrix ",
+                 "for its ", p, " coefficients, so its sampling distribution ",
+                 "cannot be drawn.")
   }
-  z <- matrix(z, nrow = n_draws)
+  e <- eigen(v, symmetric = TRUE)
+  if (any(e$values < -1e-6 * abs(e$values[1L]))) {
+    .sest_refuse("no_covariance", "the fit's covariance matrix is not ",
+                 "positive semi-definite.")
+  }
+  x <- matrix(stats::rnorm(p * n_draws), n_draws)
+  z <- t(drop(est) + e$vectors %*% diag(sqrt(pmax(e$values, 0)), p) %*% t(x))
   colnames(z) <- names(est) %||% paste0("b", seq_len(p))
   as.data.frame(z)
 }
