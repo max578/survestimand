@@ -95,9 +95,7 @@ sest_score <- function(fit, data, times) {
 # matrix, using each backend's own prediction machinery.
 .sest_predict_matrix <- function(fit, data, times) {
   if (identical(fit@kind, "nonparametric")) {
-    s <- .sest_curve_survfit(fit@fit, times, "survival")
-    return(matrix(s$value, nrow = nrow(data), ncol = length(times),
-                  byrow = TRUE))
+    return(.sest_km_matrix(fit, data, times))
   }
   if (fit@kind %in% c("parametric", "spline", "cure") &&
       requireNamespace("flexsurv", quietly = TRUE)) {
@@ -112,6 +110,36 @@ sest_score <- function(fit, data, times) {
     surv <- matrix(surv, nrow = length(times))
   }
   t(surv)
+}
+
+# Kaplan-Meier survival on the time grid for each row of `data`, read from the
+# curve of the row's own group.
+.sest_km_matrix <- function(fit, data, times) {
+  sf <- fit@fit
+  ss <- summary(sf, times = times, extend = TRUE)
+  if (is.null(sf$strata)) {
+    return(matrix(ss$surv, nrow = nrow(data), ncol = length(times),
+                  byrow = TRUE))
+  }
+  curves <- split(ss$surv, ss$strata)
+  group <- .sest_km_groups(fit@formula, data)
+  j <- match(group, names(curves))
+  if (anyNA(j)) {
+    .sest_refuse("bad_argument", "`data` has a group the Kaplan-Meier fit ",
+                 "has no curve for: ", group[is.na(j)][1L], ".")
+  }
+  do.call(rbind, curves[j])
+}
+
+# The Kaplan-Meier group of each complete row of `data`, labelled as
+# survival::survfit() labels its curves.
+.sest_km_groups <- function(formula, data) {
+  labels <- attr(stats::terms(formula), "term.labels")
+  labels <- labels[!grepl("^(survival::)?cluster\\(", labels)]
+  mf <- stats::model.frame(.sest_surv_formula(formula), data)
+  mf <- mf[labels]
+  names(mf) <- sub("survival::", "", names(mf), fixed = TRUE)
+  as.character(survival::strata(mf))
 }
 
 # IPCW Brier score at each horizon: subjects who die by t contribute their

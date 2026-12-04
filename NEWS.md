@@ -26,6 +26,10 @@ below keep the old names.
 
 ## Bug fixes
 
+* `sest_score()` on a Kaplan-Meier fit with groups scores each subject on
+  its own group's curve. It spread the stacked group curves over the rows in
+  turn, so the C-index and Brier score were wrong (veteran by `trt` at day
+  100: C 0.497, own-arm 0.525).
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.

@@ -57,3 +57,23 @@ test_that("competing-risk fits are refused by the score", {
   expect_error(sest_score(fg, mg, times = 100),
                class = "sest_refusal_not_supported")
 })
+
+test_that("a grouped Kaplan-Meier fit scores each subject on its own group's curve", {
+  # Oracle: survival::concordance on each subject's own-arm Kaplan-Meier
+  # survival at t = 100 (veteran, ~ trt) gives C = 0.5253862.
+  v <- survival::veteran
+  fit <- survestimand(survival::Surv(time, status) ~ trt, v, method = "km")
+  expect_no_warning(sc <- sest_score(fit, v, times = 100))
+  expect_equal(sc$cindex, 0.5253862, tolerance = 1e-6)
+  # Each subject's predicted survival is its own arm's curve.
+  pm <- .sest_predict_matrix(fit, v, 100)
+  km <- survival::survfit(survival::Surv(time, status) ~ trt, v)
+  s <- summary(km, times = 100)$surv
+  expect_equal(as.numeric(pm), s[v$trt])
+  # A namespaced strata() term reads the same groups.
+  f1 <- survestimand(survival::Surv(time, status) ~ strata(celltype), v,
+                     method = "km")
+  f2 <- survestimand(survival::Surv(time, status) ~ survival::strata(celltype),
+                     v, method = "km")
+  expect_equal(sest_score(f1, v, times = 100), sest_score(f2, v, times = 100))
+})
