@@ -102,7 +102,7 @@ as_sest_manifest <- function(fit, n_draws = 200L, times = NULL,
 # caller then falls back) unless the fit is flexsurv-backed and a single-profile
 # `newdata` is supplied.
 .sest_surv_ensemble <- function(fit, times, newdata, n_draws) {
-  if (!fit@kind %in% c("parametric", "spline", "cure")) {
+  if (!inherits(fit@fit, "flexsurvreg")) {
     return(NULL)
   }
   if (is.null(newdata) || !requireNamespace("flexsurv", quietly = TRUE)) {

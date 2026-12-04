@@ -15,7 +15,9 @@ sest_tidy(fit, conf_level = 0.95)
 A data frame with columns \code{term}, \code{component}
 (\code{"covariate"} / \code{"auxiliary"}), \code{estimate}, \code{std_error}, \code{ratio_type},
 \code{ratio}, \code{conf_low} and \code{conf_high}. For auxiliary parameters \code{ratio_type},
-\code{ratio} and the interval are \code{NA}.
+\code{ratio} and the interval are \code{NA}, and so are \code{ratio} and the interval when
+the ratio type is not \code{"HR"}, \code{"TR"} or \code{"OR"} (a probit spline, or a fit
+that declares none).
 }
 \description{
 Return the coefficient table with standard errors, the exponentiated effect

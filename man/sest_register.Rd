@@ -9,8 +9,12 @@ sest_register(name, kind, backend, fit, note = "")
 \arguments{
 \item{name}{Character key, e.g. \code{"weibull"}.}
 
-\item{kind}{Character family: \code{"parametric"}, \code{"cox"}, \code{"competing"},
-\code{"recurrent"}, \code{"frailty"}, \code{"spline"}, \code{"cure"}, \code{"interval"}.}
+\item{kind}{Character family: \code{"parametric"}, \code{"spline"},
+\code{"nonparametric"}, \code{"cox"}, \code{"frailty"}, \code{"competing"}, \code{"recurrent"},
+\code{"cure"} or \code{"interval"}. Survival curves, restricted means, scores and
+contrasts are computed for flexsurv, Cox (\code{survival::coxph()}) and
+Kaplan-Meier (\code{survival::survfit()}) backend objects, whatever the kind;
+for other backend objects they are refused.}
 
 \item{backend}{Character name of the backend package the \code{fit} closure needs
 (checked via \code{requireNamespace()} before the fit runs).}
@@ -24,21 +28,28 @@ Invisibly, the method name.
 }
 \description{
 Add (or override) an estimator in the method registry. The \code{fit} closure
-receives \verb{(formula, data, ...)} and must return a list with \code{raw} (the backend
-fit), \code{coef}, \code{vcov}, \code{loglik}, \code{n}, \code{n_events}, \code{kind} and \code{backend} --
-build it with the package's internal normaliser or by hand.
+receives \verb{(formula, data, ...)} and returns a list with \code{raw} (the backend
+fit), \code{coef}, \code{vcov}, \code{loglik}, \code{n}, \code{n_events}, \code{kind} and \code{backend}, and
+optionally \code{ratio_type} (\code{"HR"}, \code{"TR"} or \code{"OR"}: how
+\code{\link[=sest_tidy]{sest_tidy()}} reads an exponentiated coefficient) and \code{aux_pars} (the names
+of baseline parameters, which get no ratio).
 }
 \examples{
-# register a trivial exponential alias backed by survival::survreg
+# An exponential model from survival::survreg(): an accelerated failure
+# time model, so exp(coefficient) is a time ratio; the intercept is a
+# baseline parameter.
 sest_register("exp_survreg", "parametric", "survival",
   fit = function(formula, data, ...) {
     raw <- survival::survreg(formula, data = data, dist = "exponential", ...)
     list(raw = raw, coef = stats::coef(raw), vcov = stats::vcov(raw),
          loglik = as.numeric(stats::logLik(raw)),
-         n = nrow(data), n_events = NA_integer_,
-         kind = "parametric", backend = "survival")
+         n = nrow(data), n_events = sum(data$status == 2),
+         kind = "parametric", backend = "survival",
+         ratio_type = "TR", aux_pars = "(Intercept)")
   })
-"exp_survreg" \%in\% sest_methods()$method
+fit <- survestimand(survival::Surv(time, status) ~ age, survival::lung,
+                    method = "exp_survreg")
+sest_tidy(fit)
 }
 \seealso{
 \code{\link[=sest_methods]{sest_methods()}} to list what is registered.

@@ -101,6 +101,7 @@ sest_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   }
   .sest_check_data(data)
   .sest_check_conf_level(conf_level)
+  .sest_check_has_curve(fit)
   if (attr(.sest_response(fit@formula, data), "type") %in%
       c("counting", "mcounting")) {
     .sest_refuse("not_supported", "a (start, stop] response is not ",
@@ -329,10 +330,7 @@ sest_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
     if (is.null(w)) rowMeans(m) else drop(m %*% w) / sum(w)
   }
   avg <- function(x) if (is.null(w)) mean(x) else sum(x * w) / sum(w)
-  if (fit@kind %in% c("cox", "competing", "recurrent", "frailty")) {
-    if (!inherits(fit@fit, "coxph")) {
-      .sest_refuse("not_supported", "standardisation needs a coxph fit.")
-    }
+  if (inherits(fit@fit, "coxph")) {
     sf <- survival::survfit(fit@fit, newdata = d)
     sbar <- avg_cols(matrix(sf$surv, nrow = length(sf$time)))
     if (!is.null(times)) {

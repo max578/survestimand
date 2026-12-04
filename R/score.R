@@ -59,7 +59,7 @@ sest_score <- function(fit, data, times) {
     .sest_refuse("not_supported", "competing-risk fits are not scored: the ",
                  "C-index and Brier score here assume a single event type.")
   }
-  .sest_check_has_curve(fit)
+  engine <- .sest_check_has_curve(fit)
   mf <- .sest_backend(
     stats::model.frame(.sest_surv_formula(fit@formula), data),
     "the model frame")
@@ -72,7 +72,7 @@ sest_score <- function(fit, data, times) {
   }
   rc <- .sest_right_censored(stats::model.response(mf))
 
-  surv_mat <- .sest_backend(.sest_predict_matrix(fit, data, times),
+  surv_mat <- .sest_backend(.sest_predict_matrix(fit, data, times, engine),
                             fit@backend)
   brier <- .sest_brier(surv_mat, rc$time, rc$status, times)
 
@@ -100,12 +100,12 @@ sest_score <- function(fit, data, times) {
 
 # Per-subject predicted survival on the time grid, as an n-by-length(times)
 # matrix, using each backend's own prediction machinery.
-.sest_predict_matrix <- function(fit, data, times) {
-  if (identical(fit@kind, "nonparametric")) {
+.sest_predict_matrix <- function(fit, data, times,
+                                engine = .sest_curve_engine(fit)) {
+  if (identical(engine, "km")) {
     return(.sest_km_matrix(fit, data, times))
   }
-  if (fit@kind %in% c("parametric", "spline", "cure") &&
-      requireNamespace("flexsurv", quietly = TRUE)) {
+  if (identical(engine, "flexsurv")) {
     sm <- summary(fit@fit, newdata = data, t = times, type = "survival",
                   ci = FALSE)
     return(t(vapply(sm, function(d) d$est, numeric(length(times)))))

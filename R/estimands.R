@@ -105,12 +105,11 @@ sest_cuminc <- function(formula, data, ...) {
 sest_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
   .sest_check_fit(fit)
   .sest_check_time(tau, "tau")
-  .sest_check_has_curve(fit)
+  engine <- .sest_check_has_curve(fit)
   .sest_check_seed(seed)
 
   # Parametric / spline / cure: the backend's own restricted mean and interval.
-  if (fit@kind %in% c("parametric", "spline", "cure") &&
-      requireNamespace("flexsurv", quietly = TRUE)) {
+  if (identical(engine, "flexsurv")) {
     s <- .sest_backend(
       .sest_with_seed(seed, summary(
         fit@fit, type = "rmst", t = tau, newdata = newdata,
@@ -123,7 +122,7 @@ sest_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
   }
 
   # Cox-family / non-parametric: area under the survfit curve to tau.
-  sf <- if (identical(fit@kind, "nonparametric")) {
+  sf <- if (identical(engine, "km")) {
     fit@fit
   } else {
     .sest_backend(.sest_survfit(fit@fit, newdata), fit@backend)

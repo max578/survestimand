@@ -88,7 +88,9 @@ S7::method(summary, sest_fit) <- function(object, ...) {
 #' @returns A data frame with columns `term`, `component`
 #'   (`"covariate"` / `"auxiliary"`), `estimate`, `std_error`, `ratio_type`,
 #'   `ratio`, `conf_low` and `conf_high`. For auxiliary parameters `ratio_type`,
-#'   `ratio` and the interval are `NA`.
+#'   `ratio` and the interval are `NA`, and so are `ratio` and the interval when
+#'   the ratio type is not `"HR"`, `"TR"` or `"OR"` (a probit spline, or a fit
+#'   that declares none).
 #' @examples
 #' fit <- survestimand(survival::Surv(time, status) ~ age + sex, survival::lung, method = "cox")
 #' sest_tidy(fit)
@@ -118,10 +120,11 @@ sest_tidy <- function(fit, conf_level = 0.95) {
   # Split baseline distribution parameters from covariate effects, and only
   # exponentiate the covariate effects into a ratio.
   is_aux <- names(est) %in% fit@aux_pars
+  no_ratio <- is_aux | !fit@ratio_type %in% c("HR", "TR", "OR")
   z <- stats::qnorm(1 - (1 - conf_level) / 2)
-  ratio <- ifelse(is_aux, NA_real_, exp(est))
-  conf_low <- ifelse(is_aux, NA_real_, exp(est - z * se))
-  conf_high <- ifelse(is_aux, NA_real_, exp(est + z * se))
+  ratio <- ifelse(no_ratio, NA_real_, exp(est))
+  conf_low <- ifelse(no_ratio, NA_real_, exp(est - z * se))
+  conf_high <- ifelse(no_ratio, NA_real_, exp(est + z * se))
   data.frame(
     term = names(est),
     component = ifelse(is_aux, "auxiliary", "covariate"),
@@ -169,8 +172,8 @@ sest_curve <- function(fit, newdata = NULL, times = NULL,
                           "type")
   .sest_check_fit(fit)
   .sest_check_times(times, "times")
-  .sest_check_has_curve(fit)
-  model_based <- fit@kind %in% c("parametric", "spline", "cure")
+  engine <- .sest_check_has_curve(fit)
+  model_based <- identical(engine, "flexsurv")
   if (!model_based && !type %in% c("survival", "cumhaz")) {
     .sest_refuse("not_supported", sprintf(paste0(
       "type '%s' needs a parametric, spline or cure fit; a Cox or ",
@@ -178,12 +181,12 @@ sest_curve <- function(fit, newdata = NULL, times = NULL,
   }
 
   # Non-parametric: the raw object is already a survfit.
-  if (identical(fit@kind, "nonparametric")) {
+  if (identical(engine, "km")) {
     return(.sest_curve_survfit(fit@fit, times, type))
   }
 
   # Parametric / spline / cure: the backend's own distribution function.
-  if (model_based && requireNamespace("flexsurv", quietly = TRUE)) {
+  if (model_based) {
     curves <- .sest_backend(
       summary(fit@fit, newdata = newdata, t = times, type = type,
               ci = FALSE),

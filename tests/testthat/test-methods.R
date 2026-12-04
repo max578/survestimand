@@ -108,3 +108,31 @@ test_that("sest_curve on a grouped Kaplan-Meier fit labels each group's curve", 
   expect_equal(s$group, c("trt=1", "trt=1", "trt=2", "trt=2"))
   expect_equal(s$value, ref$surv)
 })
+
+test_that("a registered parametric method on another backend is refused, not misread", {
+  sest_register("exp_survreg_test", "parametric", "survival",
+    fit = function(formula, data, ...) {
+      raw <- survival::survreg(formula, data = data, dist = "exponential", ...)
+      list(raw = raw, coef = stats::coef(raw), vcov = stats::vcov(raw),
+           loglik = as.numeric(stats::logLik(raw)), n = nrow(data),
+           n_events = NA_integer_, kind = "parametric", backend = "survival")
+    })
+  on.exit(rm("exp_survreg_test", envir = .sest_registry))
+  fit <- survestimand(survival::Surv(time, status) ~ age, .fx_lung(),
+                      method = "exp_survreg_test")
+  expect_error(sest_curve(fit, times = 100), class = "sest_refusal_not_supported")
+  expect_error(sest_rmst(fit, tau = 100), class = "sest_refusal_not_supported")
+  expect_error(sest_score(fit, .fx_lung(), times = 100),
+               class = "sest_refusal_not_supported")
+  # No ratio type declared: no ratio is reported.
+  expect_true(all(is.na(sest_tidy(fit)$ratio)))
+  expect_error(sest_register("x", "parametrc", "survival", fit = identity),
+               class = "sest_refusal_bad_argument")
+  skip_if_not_installed("flexsurv")
+  pr <- survestimand(survival::Surv(time, status) ~ age, .fx_lung(),
+                     method = "spline", scale = "normal",
+                     warn_underpowered = FALSE)
+  td <- sest_tidy(pr)
+  expect_identical(td$ratio_type[td$term == "age"], "probit")
+  expect_true(all(is.na(td$ratio)))
+})

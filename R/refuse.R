@@ -14,7 +14,8 @@
   stop(cond)
 }
 
-# Fits with no survival curve. Frailty (coxme) and interval-censored (icenReg)
+# Fits with no survival curve; returns how the curve of the others is
+# computed (see .sest_curve_engine()). Frailty (coxme) and interval-censored (icenReg)
 # fits carry none that survfit() or flexsurv can evaluate. A competing-risk fit
 # models one cause among several, and a recurrent-event fit a rate of repeated
 # events: neither hazard integrates to a survival probability.
@@ -32,7 +33,27 @@
     .sest_refuse("not_supported", "a recurrent-event fit has no survival ",
                  "curve: its hazard is a rate of repeated events.")
   }
-  invisible(TRUE)
+  .sest_curve_engine(fit)
+}
+
+# How a fit's survival curve is computed, read from the class of its backend
+# object: "flexsurv", "cox" (survfit on a coxph fit) or "km" (the fit is a
+# survfit).
+.sest_curve_engine <- function(fit) {
+  raw <- fit@fit
+  if (inherits(raw, "flexsurvreg")) {
+    .sest_require("flexsurv", fit@method)
+    return("flexsurv")
+  }
+  if (inherits(raw, "coxph")) {
+    return("cox")
+  }
+  if (identical(fit@kind, "nonparametric") && inherits(raw, "survfit")) {
+    return("km")
+  }
+  .sest_refuse("not_supported", "survival curves are computed for ",
+               "flexsurv, Cox and Kaplan-Meier fits; this fit's backend ",
+               "object has class `", class(raw)[1L], "`.")
 }
 
 # A single positive, finite number.

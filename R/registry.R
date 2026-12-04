@@ -6,16 +6,26 @@
 
 .sest_registry <- new.env(parent = emptyenv())
 
+# The families a registered method may declare.
+.sest_kinds <- c("parametric", "spline", "nonparametric", "cox", "frailty",
+                 "competing", "recurrent", "cure", "interval")
+
 #' Register a survival method
 #'
 #' Add (or override) an estimator in the method registry. The `fit` closure
-#' receives `(formula, data, ...)` and must return a list with `raw` (the backend
-#' fit), `coef`, `vcov`, `loglik`, `n`, `n_events`, `kind` and `backend` --
-#' build it with the package's internal normaliser or by hand.
+#' receives `(formula, data, ...)` and returns a list with `raw` (the backend
+#' fit), `coef`, `vcov`, `loglik`, `n`, `n_events`, `kind` and `backend`, and
+#' optionally `ratio_type` (`"HR"`, `"TR"` or `"OR"`: how
+#' [sest_tidy()] reads an exponentiated coefficient) and `aux_pars` (the names
+#' of baseline parameters, which get no ratio).
 #'
 #' @param name Character key, e.g. `"weibull"`.
-#' @param kind Character family: `"parametric"`, `"cox"`, `"competing"`,
-#'   `"recurrent"`, `"frailty"`, `"spline"`, `"cure"`, `"interval"`.
+#' @param kind Character family: `"parametric"`, `"spline"`,
+#'   `"nonparametric"`, `"cox"`, `"frailty"`, `"competing"`, `"recurrent"`,
+#'   `"cure"` or `"interval"`. Survival curves, restricted means, scores and
+#'   contrasts are computed for flexsurv, Cox (`survival::coxph()`) and
+#'   Kaplan-Meier (`survival::survfit()`) backend objects, whatever the kind;
+#'   for other backend objects they are refused.
 #' @param backend Character name of the backend package the `fit` closure needs
 #'   (checked via `requireNamespace()` before the fit runs).
 #' @param fit A function `(formula, data, ...)` returning the normalised list.
@@ -23,16 +33,21 @@
 #'
 #' @return Invisibly, the method name.
 #' @examples
-#' # register a trivial exponential alias backed by survival::survreg
+#' # An exponential model from survival::survreg(): an accelerated failure
+#' # time model, so exp(coefficient) is a time ratio; the intercept is a
+#' # baseline parameter.
 #' sest_register("exp_survreg", "parametric", "survival",
 #'   fit = function(formula, data, ...) {
 #'     raw <- survival::survreg(formula, data = data, dist = "exponential", ...)
 #'     list(raw = raw, coef = stats::coef(raw), vcov = stats::vcov(raw),
 #'          loglik = as.numeric(stats::logLik(raw)),
-#'          n = nrow(data), n_events = NA_integer_,
-#'          kind = "parametric", backend = "survival")
+#'          n = nrow(data), n_events = sum(data$status == 2),
+#'          kind = "parametric", backend = "survival",
+#'          ratio_type = "TR", aux_pars = "(Intercept)")
 #'   })
-#' "exp_survreg" %in% sest_methods()$method
+#' fit <- survestimand(survival::Surv(time, status) ~ age, survival::lung,
+#'                     method = "exp_survreg")
+#' sest_tidy(fit)
 #' @family method-registry
 #' @seealso [sest_methods()] to list what is registered.
 #' @export
@@ -46,6 +61,10 @@ sest_register <- function(name, kind, backend, fit, note = "") {
   if (!is.function(fit)) {
     .sest_refuse("bad_argument", "`fit` must be a function of ",
                  "(formula, data, ...).")
+  }
+  if (!kind %in% .sest_kinds) {
+    .sest_refuse("bad_argument", "`kind` must be one of ",
+                 paste0("\"", .sest_kinds, "\"", collapse = ", "), ".")
   }
   .sest_registry[[name]] <- list(
     name = name, kind = kind, backend = backend, fit = fit, note = note)

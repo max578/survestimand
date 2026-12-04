@@ -56,6 +56,15 @@ below keep the old names.
 * `sest_simulate()` refuses a `reference` that is not a level of the arm and
   `times` that are not positive and finite. It returned truths for an arm
   that did not exist and ran with `times = -1`.
+* Survival curves, restricted means, scores and contrasts are computed from
+  the class of the backend object (flexsurv, `coxph` or `survfit`), not from
+  the method's `kind`, and a registered method on any other backend is
+  refused with `sest_refusal_not_supported`. A `"parametric"` method on
+  `survival::survreg()`, as in the `sest_register()` example, ended in
+  untyped errors. `sest_register()` checks `kind`.
+* `sest_tidy()` reports a ratio only for hazard, time and odds ratios. It
+  exponentiated probit-scale spline coefficients and the coefficients of a
+  fit that declared no ratio type (an intercept of 1261 read as a ratio).
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.
