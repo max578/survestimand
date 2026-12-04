@@ -62,11 +62,8 @@
   if (is.character(p)) p else character(0)
 }
 
-# How exp(beta) reads per flexsurv family, whose covariates act on the location
-# parameter: a hazard ratio where it is the rate of a proportional-hazards
-# family (exponential, Gompertz), a time ratio where it is a scale or mean
-# (Weibull, log-normal, log-logistic, generalized gamma), and none for the
-# gamma, whose location is its rate, so exp(beta) is an inverse time ratio.
+# exp(beta) per flexsurv family: covariates act on the location parameter, a
+# rate for exp, gompertz and gamma (gamma is AFT, so exp(beta) = 1 / TR).
 .sest_aft_ratio_type <- function(dist) {
   if (dist %in% c("exp", "gompertz")) {
     "HR"

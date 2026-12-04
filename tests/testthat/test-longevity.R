@@ -1,7 +1,3 @@
-# Fits banked by earlier releases (tools/longevity_fixture.R) must still answer
-# their accessors with the values they gave when written, or refuse with a
-# typed condition.
-
 test_that("banked fits from earlier releases still answer", {
   dir <- system.file("validation", "execution_grid", "fixtures",
                      package = "survestimand")

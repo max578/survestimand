@@ -1,7 +1,5 @@
 # -- Method registry ----------------------------------------------------------
-# The table of estimators survestimand() dispatches to: sest_register() adds
-# one, sest_methods() lists them, and the built-in methods are registered at
-# load.
+# The estimators survestimand() dispatches to; built-ins register at load.
 
 .sest_registry <- new.env(parent = emptyenv())
 

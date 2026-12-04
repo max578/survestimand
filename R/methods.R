@@ -36,9 +36,7 @@ S7::method(logLik, sest_fit) <- function(object, ...) {
             class = "logLik")
 }
 
-# Parameters behind a fit's log-likelihood: the degrees of freedom the
-# backend reports (effective degrees of freedom for a penalised or frailty
-# fit), or the number of coefficients.
+# Degrees of freedom of the log-likelihood as the backend reports them.
 .sest_loglik_df <- function(fit) {
   raw <- fit@fit
   if (inherits(raw, c("coxph", "coxme", "flexsurvreg"))) {

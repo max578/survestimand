@@ -47,10 +47,9 @@
 #' Stratified Cox fits are refused, and so are fits made with `subset` (fit on
 #' the subset rows as `data` instead). A `(start, stop]` response is refused:
 #' with a time-varying arm the contrast is not an effect of assignment, and
-#' sustained-treatment strategies need methods for time-varying treatment
-#' (g-methods, such as the g-formula; for example the packages
-#' 'TrialEmulation' or 'lmtp'). Horizons beyond the last observed time in any arm
-#' are refused.
+#' sustained-treatment strategies need methods for time-varying treatment,
+#' which 'TrialEmulation' and 'lmtp' provide. Horizons beyond the last
+#' observed time in any arm are refused.
 #'
 #' @param fit A [sest_fit] of kind `"cox"`, `"parametric"`, `"spline"`,
 #'   `"cure"` or `"nonparametric"` (`method = "km"`).
@@ -206,9 +205,7 @@ sest_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   list(data = data, levels = lv)
 }
 
-# The complete rows of `data` are the rows the fit was made on: the same
-# number of rows and of events. Standardisation averages over these rows and
-# the bootstrap refits on them.
+# The complete rows of `data` match the fit's rows and events.
 .sest_check_same_data <- function(fit, data) {
   counts <- .sest_counts(fit@formula, data)
   if (!identical(counts$n, fit@n) ||
@@ -236,9 +233,7 @@ sest_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   lv[i]
 }
 
-# An unadjusted (Kaplan-Meier or Aalen-Johansen) contrast compares the arms
-# pooled over everything else, so a formula that also splits by another
-# variable (a strata() term included) is refused.
+# An unadjusted contrast pools over every variable but the arm.
 .sest_check_km_rhs <- function(formula, arm, what = "Kaplan-Meier contrast") {
   other <- setdiff(all.vars(formula[[3L]]), arm)
   if (length(other) > 0L) {

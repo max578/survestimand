@@ -131,9 +131,8 @@ as_sest_manifest <- function(fit, n_draws = 200L, times = NULL,
   list(outputs = outputs, coef_draws = as.data.frame(attr(nb, "rawsim")))
 }
 
-# Gaussian draws of the coefficients with mean `est` and covariance `vcov`,
-# from the eigendecomposition of the covariance (the construction of
-# MASS::mvrnorm(), so a seeded draw is the same with or without MASS).
+# Gaussian coefficient draws built as MASS::mvrnorm() builds them, so a seeded
+# draw is the same with or without MASS.
 .sest_draw_coef <- function(est, vcov, n_draws) {
   p <- length(est)
   v <- if (is.null(vcov)) NULL else as.matrix(vcov)

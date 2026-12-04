@@ -1,7 +1,5 @@
 # -- Small-sample power gate --------------------------------------------------
-# The events-per-variable (EPV) count of a survival model, its verdict against
-# a floor (10 by default; Peduzzi et al. 1995), and the typed refusal
-# survestimand() returns when it abstains.
+# Events per estimated parameter against a floor, and the abstention value.
 
 #' Assess a fit's small-sample power (events per variable)
 #'

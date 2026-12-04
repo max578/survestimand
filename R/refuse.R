@@ -36,9 +36,7 @@
   .sest_curve_engine(fit)
 }
 
-# How a fit's survival curve is computed, read from the class of its backend
-# object: "flexsurv", "cox" (survfit on a coxph fit) or "km" (the fit is a
-# survfit).
+# "flexsurv", "cox" or "km", read from the class of the backend object.
 .sest_curve_engine <- function(fit) {
   raw <- fit@fit
   if (inherits(raw, "flexsurvreg")) {

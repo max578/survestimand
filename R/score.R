@@ -174,9 +174,8 @@ sest_score <- function(fit, data, times) {
   }, numeric(1))
 }
 
-# Kaplan-Meier estimate of the censoring survival G, with events taken to come
-# before censoring at a tied time: a subject who dies at t is not at risk of
-# being censored at t. Returns a function of time; `left = TRUE` gives G(t-).
+# Censoring survival G with events before censoring at a tied time, as in
+# riskRegression; `left = TRUE` gives G(t-).
 .sest_censoring_km <- function(time, status) {
   cj <- sort(unique(time[status == 0L]))
   n_j <- vapply(cj, function(c) sum(time > c | (time == c & status == 0L)),
