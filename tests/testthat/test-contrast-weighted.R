@@ -31,6 +31,7 @@ test_that("frequency-weighted Cox standardisation equals the expanded data", {
 })
 
 test_that("frequency-weighted Weibull standardisation equals the expanded data", {
+  skip_if_not_installed("flexsurv")
   r <- .std_pair("weibull")
   expect_equal(r$w$arms$estimate, r$e$arms$estimate, tolerance = 1e-6)
   expect_equal(r$w$contrasts$estimate, r$e$contrasts$estimate,
@@ -38,6 +39,7 @@ test_that("frequency-weighted Weibull standardisation equals the expanded data",
 })
 
 test_that("frequency-weighted spline standardisation equals the expanded data", {
+  skip_if_not_installed("flexsurv")
   # No interior knots, so the knot placement cannot depend on the repeats.
   r <- .std_pair("spline", k = 0)
   expect_equal(r$w$arms$estimate, r$e$arms$estimate, tolerance = 1e-6)
