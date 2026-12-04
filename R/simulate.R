@@ -227,7 +227,8 @@ sest_simulate <- function(data, arm, cuts = numeric(0), rates,
   if (any(!is.finite(truth$z)) || any(abs(truth$z) > 5)) {
     .sest_refuse("truth_routes_disagree", sprintf(paste0(
       "the exact and Monte Carlo truths disagree (largest |z| = %.2f); the ",
-      "rates are probably extreme for the horizon."), max(abs(truth$z))))
+      "rates may be too high for the horizon, leaving too few subjects at ",
+      "risk; lower them or shorten `times` and `tau`."), max(abs(truth$z))))
   }
 
   # Administrative censoring of the planted histories.

@@ -43,8 +43,11 @@ sest_ic <- function(...) {
   }
   ns <- vapply(fits, function(f) f@n, integer(1))
   if (length(unique(ns)) > 1L) {
-    .sest_refuse("different_data", "the fits use different numbers of rows; ",
-                 "their criteria are not comparable.")
+    .sest_refuse("different_data", "the fits use different numbers of rows (",
+                 paste(ns, collapse = ", "), "), so their criteria are not ",
+                 "comparable. A covariate with missing values drops rows from ",
+                 "the fits that use it; fit every model on the same complete ",
+                 "rows.")
   }
   nm <- names(fits) %||% rep("", length(fits))
   methods <- vapply(fits, function(f) f@method, character(1))

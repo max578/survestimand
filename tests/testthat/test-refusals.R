@@ -189,3 +189,8 @@ test_that("exact ties in the PH check and the power-gate refusal carry their cla
   expect_s3_class(r, "sest_refusal_underpowered")
   expect_s3_class(r, "sest_refusal")
 })
+
+test_that("a character subset is refused with a message about subset", {
+  refused(survestimand(survival::Surv(time, status) ~ age, .fx_lung(),
+                       subset = "x"), "bad_argument")
+})

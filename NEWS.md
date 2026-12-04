@@ -114,6 +114,10 @@ below keep the old names.
   `group` or `profile` depending on the fit and always a 95 % interval.
 * `sest_contrast()` and `sest_cr_contrast()` refuse an `n_boot` that is not
   a whole number.
+* Refusals name a likely cause and a remedy: a horizon past follow-up, a
+  failed bootstrap, fits on different rows, a model with nothing to
+  estimate, and disagreeing simulation truths. A character `subset` is
+  refused.
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.

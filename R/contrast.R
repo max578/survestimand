@@ -200,7 +200,7 @@ sest_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   if (horizon > last) {
     .sest_refuse("horizon_beyond_data", sprintf(paste0(
       "the horizon %g is past the last observed time (%g) in at least one ",
-      "arm."), horizon, last))
+      "arm; choose `times` and `tau` no later than %g."), horizon, last, last))
   }
   list(data = data, levels = lv)
 }
@@ -460,8 +460,10 @@ sest_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   failed <- vapply(reps, inherits, logical(1), what = "error")
   if (mean(failed) > 0.1) {
     .sest_refuse("bootstrap_failed", sprintf(
-      "%d of %d bootstrap refits failed; first error: %s", sum(failed), n_boot,
-      conditionMessage(reps[[which(failed)[1L]]])))
+      paste0("%d of %d bootstrap refits failed; first error: %s. A ",
+             "resample can lose every row of a small factor level or every ",
+             "event of an arm; merge sparse levels or simplify the model."),
+      sum(failed), n_boot, conditionMessage(reps[[which(failed)[1L]]])))
   }
   if (any(failed)) {
     warning(sprintf("%d of %d bootstrap refits failed and were dropped; first ",

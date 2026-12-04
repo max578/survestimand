@@ -41,6 +41,10 @@
   }
 
   if (!is.null(out$subset)) {
+    if (!is.logical(out$subset) && !is.numeric(out$subset)) {
+      .sest_refuse("bad_argument", "`subset` must be a logical vector or ",
+                   "row numbers.")
+    }
     rows <- if (is.logical(out$subset)) {
       which(out$subset)
     } else {

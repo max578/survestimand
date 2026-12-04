@@ -85,7 +85,8 @@ survestimand <- function(formula, data, method = "cox", ...,
   cf <- res$coef %||% numeric(0)
   if (length(cf) > 0L && all(is.na(cf))) {
     .sest_refuse("not_estimable", "no coefficient of the model can be ",
-                 "estimated from these data.")
+                 "estimated from these data: every predictor is constant or ",
+                 "collinear with another in the complete rows.")
   }
   out <- sest_fit(
     method = method, kind = res$kind, backend = res$backend, fit = res$raw,
