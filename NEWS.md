@@ -70,6 +70,9 @@ below keep the old names.
   (`sest_refusal_no_covariance`). Without MASS it drew independent normals
   that ignored the covariance, and without a covariance it drew with unit
   variance, in both cases silently.
+* `sest_tidy()` names a flexsurv baseline parameter by the scale of its
+  estimate, for example `log(shape)` and `logit(theta)`. The log-scale
+  estimates were reported under the plain names `shape` and `scale`.
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.

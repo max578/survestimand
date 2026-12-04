@@ -22,7 +22,9 @@ that declares none).
 \description{
 Return the coefficient table with standard errors, the exponentiated effect
 and Wald confidence intervals. Covariate rows and baseline distribution
-parameters are separated by a \code{component} column, and the \code{ratio_type} column
+parameters are separated by a \code{component} column (a baseline parameter that
+flexsurv estimates on the log or logit scale is named so, for example
+\code{log(shape)}), and the \code{ratio_type} column
 records whether a covariate effect reads as a hazard ratio (proportional
 hazards) or a time ratio (accelerated failure time). Auxiliary parameters (a
 log-scale, a shape) are never exponentiated into the ratio column, so a

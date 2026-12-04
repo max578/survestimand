@@ -11,13 +11,17 @@ test_that("tidy separates auxiliary parameters and labels the ratio", {
                     "ratio", "conf_low", "conf_high") %in% names(tab)))
   # shape and scale are auxiliary: never a ratio.
   aux <- tab[tab$component == "auxiliary", ]
-  expect_true(all(c("shape", "scale") %in% aux$term))
+  expect_true(all(c("log(shape)", "log(scale)") %in% aux$term))
   expect_true(all(is.na(aux$ratio)))
   expect_true(all(is.na(aux$ratio_type)))
-  # covariates are time ratios for an AFT family.
+  # Covariates are time ratios for an AFT family. Oracle: the same Weibull
+  # model from survival::survreg().
   cov <- tab[tab$component == "covariate", ]
   expect_true(all(cov$ratio_type == "TR"))
-  expect_equal(cov$ratio, exp(cov$estimate))
+  sr <- survival::survreg(survival::Surv(time, status) ~ age + sex, df,
+                          dist = "weibull")
+  expect_equal(cov$ratio, unname(exp(coef(sr)[c("age", "sex")])),
+               tolerance = 1e-4)
 })
 
 test_that("Cox tidy gives hazard ratios for every covariate", {
@@ -135,4 +139,16 @@ test_that("a registered parametric method on another backend is refused, not mis
   td <- sest_tidy(pr)
   expect_identical(td$ratio_type[td$term == "age"], "probit")
   expect_true(all(is.na(td$ratio)))
+})
+
+test_that("sest_tidy names flexsurv baseline parameters on the scale they are reported", {
+  skip_if_not_installed("flexsurv")
+  w <- survestimand(survival::Surv(time, status) ~ age, .fx_lung(),
+                    method = "weibull", warn_underpowered = FALSE)
+  td <- sest_tidy(w)
+  aux <- td[td$component == "auxiliary", ]
+  expect_identical(aux$term, c("log(shape)", "log(scale)"))
+  # Oracle: flexsurv's natural-scale estimates.
+  expect_equal(exp(aux$estimate), unname(w@fit$res[c("shape", "scale"), "est"]))
+  expect_identical(names(coef(w)), c("shape", "scale", "age"))
 })

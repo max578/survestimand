@@ -76,7 +76,9 @@ S7::method(summary, sest_fit) <- function(object, ...) {
 #'
 #' Return the coefficient table with standard errors, the exponentiated effect
 #' and Wald confidence intervals. Covariate rows and baseline distribution
-#' parameters are separated by a `component` column, and the `ratio_type` column
+#' parameters are separated by a `component` column (a baseline parameter that
+#' flexsurv estimates on the log or logit scale is named so, for example
+#' `log(shape)`), and the `ratio_type` column
 #' records whether a covariate effect reads as a hazard ratio (proportional
 #' hazards) or a time ratio (accelerated failure time). Auxiliary parameters (a
 #' log-scale, a shape) are never exponentiated into the ratio column, so a
@@ -126,13 +128,31 @@ sest_tidy <- function(fit, conf_level = 0.95) {
   conf_low <- ifelse(no_ratio, NA_real_, exp(est - z * se))
   conf_high <- ifelse(no_ratio, NA_real_, exp(est + z * se))
   data.frame(
-    term = names(est),
+    term = .sest_aux_scale_names(fit, names(est)),
     component = ifelse(is_aux, "auxiliary", "covariate"),
     estimate = unname(est), std_error = unname(se),
     ratio_type = ifelse(is_aux, NA_character_, fit@ratio_type),
     ratio = unname(ratio),
     conf_low = unname(conf_low), conf_high = unname(conf_high),
     stringsAsFactors = FALSE)
+}
+
+# Term names with each flexsurv baseline parameter labelled by the scale its
+# estimate is on, e.g. `log(shape)`.
+.sest_aux_scale_names <- function(fit, terms) {
+  dl <- if (inherits(fit@fit, "flexsurvreg")) fit@fit$dlist
+  if (is.null(dl) || length(dl$transforms) != length(dl$pars)) {
+    return(terms)
+  }
+  scale <- vapply(dl$transforms, function(tr) {
+    if (identical(tr, base::log)) "log"
+    else if (identical(tr, stats::qlogis)) "logit"
+    else ""
+  }, character(1L))
+  i <- match(terms, dl$pars)
+  hit <- !is.na(i) & nzchar(scale[i])
+  terms[hit] <- paste0(scale[i[hit]], "(", terms[hit], ")")
+  terms
 }
 
 #' Predict survival curves for a fit
