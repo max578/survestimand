@@ -60,7 +60,9 @@
 #' @param tau Horizon for `os_rmst` and `rec_time_lost`.
 #' @param reference Reference arm level (default: the first level).
 #' @param seed Integer seed. The caller's random-number state is restored.
-#' @param n_mc Monte Carlo draws per arm for the second route.
+#' @param n_mc Monte Carlo draws per arm for the second route. Peak memory
+#'   grows in proportion: about 36 MB per 100,000 draws in the two-arm
+#'   example below.
 #'
 #' @returns A `sest_simulation` list: `data` (the input with `efs_time`,
 #'   `efs_event` (a factor: censor, recurrence, death), `os_time`,
@@ -86,7 +88,7 @@ sest_simulate <- function(data, arm, cuts = numeric(0), rates,
                           arm_effects = list(), covariate_effects = list(),
                           arm_modifiers = list(), fade_time = NULL,
                           fade_factor = 0, censor_time, times, tau,
-                          reference = NULL, seed = 1L, n_mc = 1e6) {
+                          reference = NULL, seed = 1L, n_mc = 1e5) {
   trans <- c("recurrence", "death", "death_after")
   if (!is.data.frame(data) || !arm %in% names(data)) {
     .sest_refuse("bad_argument", "`arm` must name a column of `data`.")

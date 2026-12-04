@@ -19,7 +19,7 @@ sest_simulate(
   tau,
   reference = NULL,
   seed = 1L,
-  n_mc = 1e+06
+  n_mc = 1e+05
 )
 }
 \arguments{
@@ -59,7 +59,9 @@ row of \code{data}.}
 
 \item{seed}{Integer seed. The caller's random-number state is restored.}
 
-\item{n_mc}{Monte Carlo draws per arm for the second route.}
+\item{n_mc}{Monte Carlo draws per arm for the second route. Peak memory
+grows in proportion: about 36 MB per 100,000 draws in the two-arm
+example below.}
 }
 \value{
 A \code{sest_simulation} list: \code{data} (the input with \code{efs_time},

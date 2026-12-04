@@ -11,6 +11,7 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6,
                       fig.height = 4.2, dpi = 110)
 set.seed(1L)
+has_flexsurv <- requireNamespace("flexsurv", quietly = TRUE)
 ```
 
 `survestimand()` fits a survival model chosen by name, checks the number of
@@ -37,9 +38,10 @@ sest_methods()
 
 ## A first fit
 
-A Weibull accelerated-failure-time model on the lung-cancer data:
+A Weibull accelerated-failure-time model on the lung-cancer data (the
+parametric methods need the flexsurv package):
 
-```{r}
+```{r, eval = has_flexsurv}
 fit <- survestimand(survival::Surv(time, status) ~ age + sex, survival::lung,
                     method = "weibull")
 fit
@@ -48,7 +50,7 @@ fit
 `sest_tidy()` gives the coefficient table with ratios and confidence
 intervals; `sest_curve()` gives predicted survival on a time grid.
 
-```{r}
+```{r, eval = has_flexsurv}
 sest_tidy(fit)
 sest_curve(fit, times = c(100, 300, 500))
 ```
@@ -65,20 +67,22 @@ sest_tidy(cox)
 
 ## The small-sample gate
 
-Survival models identify from events, not rows. Peduzzi et al.'s
-events-per-variable (EPV) heuristic --
-$$\mathrm{EPV} = \dfrac{\text{number of events}}{\text{number of predictors}},$$
-with $\mathrm{EPV} \geq 10$ as the conventional floor -- is the standard guard
-against coefficients and standard errors that cannot be trusted from too few
-failures. On a small subset the gate flags the fit as under-powered:
+The information in survival data comes from the events, not the rows. The
+events per variable,
+$$\mathrm{EPV} = \dfrac{\text{number of events}}{\text{number of estimated parameters}},$$
+is checked against a floor of 10, a heuristic from simulations of the Cox
+model (Peduzzi et al. 1995) in which fewer events per parameter gave biased
+coefficients and inaccurate standard errors. On a small subset the gate flags
+the fit as under-powered:
 
 ```{r}
 small <- survival::lung[1:25, ]
 sest_power(survival::Surv(time, status) ~ age + sex + ph.ecog, small)
 ```
 
-`survestimand()` runs this automatically and warns, so you can simplify, penalise, or
-abstain rather than trust over-fit estimates.
+`survestimand()` runs this check on every fit and warns when the count is
+below the floor; `on_underpowered = "abstain"` returns a refusal instead of a
+fit.
 
 ## Visualising a fit
 
@@ -199,7 +203,7 @@ sest_score(cox, survival::lung, times = c(200, 400, 600))
 
 ## Adding a method
 
-Adding a method is one registry call; the public interface does not change.
+`sest_register()` adds a method under a new name:
 
 ```{r}
 sest_register("exp_survreg", kind = "parametric", backend = "survival",
@@ -207,7 +211,16 @@ sest_register("exp_survreg", kind = "parametric", backend = "survival",
     raw <- survival::survreg(formula, data = data, dist = "exponential", ...)
     list(raw = raw, coef = coef(raw), vcov = vcov(raw),
          loglik = as.numeric(logLik(raw)), n = nrow(data),
-         n_events = NA_integer_, kind = "parametric", backend = "survival")
+         n_events = sum(data$status == 2), kind = "parametric",
+         backend = "survival", ratio_type = "TR", aux_pars = "(Intercept)")
   })
 "exp_survreg" %in% sest_methods()$method
 ```
+
+## References
+
+Peduzzi P, Concato J, Feinstein AR, Holford TR. Importance of events per
+independent variable in proportional hazards regression analysis II.
+Accuracy and precision of regression estimates. *Journal of Clinical
+Epidemiology* 1995; 48(12): 1503-1510.
+<https://doi.org/10.1016/0895-4356(95)00048-8>

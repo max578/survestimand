@@ -118,6 +118,8 @@ below keep the old names.
   failed bootstrap, fits on different rows, a model with nothing to
   estimate, and disagreeing simulation truths. A character `subset` is
   refused.
+* The default `n_mc` of `sest_simulate()` is `1e5`. At `1e6` the two-arm
+  help example peaked about 330 MB higher.
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.
