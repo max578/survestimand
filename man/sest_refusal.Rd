@@ -22,6 +22,38 @@ Construct the typed "will not fit" token \code{\link[=survestimand]{survestimand
 condition -- returned as an ordinary value, so a caller inspects it with
 \code{\link[=is_sest_refusal]{is_sest_refusal()}} and needs no \code{tryCatch()}.
 }
+\section{Reason codes}{
+
+Every refusal carries a \code{reason}. The value this function returns has
+\code{reason = "underpowered"}. The other refusals are signalled as errors of
+class \verb{sest_refusal_<reason>} and \code{sest_refusal}, so a caller can catch one
+reason, for example \code{tryCatch(expr, sest_refusal_no_events = function(e) NULL)}.\tabular{ll}{
+   Reason \tab Raised when \cr
+   \code{underpowered} \tab the events-per-variable gate flags the model \cr
+   \code{bad_argument} \tab an argument has the wrong type, length or range \cr
+   \code{bad_response} \tab the response is not a \code{survival::Surv()} object of the type the function takes, or its times are infinite or negative \cr
+   \code{no_data} \tab \code{data} has no complete rows \cr
+   \code{no_events} \tab the response has no events \cr
+   \code{not_estimable} \tab no coefficient of the model can be estimated \cr
+   \code{unknown_method} \tab the method is not in the registry (\code{\link[=sest_methods]{sest_methods()}}) \cr
+   \code{backend_missing} \tab the package the method needs is not installed \cr
+   \code{backend_error} \tab the backend stopped; the message carries its error \cr
+   \code{not_supported} \tab the function does not answer for this kind of fit or option \cr
+   \code{not_cox} \tab \code{\link[=sest_ph_check]{sest_ph_check()}} was given a fit that is not \code{method = "cox"} \cr
+   \code{no_coefficients} \tab the fit has no coefficients to draw from \cr
+   \code{arm_not_in_model} \tab the arm is not a term of the formula \cr
+   \code{horizon_beyond_data} \tab the horizon is past the last observed time in an arm \cr
+   \code{empty_window} \tab a window of \code{\link[=sest_ph_check]{sest_ph_check()}} has no events \cr
+   \code{one_group} \tab the log-rank test was given a single group \cr
+   \code{singular_variance} \tab a log-rank group has no events at risk \cr
+   \code{rank_deficient} \tab the pseudo-observation design matrix is rank deficient \cr
+   \code{bootstrap_failed} \tab a bootstrap refit failed; the message gives the first error \cr
+   \code{different_data} \tab \code{\link[=sest_ic]{sest_ic()}} was given fits on different numbers of rows \cr
+   \code{name_clash} \tab \code{data} already has a column \code{\link[=sest_stack]{sest_stack()}} adds \cr
+   \code{truth_routes_disagree} \tab \code{\link[=sest_simulate]{sest_simulate()}}'s exact and Monte Carlo truths disagree \cr
+}
+}
+
 \examples{
 df <- data.frame(time = rexp(20), status = rbinom(20, 1, 0.2),
                  x1 = rnorm(20), x2 = rnorm(20))

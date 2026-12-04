@@ -13,6 +13,16 @@ below keep the old names.
 * `survkit_triangulate()` is removed. In simulations with a misspecified
   model it flagged at most 6.5 % of replicates (0 % at the default
   threshold), so it did not detect misfit.
+* Every exported function checks its inputs and refuses malformed or
+  degenerate ones with a typed condition: an argument of the wrong type or
+  range, a response with infinite or negative times, data with no complete
+  rows or no events, an unregistered method, a missing backend. An error
+  raised inside a backend is signalled again as
+  `sest_refusal_backend_error` and carries the backend's message.
+  `?sest_refusal` lists the reason codes.
+* `sest_curve()` and `sest_rmst()` refuse competing-risk and recurrent-event
+  fits, whose hazards do not integrate to a survival probability.
+  `sest_score()` refuses frailty, interval-censored and recurrent-event fits.
 
 ## Bug fixes
 
@@ -46,6 +56,18 @@ below keep the old names.
   clustered (robust) variance, `sest_rmst()` and `sest_curve()` on frailty
   and interval-censored fits, and `weights`, `id` or `subset` passed to
   `sest_cr_contrast()`.
+* Interval-censored fits record the backend's log-likelihood, so `sest_ic()`
+  gives them an AIC. It was missing.
+* `sest_score()` stops with an error when the concordance cannot be
+  computed. It returned `NA`.
+* `sest_simulate()` refuses an effect named for a transition the model does
+  not have, which it ignored, and a non-positive `n_mc`.
+
+## Other changes
+
+* DESCRIPTION drops `Remotes:`. orchestraManifest, a suggested package,
+  installs from <https://max578.r-universe.dev>, which DESCRIPTION lists
+  under `Additional_repositories`.
 
 # survkit 0.2.2
 

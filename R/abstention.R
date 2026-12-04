@@ -119,6 +119,37 @@ sest_power <- function(formula, data, min_epv = 10) {
 #'   `n_predictors`, `events_per_variable`, `min_epv`, `underpowered`
 #'   (always `TRUE`), `message`.
 #'
+#' @section Reason codes:
+#' Every refusal carries a `reason`. The value this function returns has
+#' `reason = "underpowered"`. The other refusals are signalled as errors of
+#' class `sest_refusal_<reason>` and `sest_refusal`, so a caller can catch one
+#' reason, for example `tryCatch(expr, sest_refusal_no_events = function(e) NULL)`.
+#'
+#' | Reason | Raised when |
+#' |---|---|
+#' | `underpowered` | the events-per-variable gate flags the model |
+#' | `bad_argument` | an argument has the wrong type, length or range |
+#' | `bad_response` | the response is not a `survival::Surv()` object of the type the function takes, or its times are infinite or negative |
+#' | `no_data` | `data` has no complete rows |
+#' | `no_events` | the response has no events |
+#' | `not_estimable` | no coefficient of the model can be estimated |
+#' | `unknown_method` | the method is not in the registry ([sest_methods()]) |
+#' | `backend_missing` | the package the method needs is not installed |
+#' | `backend_error` | the backend stopped; the message carries its error |
+#' | `not_supported` | the function does not answer for this kind of fit or option |
+#' | `not_cox` | [sest_ph_check()] was given a fit that is not `method = "cox"` |
+#' | `no_coefficients` | the fit has no coefficients to draw from |
+#' | `arm_not_in_model` | the arm is not a term of the formula |
+#' | `horizon_beyond_data` | the horizon is past the last observed time in an arm |
+#' | `empty_window` | a window of [sest_ph_check()] has no events |
+#' | `one_group` | the log-rank test was given a single group |
+#' | `singular_variance` | a log-rank group has no events at risk |
+#' | `rank_deficient` | the pseudo-observation design matrix is rank deficient |
+#' | `bootstrap_failed` | a bootstrap refit failed; the message gives the first error |
+#' | `different_data` | [sest_ic()] was given fits on different numbers of rows |
+#' | `name_clash` | `data` already has a column [sest_stack()] adds |
+#' | `truth_routes_disagree` | [sest_simulate()]'s exact and Monte Carlo truths disagree |
+#'
 #' @examples
 #' df <- data.frame(time = rexp(20), status = rbinom(20, 1, 0.2),
 #'                  x1 = rnorm(20), x2 = rnorm(20))
