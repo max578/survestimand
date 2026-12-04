@@ -40,8 +40,17 @@ test_that("fine_gray is gated on the events of its cause", {
                     on_underpowered = "abstain")
   expect_true(is_sest_refusal(r))
   expect_identical(r$n_events, 1L)
-  expect_warning(survestimand(f, df, method = "fine_gray", cause = "pcm"),
-                 "events per predictor")
+  # One planted event: survival may also warn that a coefficient diverges;
+  # that one warning is muffled by name, any other still surfaces.
+  withCallingHandlers(
+    expect_warning(survestimand(f, df, method = "fine_gray", cause = "pcm"),
+                   "events per predictor"),
+    warning = function(w) {
+      if (grepl("beta may be infinite", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
 })
 
 test_that("the gate counts parameters, as coxph estimates them, not terms", {
