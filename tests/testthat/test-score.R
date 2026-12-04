@@ -93,3 +93,25 @@ test_that("rows with a missing covariate are dropped from predictions and respon
   expect_equal(sest_score(wb, df, times = c(200, 400)),
                sest_score(wb, cc, times = c(200, 400)))
 })
+
+test_that("the Brier score and IPA match riskRegression on data with tied times", {
+  # Oracle: riskRegression 2026.03.11, Score(list(m = 1 - S), Surv(time,
+  # status) ~ 1, times = c(200, 400, 600), metrics = "brier",
+  # cens.model = "km", null.model = TRUE) on the predictions below; lung has
+  # 13 times shared by an event and a censoring.
+  df <- .fx_lung()
+  df$status <- as.integer(df$status == 2L)
+  fit <- survestimand(survival::Surv(time, status) ~ age + sex, df,
+                      method = "cox", warn_underpowered = FALSE)
+  sc <- sest_score(fit, df, times = c(200, 400, 600))
+  brier <- c(0.2088249526, 0.2335447345, 0.1663759323)
+  null <- c(0.2169323177, 0.2358878886, 0.1693864487)
+  expect_equal(sc$brier, brier, tolerance = 1e-8)
+  expect_equal(sc$ipa, 1 - brier / null, tolerance = 1e-7)
+  # Grouped Kaplan-Meier on veteran at day 100 (same oracle).
+  v <- survival::veteran
+  km <- survestimand(survival::Surv(time, status) ~ trt, v, method = "km")
+  sk <- sest_score(km, v, times = 100)
+  expect_equal(sk$brier, 0.2361267, tolerance = 1e-6)
+  expect_equal(sk$ipa, 1 - 0.2361267 / 0.2432751, tolerance = 1e-5)
+})

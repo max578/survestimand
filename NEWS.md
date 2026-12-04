@@ -33,6 +33,10 @@ below keep the old names.
 * `sest_score()` drops rows with a missing response or covariate before it
   predicts, as it already did for the response. It stopped with a plain
   "differing number of rows" error on such data.
+* `sest_score()` estimates the censoring distribution with events before
+  censoring at a tied time and weights a death by the censoring survival just
+  before it, so the Brier score and IPA equal those of riskRegression. They
+  differed in the fourth decimal place on data with tied times.
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.

@@ -154,9 +154,9 @@ sest_score <- function(fit, data, times) {
 # subjects still at risk at t contribute weighted by the censoring survival at t;
 # subjects censored before t drop out (weight zero).
 .sest_brier <- function(surv_mat, time, status, times) {
-  cfit <- survival::survfit(survival::Surv(time, 1 - status) ~ 1)
-  g <- .sest_step_surv(cfit)
-  g_ti <- pmax(vapply(time, g, numeric(1)), 1e-8)
+  g <- .sest_censoring_km(time, status)
+  # A death at T_i is weighted by the censoring survival just before T_i.
+  g_ti <- pmax(g(time, left = TRUE), 1e-8)
   n <- length(time)
 
   vapply(seq_along(times), function(k) {
@@ -173,6 +173,20 @@ sest_score <- function(fit, data, times) {
     contrib[at_risk] <- (1 - sk[at_risk])^2
     mean(w * contrib)
   }, numeric(1))
+}
+
+# Kaplan-Meier estimate of the censoring survival G, with events taken to come
+# before censoring at a tied time: a subject who dies at t is not at risk of
+# being censored at t. Returns a function of time; `left = TRUE` gives G(t-).
+.sest_censoring_km <- function(time, status) {
+  cj <- sort(unique(time[status == 0L]))
+  n_j <- vapply(cj, function(c) sum(time > c | (time == c & status == 0L)),
+                numeric(1))
+  d_j <- tabulate(match(time[status == 0L], cj), nbins = length(cj))
+  g <- cumprod(1 - d_j / n_j)
+  function(t, left = FALSE) {
+    c(1, g)[findInterval(t, cj, left.open = left) + 1L]
+  }
 }
 
 # Right-continuous survival step function of a one-sample survfit.

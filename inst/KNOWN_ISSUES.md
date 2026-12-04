@@ -49,10 +49,10 @@ models (`ic_sp()`, `ic_np()`, `ic_bayes()`), or for `survival::survreg()`.
 
 ## Conventions that differ from other packages
 
-- `sest_score()` estimates the censoring distribution with every subject at
-  risk at a tied time. Packages that remove the subjects with an event at that
-  time first give a Brier score that differs in the fourth decimal place on
-  data with ties, and the same score on data without.
+- `sest_score()` estimates the censoring distribution with events before
+  censoring at a tied time, as riskRegression and pec do: a subject who dies
+  at a time is not at risk of being censored at it, and a death is weighted
+  by the censoring survival just before its time.
 - `sest_pseudo()` uses the infinitesimal jackknife of `survival::pseudo()`.
   It equals the leave-one-out jackknife when no observation is censored before
   the horizon and there are no ties, and is close to it otherwise.
