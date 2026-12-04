@@ -48,9 +48,11 @@ sest_split <- function(formula, data, cuts) {
   time <- y[, 1L]
   status <- y[, 2L]
   if (any(time == 0)) {
-    .sest_refuse("bad_response", sum(time == 0), " row(s) have time 0, ",
-                 "which has no exposure in any interval; give them a small ",
-                 "positive time or drop them.")
+    .sest_refuse("bad_response", sprintf(paste0(
+      "%d %s time 0, which has no exposure in any interval; give a small ",
+      "positive time or drop the %s."), sum(time == 0),
+      if (sum(time == 0) == 1L) "row has" else "rows have",
+      if (sum(time == 0) == 1L) "row" else "rows"))
   }
   edges <- c(0, cuts, Inf)
   k <- length(edges) - 1L

@@ -23,8 +23,8 @@ columns, the identifier, \code{etype} (a factor in the order of \code{events}),
 \description{
 Turn one row per subject with a time and status for each event type into
 one row per subject and event type, for the marginal Cox model of Wei, Lin
-and Weissfeld (1989) or Lin's model: \code{coxph(Surv(time, status) ~ x + strata(etype) + cluster(id))}, whose robust variance accounts for the
-events of one subject being correlated.
+and Weissfeld (1989), \code{coxph(Surv(time, status) ~ x + strata(etype) + cluster(id))}, whose robust variance accounts for the events of one
+subject being correlated.
 }
 \examples{
 st <- sest_stack(survival::mgus2,

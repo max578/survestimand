@@ -56,6 +56,7 @@ reason, for example \code{tryCatch(expr, sest_refusal_no_events = function(e) NU
 }
 
 \examples{
+set.seed(1)
 df <- data.frame(time = rexp(20), status = rbinom(20, 1, 0.2),
                  x1 = rnorm(20), x2 = rnorm(20))
 p <- sest_power(survival::Surv(time, status) ~ x1 + x2, df)

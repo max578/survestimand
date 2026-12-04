@@ -98,8 +98,9 @@ reported; more than 10 percent failures is a refusal.
 Stratified Cox fits are refused, and so are fits made with \code{subset} (fit on
 the subset rows as \code{data} instead). A \verb{(start, stop]} response is refused:
 with a time-varying arm the contrast is not an effect of assignment, and
-sustained-treatment strategies need g-methods (for example the packages
-TrialEmulation or lmtp). Horizons beyond the last observed time in any arm
+sustained-treatment strategies need methods for time-varying treatment
+(g-methods, such as the g-formula; for example the packages
+'TrialEmulation' or 'lmtp'). Horizons beyond the last observed time in any arm
 are refused.
 }
 \examples{

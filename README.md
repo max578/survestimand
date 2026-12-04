@@ -161,9 +161,8 @@ contrasts, pseudo-observation regression and simulation.
 
 `citation("survestimand")` gives:
 
-> Moldovan, M. (2026). survestimand: Survival Models, Standardised Contrasts and
-> Pseudo-Observations. R package version 0.1.0.
-> https://github.com/max578/survestimand
+> Moldovan M (2026). survestimand: Survival Estimands from Many Models
+> Through One Interface. <https://github.com/max578/survestimand>.
 
 ## References
 

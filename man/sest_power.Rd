@@ -47,6 +47,7 @@ one variance for each random-effect term (\code{(1 | g)} counts one). \code{stra
 spline counts its basis columns, not its effective degrees of freedom.
 }
 \examples{
+set.seed(1)
 df <- data.frame(time = rexp(40), status = rbinom(40, 1, 0.3),
                  x1 = rnorm(40), x2 = rnorm(40))
 sest_power(survival::Surv(time, status) ~ x1 + x2, df)$verdict

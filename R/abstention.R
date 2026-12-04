@@ -47,6 +47,7 @@
 #' \doi{10.1016/0895-4356(95)00048-8}
 #'
 #' @examples
+#' set.seed(1)
 #' df <- data.frame(time = rexp(40), status = rbinom(40, 1, 0.3),
 #'                  x1 = rnorm(40), x2 = rnorm(40))
 #' sest_power(survival::Surv(time, status) ~ x1 + x2, df)$verdict
@@ -74,9 +75,11 @@ sest_power <- function(formula, data, min_epv = 10, cause = NULL) {
     events_per_variable = epv, min_epv = min_epv, underpowered = underpowered,
     verdict = if (is.na(epv)) "unknown" else if (underpowered) "underpowered" else "ok",
     advice = if (underpowered) {
-      sprintf(paste0("only %.1f events per predictor (< %g): coefficients and ",
-                     "standard errors are unreliable -- prefer a simpler model, a ",
-                     "penalised fit, or abstain."), epv, min_epv)
+      sprintf(paste0("only %.1f events per predictor (< %g): the ",
+                     "coefficients and their standard errors are unreliable. ",
+                     "Use fewer predictors, a penalised fit ",
+                     "(method = \"cox_ridge\"), or on_underpowered = ",
+                     "\"abstain\"."), epv, min_epv)
     } else {
       NA_character_
     })
@@ -152,6 +155,7 @@ sest_power <- function(formula, data, min_epv = 10, cause = NULL) {
 #' | `truth_routes_disagree` | [sest_simulate()]'s exact and Monte Carlo truths disagree |
 #'
 #' @examples
+#' set.seed(1)
 #' df <- data.frame(time = rexp(20), status = rbinom(20, 1, 0.2),
 #'                  x1 = rnorm(20), x2 = rnorm(20))
 #' p <- sest_power(survival::Surv(time, status) ~ x1 + x2, df)

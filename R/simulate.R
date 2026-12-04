@@ -69,6 +69,7 @@
 #'   settings.
 #'
 #' @examples
+#' set.seed(1)
 #' d <- data.frame(arm = factor(rep(c("ctl", "trt"), 100)),
 #'                 age = stats::rnorm(200, 60, 10))
 #' sim <- sest_simulate(d, "arm", cuts = 2,
