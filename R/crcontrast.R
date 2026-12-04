@@ -26,8 +26,9 @@
 #' Intervals come from the seeded bootstrap of [sest_contrast()].
 #'
 #' @param formula `survival::Surv(time, event) ~ arm + covariates`, with
-#'   `event` a factor whose first level is censoring. The Aalen-Johansen method
-#'   uses the arm only.
+#'   `event` a factor whose first level is censoring. For the Aalen-Johansen
+#'   method the right-hand side is the arm alone; other variables are
+#'   refused.
 #' @param data A data frame.
 #' @param arm Name of the arm column.
 #' @param cause The level of `event` to contrast.
@@ -85,6 +86,7 @@ sest_cr_contrast <- function(formula, data, arm, cause, times = NULL,
     .sest_refuse("not_supported", "the delta interval is available for ",
                  "the Aalen-Johansen method only.")
   }
+  if (is_aj) .sest_check_km_rhs(formula, arm, "Aalen-Johansen contrast")
   prep <- .sest_arm_prep(formula, data, arm, reference, times, tau,
                          need_in_model = !is_aj)
   data <- prep$data

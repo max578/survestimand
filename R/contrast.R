@@ -190,10 +190,7 @@ sest_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   if (length(lv) < 2L) {
     .sest_refuse("one_group", "the arm has fewer than two levels in `data`.")
   }
-  reference <- reference %||% lv[1L]
-  if (!reference %in% lv) {
-    .sest_refuse("bad_argument", "`reference` is not a level of the arm.")
-  }
+  reference <- .sest_arm_level(reference %||% lv[1L], lv)
   lv <- c(reference, setdiff(lv, reference))
   # Horizon within the follow-up of every arm.
   y <- .sest_response(formula, data)
@@ -223,15 +220,31 @@ sest_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
   invisible(TRUE)
 }
 
-# The Kaplan-Meier contrast compares the arms pooled over everything else, so a
-# fit that also splits by another variable (a strata() term included) is refused.
-.sest_check_km_rhs <- function(formula, arm) {
+# The level of the arm `reference` names, in the arm's own type, so a numeric
+# arm takes `2` or `"2"`.
+.sest_arm_level <- function(reference, lv) {
+  i <- if (length(reference) == 1L) {
+    match(as.character(reference), as.character(lv))
+  } else {
+    NA_integer_
+  }
+  if (is.na(i)) {
+    .sest_refuse("bad_argument", "`reference` must be one level of the arm: ",
+                 paste(lv, collapse = ", "), ".")
+  }
+  lv[i]
+}
+
+# An unadjusted (Kaplan-Meier or Aalen-Johansen) contrast compares the arms
+# pooled over everything else, so a formula that also splits by another
+# variable (a strata() term included) is refused.
+.sest_check_km_rhs <- function(formula, arm, what = "Kaplan-Meier contrast") {
   other <- setdiff(all.vars(formula[[3L]]), arm)
   if (length(other) > 0L) {
-    .sest_refuse("not_supported", "the Kaplan-Meier contrast pools over ",
-                 "every variable but the arm, so the fit's `",
+    .sest_refuse("not_supported", "the ", what, " pools over ",
+                 "every variable but the arm, so `",
                  paste(other, collapse = "`, `"), "` would be ignored; ",
-                 "fit `~ ", arm, "` or `~ 1`.")
+                 "use `~ ", arm, "`.")
   }
   invisible(TRUE)
 }

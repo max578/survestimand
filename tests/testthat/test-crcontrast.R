@@ -123,3 +123,10 @@ test_that("counting-process data and row arguments in ... are refused", {
       class = "sest_refusal_not_supported")
   }
 })
+
+test_that("the Aalen-Johansen contrast refuses covariates it would ignore", {
+  mg <- .fx_mgus()
+  expect_error(sest_cr_contrast(survival::Surv(etime, event) ~ sex + age, mg,
+                                arm = "sex", cause = "pcm", times = 120),
+               class = "sest_refusal_not_supported")
+})

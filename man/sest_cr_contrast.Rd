@@ -22,8 +22,9 @@ sest_cr_contrast(
 }
 \arguments{
 \item{formula}{\code{survival::Surv(time, event) ~ arm + covariates}, with
-\code{event} a factor whose first level is censoring. The Aalen-Johansen method
-uses the arm only.}
+\code{event} a factor whose first level is censoring. For the Aalen-Johansen
+method the right-hand side is the arm alone; other variables are
+refused.}
 
 \item{data}{A data frame.}
 

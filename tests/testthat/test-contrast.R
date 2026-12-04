@@ -184,3 +184,18 @@ test_that("a contrast on data other than the fitting data is refused", {
   expect_s3_class(sest_contrast(cx, v3, arm = "trt", tau = 90,
                                 interval = "none"), "sest_contrast")
 })
+
+test_that("a numeric arm takes its reference as a number or a string", {
+  v <- survival::veteran
+  cx <- survestimand(survival::Surv(time, status) ~ trt + karno, v,
+                     method = "cox")
+  a <- sest_contrast(cx, v, arm = "trt", tau = 180, reference = 2,
+                     interval = "none")
+  b <- sest_contrast(cx, v, arm = "trt", tau = 180, reference = "2",
+                     interval = "none")
+  expect_equal(a$contrasts, b$contrasts)
+  expect_identical(a$contrasts$reference, "2")
+  # Oracle: minus the contrast against reference 1.
+  c1 <- sest_contrast(cx, v, arm = "trt", tau = 180, interval = "none")
+  expect_equal(a$contrasts$estimate, -c1$contrasts$estimate)
+})

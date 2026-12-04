@@ -83,6 +83,10 @@ below keep the old names.
 * `sest_ic()` and `logLik()` count the degrees of freedom the backend
   reports, so a `cox_ridge` or `frailty` fit uses its effective degrees of
   freedom. They counted the coefficients.
+* `sest_cr_contrast(method = "aalen_johansen")` refuses a formula with
+  variables besides the arm, which it ignored. The contrast functions take
+  the `reference` of a numeric arm as a number or a string; `"2"` ended in
+  an untyped contrasts error.
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.
