@@ -4,7 +4,7 @@
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![R-CMD-check](https://github.com/max578/survestimand/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/max578/survestimand/actions/workflows/R-CMD-check.yaml)
 [![Codecov test coverage](https://codecov.io/gh/max578/survestimand/graph/badge.svg)](https://app.codecov.io/gh/max578/survestimand)
-[![r-universe](https://max578.r-universe.dev/badges/survestimand)](https://max578.r-universe.dev/survestimand)
+[![r-universe](https://max578.r-universe.dev/survestimand/badges/version)](https://max578.r-universe.dev/survestimand)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![pkgdown](https://github.com/max578/survestimand/actions/workflows/pkgdown.yaml/badge.svg)](https://max578.github.io/survestimand/)
 <!-- badges: end -->
