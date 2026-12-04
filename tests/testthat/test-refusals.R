@@ -82,7 +82,8 @@ test_that("a backend failure is a typed refusal carrying the backend's message",
     survestimand(survival::Surv(time, status) ~ sex, one, method = "weibull"),
     sest_refusal = function(e) e)
   expect_s3_class(err, "sest_refusal_backend_error")
-  expect_match(conditionMessage(err), "stopped with: contrasts")
+  # R-devel prefixes the contrasts message with the variable name.
+  expect_match(conditionMessage(err), "stopped with: .*contrasts")
 })
 
 test_that("fits with no survival curve are refused by the curve functions", {
