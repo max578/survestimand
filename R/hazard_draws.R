@@ -21,7 +21,7 @@
 #' @param cuts Increasing positive interior cut points.
 #'
 #' @returns A data frame with the covariate columns of the right-hand side and
-#'   `.id` (row of `data`), `interval` (a factor labelled `"(a,b]"`), `start`,
+#'   `.id` (the row number in `data`; rows with a missing value are dropped), `interval` (a factor labelled `"(a,b]"`), `start`,
 #'   `stop`, `exposure`, `log_exposure` and `event`.
 #'
 #' @examples
@@ -34,13 +34,12 @@
 #' @seealso [sest_from_hazard_draws()].
 #' @export
 sest_split <- function(formula, data, cuts) {
-  if (!is.numeric(cuts) || any(!is.finite(cuts)) || any(cuts <= 0) ||
-      is.unsorted(cuts, strictly = TRUE)) {
-    .sest_refuse("bad_argument", "`cuts` must be increasing positive times.")
-  }
+  .sest_check_formula(formula)
+  .sest_check_data(data)
+  .sest_check_cuts(cuts)
   rhs_vars <- all.vars(formula[[3L]])
-  data <- data[stats::complete.cases(data[, all.vars(formula), drop = FALSE]), ,
-               drop = FALSE]
+  rows <- which(stats::complete.cases(data[, all.vars(formula), drop = FALSE]))
+  data <- data[rows, , drop = FALSE]
   y <- .sest_response(formula, data)
   if (!identical(attr(y, "type"), "right") || !is.null(attr(y, "states"))) {
     .sest_refuse("bad_response", "the response must be a right-censored ",
@@ -48,6 +47,11 @@ sest_split <- function(formula, data, cuts) {
   }
   time <- y[, 1L]
   status <- y[, 2L]
+  if (any(time == 0)) {
+    .sest_refuse("bad_response", sum(time == 0), " row(s) have time 0, ",
+                 "which has no exposure in any interval; give them a small ",
+                 "positive time or drop them.")
+  }
   edges <- c(0, cuts, Inf)
   k <- length(edges) - 1L
   labels <- sprintf("(%s,%s]", format(edges[-length(edges)], trim = TRUE),
@@ -57,7 +61,7 @@ sest_split <- function(formula, data, cuts) {
   j <- sequence(n_int)
   start <- edges[j]
   stop <- pmin(time[id], edges[j + 1L])
-  out <- data.frame(.id = id, data[id, rhs_vars, drop = FALSE],
+  out <- data.frame(.id = rows[id], data[id, rhs_vars, drop = FALSE],
                     interval = factor(labels[j], levels = labels),
                     start = start, stop = stop, exposure = stop - start,
                     log_exposure = log(stop - start),
@@ -141,7 +145,17 @@ sest_from_hazard_draws <- function(draws, cuts, formula, data, arm,
   if (is.null(times) && is.null(tau)) {
     .sest_refuse("bad_argument", "give `times`, `tau` or both.")
   }
-  if (!is.null(times) && (any(!is.finite(times)) || any(times <= 0))) {
+  .sest_check_cuts(cuts)
+  .sest_check_data(data)
+  if (!inherits(formula, "formula") || length(formula) != 2L) {
+    .sest_refuse("bad_argument", "`formula` must be a one-sided formula, ",
+                 "for example `~ arm + age`.")
+  }
+  if (!is.character(arm) || length(arm) != 1L || !arm %in% names(data)) {
+    .sest_refuse("bad_argument", "`arm` must name one column of `data`.")
+  }
+  if (!is.null(times) && (!is.numeric(times) || any(!is.finite(times)) ||
+                          any(times <= 0))) {
     .sest_refuse("bad_argument", "`times` must be positive finite times.")
   }
   if (!is.null(tau)) .sest_check_time(tau, "tau")
@@ -160,11 +174,10 @@ sest_from_hazard_draws <- function(draws, cuts, formula, data, arm,
                drop = FALSE]
   a <- data[[arm]]
   lv <- if (is.factor(a)) levels(droplevels(a)) else sort(unique(a))
-  reference <- reference %||% lv[1L]
-  if (!reference %in% lv || length(lv) < 2L) {
-    .sest_refuse("bad_argument", "the arm needs two levels including ",
-                 "`reference`.")
+  if (length(lv) < 2L) {
+    .sest_refuse("one_group", "the arm has fewer than two levels in `data`.")
   }
+  reference <- .sest_arm_level(reference %||% lv[1L], lv)
   lv <- c(reference, setdiff(lv, reference))
   cr <- !is.null(draws_competing)
   if (cr) {
@@ -232,6 +245,15 @@ sest_from_hazard_draws <- function(draws, cuts, formula, data, arm,
                         res$contrasts$arm, sep = "|")
   res$draws_contrasts <- dm
   res
+}
+
+# Increasing, positive, finite interior cut points (none for one interval).
+.sest_check_cuts <- function(cuts) {
+  if (!is.numeric(cuts) || any(!is.finite(cuts)) ||
+      any(cuts <= 0) || is.unsorted(cuts, strictly = TRUE)) {
+    .sest_refuse("bad_argument", "`cuts` must be increasing positive times.")
+  }
+  invisible(TRUE)
 }
 
 # Interval hazards, rows x intervals, for one draw.

@@ -152,3 +152,30 @@ test_that("malformed draws are refused", {
                           survival::veteran, cuts = c(5, 2)),
                class = "sest_refusal")
 })
+
+test_that("sest_split numbers rows of data and refuses a time of zero", {
+  v <- survival::veteran[1:6, ]
+  v$karno[2L] <- NA
+  sp <- sest_split(survival::Surv(time, status) ~ trt + karno, v, cuts = 50)
+  expect_false(2L %in% sp$.id)
+  expect_setequal(unique(sp$.id), c(1L, 3:6))
+  expect_equal(sp$karno[sp$.id == 3L][1L], v$karno[3L])
+  v$time[4L] <- 0
+  v$karno[2L] <- 60
+  expect_error(sest_split(survival::Surv(time, status) ~ trt, v, cuts = 50),
+               class = "sest_refusal_bad_response")
+  expect_error(sest_split(survival::Surv(time, status) ~ trt, "notdf",
+                          cuts = 50), class = "sest_refusal_bad_argument")
+})
+
+test_that("hazard draws refuse unsorted cuts and an arm that is not a column", {
+  v <- survival::veteran
+  dr <- matrix(0, 2, 4, dimnames = list(NULL, c("interval(0,30]",
+               "interval(30,90]", "interval(90,Inf]", "trt")))
+  expect_error(sest_from_hazard_draws(dr, cuts = c(90, 30), ~ trt, v,
+                                      arm = "trt", tau = 100),
+               class = "sest_refusal_bad_argument")
+  expect_error(sest_from_hazard_draws(dr, cuts = c(30, 90), ~ trt, v,
+                                      arm = c("trt", "x"), tau = 100),
+               class = "sest_refusal_bad_argument")
+})

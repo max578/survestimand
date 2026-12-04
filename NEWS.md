@@ -89,6 +89,10 @@ below keep the old names.
   an untyped contrasts error.
 * `cluster` and `istate` are evaluated in `data` and passed to the backend,
   like `weights` and `id`. `cluster = inst` ended in "object not found".
+* `sest_split()` numbers `.id` by the row of `data`, not by the row among
+  the complete rows, and refuses a time of 0, whose row it dropped.
+  `sest_from_hazard_draws()` checks `cuts`, `arm`, `data` and `formula`
+  first; unsorted cuts ended in a base R error.
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.

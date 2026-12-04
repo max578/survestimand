@@ -17,7 +17,7 @@ outcome.}
 }
 \value{
 A data frame with the covariate columns of the right-hand side and
-\code{.id} (row of \code{data}), \code{interval} (a factor labelled \code{"(a,b]"}), \code{start},
+\code{.id} (the row number in \code{data}; rows with a missing value are dropped), \code{interval} (a factor labelled \code{"(a,b]"}), \code{start},
 \code{stop}, \code{exposure}, \code{log_exposure} and \code{event}.
 }
 \description{
