@@ -22,11 +22,11 @@ survestimand(
 \item{method}{Character registry key (default \code{"weibull"}); see
 \code{\link[=sest_methods]{sest_methods()}}.}
 
-\item{...}{Passed to the backend estimator. \code{weights}, \code{id} and \code{subset}
-are read as the backend reads them: a bare name or expression is
-evaluated in \code{data}, and a vector is used as given. \code{subset} is applied
+\item{...}{Passed to the backend estimator. \code{weights}, \code{id}, \code{cluster},
+\code{istate} and \code{subset} are read as the backend reads them: a bare name or
+expression is evaluated in \code{data}, and a vector is used as given. \code{subset} is applied
 to \code{data} before the power gate, so the counts describe the rows fitted.
-\code{fine_gray} refuses \code{weights} and \code{id}.}
+\code{fine_gray} refuses the four row arguments.}
 
 \item{check_power}{Logical; run the events-per-variable gate (default \code{TRUE}).}
 
@@ -53,8 +53,7 @@ returned as a single typed object (\link{sest_fit}) with consistent \code{print}
 }
 \details{
 The left-hand side of \code{formula} is a \code{survival::Surv()} response. Extra
-arguments in \code{...} pass straight to the backend estimator, so any backend
-option remains reachable.
+arguments in \code{...} pass to the backend estimator.
 }
 \examples{
 \dontshow{if (requireNamespace("flexsurv", quietly = TRUE)) withAutoprint(\{ # examplesIf}

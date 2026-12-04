@@ -87,6 +87,8 @@ below keep the old names.
   variables besides the arm, which it ignored. The contrast functions take
   the `reference` of a numeric arm as a number or a string; `"2"` ended in
   an untyped contrasts error.
+* `cluster` and `istate` are evaluated in `data` and passed to the backend,
+  like `weights` and `id`. `cluster = inst` ended in "object not found".
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.

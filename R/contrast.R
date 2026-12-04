@@ -419,7 +419,7 @@ sest_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
 .sest_refit <- function(fit, data) {
   cl <- as.list(fit@call)[-1L]
   drop <- c("formula", "data", "method", "check_power", "warn_underpowered",
-            "on_underpowered", "weights", "id", "subset")
+            "on_underpowered", .sest_row_args, "subset")
   nm <- names(cl) %||% rep("", length(cl))
   extra <- cl[nzchar(nm) & !nm %in% drop]
   env <- environment(fit@formula) %||% globalenv()

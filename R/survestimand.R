@@ -9,18 +9,17 @@
 #' `summary`, `coef`, `vcov`, `predict` and [tidy()] methods.
 #'
 #' The left-hand side of `formula` is a `survival::Surv()` response. Extra
-#' arguments in `...` pass straight to the backend estimator, so any backend
-#' option remains reachable.
+#' arguments in `...` pass to the backend estimator.
 #'
 #' @param formula A model formula, e.g. `survival::Surv(time, status) ~ x`.
 #' @param data A data frame.
 #' @param method Character registry key (default `"weibull"`); see
 #'   [sest_methods()].
-#' @param ... Passed to the backend estimator. `weights`, `id` and `subset`
-#'   are read as the backend reads them: a bare name or expression is
-#'   evaluated in `data`, and a vector is used as given. `subset` is applied
+#' @param ... Passed to the backend estimator. `weights`, `id`, `cluster`,
+#'   `istate` and `subset` are read as the backend reads them: a bare name or
+#'   expression is evaluated in `data`, and a vector is used as given. `subset` is applied
 #'   to `data` before the power gate, so the counts describe the rows fitted.
-#'   `fine_gray` refuses `weights` and `id`.
+#'   `fine_gray` refuses the four row arguments.
 #' @param check_power Logical; run the events-per-variable gate (default `TRUE`).
 #' @param warn_underpowered Logical; warn when the gate flags the model
 #'   under-powered (default `TRUE`). Ignored when `on_underpowered =
@@ -101,7 +100,7 @@ survestimand <- function(formula, data, method = "weibull", ...,
   # The call records the values of the backend arguments, so a refit reuses
   # them wherever it runs.
   cl <- match.call()
-  for (nm in setdiff(names(ev$dots), c("", "weights", "id"))) {
+  for (nm in setdiff(names(ev$dots), c("", .sest_row_args))) {
     cl[[nm]] <- call("quote", ev$dots[[nm]])
   }
   out@call <- cl

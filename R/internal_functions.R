@@ -14,7 +14,10 @@
   }
 }
 
-# Evaluate the extra arguments of a fit. `weights`, `id` and `subset` follow the
+# The backend arguments that hold one value per row of `data`.
+.sest_row_args <- c("weights", "id", "cluster", "istate")
+
+# Evaluate the extra arguments of a fit. The row arguments and `subset` follow the
 # modelling convention: a bare name is a column of `data`, anything else is
 # evaluated in the caller's frame. They are evaluated here so the engines
 # receive values, never `...` promises a backend that reads its own call cannot
@@ -26,7 +29,7 @@
   out <- vector("list", length(exprs))
   names(out) <- names(exprs)
   for (i1 in seq_along(exprs)) {
-    if (nms[i1] %in% c("weights", "id", "subset")) {
+    if (nms[i1] %in% c(.sest_row_args, "subset")) {
       val <- eval(exprs[[i1]], data, env)
       if (nms[i1] != "subset" || is.logical(val)) {
         .sest_check_row_arg(val, nms[i1], nrow(data))
@@ -44,7 +47,7 @@
       seq_len(nrow(data))[out$subset]
     }
     data <- data[rows, , drop = FALSE]
-    for (nm in intersect(names(out), c("weights", "id"))) {
+    for (nm in intersect(names(out), .sest_row_args)) {
       if (!is.null(out[[nm]])) out[[nm]] <- out[[nm]][rows]
     }
   }

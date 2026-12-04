@@ -29,7 +29,7 @@
 # forwarded through `...` reaches them as `..1`; ic_par takes them as values.
 .sest_call_backend <- function(fun, formula, data, ...) {
   args <- list(...)
-  pass <- intersect(names(args), c("weights", "id"))
+  pass <- intersect(names(args), .sest_row_args)
   pass <- pass[!vapply(args[pass], is.null, logical(1L))]
   call_env <- new.env(parent = environment(formula))
   if (length(pass) > 0L) {
@@ -300,10 +300,10 @@
     .sest_refuse("bad_argument", "fine_gray needs `cause`, one level of ",
                  "the event: ", paste(states, collapse = ", "), ".")
   }
-  if (any(c("weights", "id") %in% names(list(...)))) {
-    .sest_refuse("not_supported", "fine_gray does not take `weights` or ",
-                 "`id`: the fit is weighted by the Fine-Gray censoring ",
-                 "weights.")
+  if (any(.sest_row_args %in% names(list(...)))) {
+    .sest_refuse("not_supported", "fine_gray does not take `weights`, `id`, ",
+                 "`cluster` or `istate`: it fits on the expanded Fine-Gray ",
+                 "data, weighted by the censoring weights.")
   }
   fg <- survival::finegray(formula, data = data, etype = cause)
   rhs <- deparse(formula[[3L]], width.cutoff = 500L)

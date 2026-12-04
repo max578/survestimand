@@ -129,3 +129,19 @@ test_that("cure weights by column name and by vector equal a direct flexsurvcure
   expect_equal(coef(by_name@fit), coef(ref), tolerance = 1e-8)
   expect_equal(coef(by_vec@fit), coef(ref), tolerance = 1e-8)
 })
+
+test_that("cluster is read from data and reaches coxph", {
+  df <- .fx_lung()
+  fit <- survestimand(survival::Surv(time, status) ~ age + sex, df,
+                      method = "cox", cluster = inst, warn_underpowered = FALSE)
+  # Oracle: the robust variance coxph reports for the same call.
+  ref <- survival::coxph(survival::Surv(time, status) ~ age + sex, df,
+                         cluster = inst)
+  expect_equal(unname(vcov(fit)), unname(vcov(ref)))
+  expect_false(isTRUE(all.equal(unname(vcov(fit)), unname(vcov(
+    survival::coxph(survival::Surv(time, status) ~ age + sex, df))))))
+  # A bootstrap refit keeps working (the robust variance does not change the
+  # point estimates).
+  con <- sest_contrast(fit, df, arm = "sex", tau = 300, n_boot = 5L)
+  expect_identical(con$n_boot_failed, 0L)
+})
