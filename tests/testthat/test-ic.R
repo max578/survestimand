@@ -43,3 +43,19 @@ test_that("stacked data give the per-event-type Cox fits", {
   expect_error(sest_stack(bad, list(pcm = c("ptime", "pstat"))),
                class = "sest_refusal_name_clash")
 })
+
+test_that("penalised and frailty fits count the backend's degrees of freedom", {
+  df <- .fx_lung()
+  r <- survestimand(survival::Surv(time, status) ~ age + sex + ph.ecog, df,
+                    method = "cox_ridge", theta = 5, warn_underpowered = FALSE)
+  # Oracle: the degrees of freedom survival reports for the penalised fit.
+  k <- attr(stats::logLik(r@fit), "df")
+  expect_lt(k, 3)
+  expect_equal(sest_ic(r)$k, k)
+  expect_equal(attr(logLik(r), "df"), k)
+  expect_equal(sest_ic(r)$aic, -2 * r@loglik + 2 * k)
+  skip_if_not_installed("coxme")
+  fr <- survestimand(survival::Surv(time, status) ~ age + (1 | inst), df,
+                     method = "frailty", warn_underpowered = FALSE)
+  expect_equal(sest_ic(fr)$k, attr(stats::logLik(fr@fit), "df"))
+})

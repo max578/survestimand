@@ -32,9 +32,22 @@ S7::method(vcov, sest_fit) <- function(object, ...) object@vcov
 
 #' @export
 S7::method(logLik, sest_fit) <- function(object, ...) {
-  ll <- object@loglik
-  df <- length(object@coefficients)
-  structure(ll, df = df, nobs = object@n, class = "logLik")
+  structure(object@loglik, df = .sest_loglik_df(object), nobs = object@n,
+            class = "logLik")
+}
+
+# Parameters behind a fit's log-likelihood: the degrees of freedom the
+# backend reports (effective degrees of freedom for a penalised or frailty
+# fit), or the number of coefficients.
+.sest_loglik_df <- function(fit) {
+  raw <- fit@fit
+  if (inherits(raw, c("coxph", "coxme", "flexsurvreg"))) {
+    df <- attr(stats::logLik(raw), "df")
+    if (is.numeric(df) && length(df) == 1L && is.finite(df)) {
+      return(df)
+    }
+  }
+  length(fit@coefficients)
 }
 
 #' Predict from the raw backend fit

@@ -7,7 +7,9 @@
 #'
 #' @details
 #' \eqn{AIC = -2\ell + 2k} and \eqn{BIC = -2\ell + k \log n}, with \eqn{k} the
-#' number of coefficients and \eqn{n} the number of observations (the
+#' degrees of freedom the backend reports for its log-likelihood (the number
+#' of coefficients, or the effective degrees of freedom of a penalised or
+#' frailty fit) and \eqn{n} the number of observations (the
 #' convention of flexsurv; survival's `BIC()` for a Cox fit uses the number of
 #' events instead). The `likelihood` column says what \eqn{\ell} is: `"full"`
 #' for parametric, spline and cure fits, `"partial"` for Cox-type fits, and
@@ -53,7 +55,7 @@ sest_ic <- function(...) {
     else "partial"
   }, character(1))
   ll <- vapply(fits, function(f) f@loglik, numeric(1))
-  k <- vapply(fits, function(f) length(f@coefficients), integer(1))
+  k <- vapply(fits, .sest_loglik_df, numeric(1))
   ll[lik == "none"] <- NA_real_
   aic <- -2 * ll + 2 * k
   bic <- -2 * ll + k * log(ns)

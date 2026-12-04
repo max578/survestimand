@@ -80,6 +80,9 @@ below keep the old names.
   `sest_refusal_not_supported`; it stopped with an untyped error. The
   power-gate refusal carries the class `sest_refusal_underpowered`, like
   every other refusal.
+* `sest_ic()` and `logLik()` count the degrees of freedom the backend
+  reports, so a `cox_ridge` or `frailty` fit uses its effective degrees of
+  freedom. They counted the coefficients.
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.
