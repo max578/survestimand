@@ -3,6 +3,6 @@
 ### All vignettes
 
 - [Arm contrasts, competing risks and manifests: a worked
-  example](https://max578.github.io/survkit/articles/orchestra-exemplar.md):
+  example](https://max578.github.io/survestimand/articles/orchestra-exemplar.md):
 - [Getting started with
-  survkit](https://max578.github.io/survkit/articles/survkit.md):
+  survestimand](https://max578.github.io/survestimand/articles/survestimand.md):

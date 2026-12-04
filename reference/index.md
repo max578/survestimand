@@ -4,49 +4,49 @@
 
 One interface over the survival stack.
 
-- [`survkit()`](https://max578.github.io/survkit/reference/survkit.md) :
-  Fit a time-to-event model
-- [`survkit_fit()`](https://max578.github.io/survkit/reference/survkit_fit.md)
+- [`survestimand()`](https://max578.github.io/survestimand/reference/survestimand.md)
+  : Fit a time-to-event model
+- [`sest_fit()`](https://max578.github.io/survestimand/reference/sest_fit.md)
   : Represent a fitted survival model
-- [`predict.survkit_fit`](https://max578.github.io/survkit/reference/predict.survkit_fit.md)
+- [`predict.sest_fit`](https://max578.github.io/survestimand/reference/predict.sest_fit.md)
   : Predict from the raw backend fit
-- [`survkit_tidy()`](https://max578.github.io/survkit/reference/survkit_tidy.md)
+- [`sest_tidy()`](https://max578.github.io/survestimand/reference/sest_tidy.md)
   : Tidy a fitted model into a coefficient table
-- [`survkit_curve()`](https://max578.github.io/survkit/reference/survkit_curve.md)
+- [`sest_curve()`](https://max578.github.io/survestimand/reference/sest_curve.md)
   : Predict survival curves for a fit
 
 ## Decision-relevant estimands
 
 The quantities a decision turns on.
 
-- [`survkit_rmst()`](https://max578.github.io/survkit/reference/survkit_rmst.md)
+- [`sest_rmst()`](https://max578.github.io/survestimand/reference/sest_rmst.md)
   : Compute the restricted mean survival time
-- [`survkit_cuminc()`](https://max578.github.io/survkit/reference/survkit_cuminc.md)
+- [`sest_cuminc()`](https://max578.github.io/survestimand/reference/sest_cuminc.md)
   : Compute cumulative incidence for competing risks
 
 ## Arm contrasts and tests
 
 Effects of assignment, competing risks and the trial’s tests.
 
-- [`survkit_contrast()`](https://max578.github.io/survkit/reference/survkit_contrast.md)
+- [`sest_contrast()`](https://max578.github.io/survestimand/reference/sest_contrast.md)
   : Contrast survival and restricted mean survival between arms
-- [`survkit_cr_contrast()`](https://max578.github.io/survkit/reference/survkit_cr_contrast.md)
+- [`sest_cr_contrast()`](https://max578.github.io/survestimand/reference/sest_cr_contrast.md)
   : Contrast cumulative incidence and time lost to a cause between arms
-- [`survkit_pseudo()`](https://max578.github.io/survkit/reference/survkit_pseudo.md)
+- [`sest_pseudo()`](https://max578.github.io/survestimand/reference/sest_pseudo.md)
   : Pseudo-observation regression for an arm contrast
-- [`survkit_logrank()`](https://max578.github.io/survkit/reference/survkit_logrank.md)
+- [`sest_logrank()`](https://max578.github.io/survestimand/reference/sest_logrank.md)
   : Log-rank test, optionally stratified
-- [`survkit_ph_check()`](https://max578.github.io/survkit/reference/survkit_ph_check.md)
+- [`sest_ph_check()`](https://max578.github.io/survestimand/reference/sest_ph_check.md)
   : Check proportional hazards for a Cox fit
 
 ## Piecewise-exponential models
 
 From a Poisson layout to standardised survival quantities.
 
-- [`survkit_split()`](https://max578.github.io/survkit/reference/survkit_split.md)
+- [`sest_split()`](https://max578.github.io/survestimand/reference/sest_split.md)
   : Split follow-up into intervals for a piecewise-exponential Poisson
   fit
-- [`survkit_from_hazard_draws()`](https://max578.github.io/survkit/reference/survkit_from_hazard_draws.md)
+- [`sest_from_hazard_draws()`](https://max578.github.io/survestimand/reference/sest_from_hazard_draws.md)
   : Standardised survival quantities from draws of piecewise-exponential
   hazards
 
@@ -54,53 +54,49 @@ From a Poisson layout to standardised survival quantities.
 
 Planted data with known truths.
 
-- [`survkit_simulate()`](https://max578.github.io/survkit/reference/survkit_simulate.md)
+- [`sest_simulate()`](https://max578.github.io/survestimand/reference/sest_simulate.md)
   : Simulate recurrence and death with known causal truths
 
-## Triangulation and scoring
+## Model comparison and scoring
 
-Cross-method consistency checks.
-
-- [`survkit_triangulate()`](https://max578.github.io/survkit/reference/survkit_triangulate.md)
-  : Triangulate a survival question across methods
-- [`survkit_ic()`](https://max578.github.io/survkit/reference/survkit_ic.md)
+- [`sest_ic()`](https://max578.github.io/survestimand/reference/sest_ic.md)
   : Compare fits by AIC and BIC
-- [`survkit_stack()`](https://max578.github.io/survkit/reference/survkit_stack.md)
+- [`sest_stack()`](https://max578.github.io/survestimand/reference/sest_stack.md)
   : Stack several event types per subject for a marginal Cox model
-- [`survkit_score()`](https://max578.github.io/survkit/reference/survkit_score.md)
+- [`sest_score()`](https://max578.github.io/survestimand/reference/sest_score.md)
   : Score a fit's predictions
-- [`survkit_power()`](https://max578.github.io/survkit/reference/survkit_power.md)
+- [`sest_power()`](https://max578.github.io/survestimand/reference/sest_power.md)
   : Assess a fit's small-sample power (events per variable)
 
 ## The method registry
 
 The extension point and its contract.
 
-- [`survkit_register()`](https://max578.github.io/survkit/reference/survkit_register.md)
+- [`sest_register()`](https://max578.github.io/survestimand/reference/sest_register.md)
   : Register a survival method
-- [`survkit_methods()`](https://max578.github.io/survkit/reference/survkit_methods.md)
+- [`sest_methods()`](https://max578.github.io/survestimand/reference/sest_methods.md)
   : List the registered methods
-- [`survkit_contract()`](https://max578.github.io/survkit/reference/survkit_contract.md)
+- [`sest_contract()`](https://max578.github.io/survestimand/reference/sest_contract.md)
   : Describe the registry conformance contract
-- [`survkit_validate_method()`](https://max578.github.io/survkit/reference/survkit_validate_method.md)
+- [`sest_validate_method()`](https://max578.github.io/survestimand/reference/sest_validate_method.md)
   : Validate a registered method against the contract
 
 ## Composition
 
 Emission to the ensemble-manifest contract.
 
-- [`as_orchestra_manifest.survkit`](https://max578.github.io/survkit/reference/as_orchestra_manifest.survkit.md)
-  : Emit survkit results as orchestra manifests
-- [`as_survkit_manifest()`](https://max578.github.io/survkit/reference/as_survkit_manifest.md)
+- [`as_orchestra_manifest.survestimand`](https://max578.github.io/survestimand/reference/as_orchestra_manifest.survestimand.md)
+  : Emit survestimand results as orchestra manifests
+- [`as_sest_manifest()`](https://max578.github.io/survestimand/reference/as_sest_manifest.md)
   : Emit an ensemble manifest from a fitted model
-- [`survkit_manifest()`](https://max578.github.io/survkit/reference/survkit_manifest.md)
+- [`sest_manifest()`](https://max578.github.io/survestimand/reference/sest_manifest.md)
   : Represent an ensemble-manifest emission
 
 ## Refusals
 
 The typed result returned when a method declines to answer.
 
-- [`survkit_refusal()`](https://max578.github.io/survkit/reference/survkit_refusal.md)
+- [`sest_refusal()`](https://max578.github.io/survestimand/reference/sest_refusal.md)
   : A classed refusal from the small-sample power gate
-- [`is_survkit_refusal()`](https://max578.github.io/survkit/reference/is_survkit_refusal.md)
-  : Is an object a survkit power-gate refusal?
+- [`is_sest_refusal()`](https://max578.github.io/survestimand/reference/is_sest_refusal.md)
+  : Is an object a survestimand power-gate refusal?

@@ -1,6 +1,6 @@
-# survkit
+# survestimand
 
-survkit fits survival models from several R packages through one
+survestimand fits survival models from several R packages through one
 function and returns every fit as the same kind of object. From a fit it
 estimates survival and restricted mean survival time (RMST) by arm and
 the differences between arms, cumulative incidence under competing
@@ -10,7 +10,7 @@ risks, and pseudo-observation regressions, each with an interval.
 
 ``` r
 
-install.packages("survkit",
+install.packages("survestimand",
                  repos = c("https://max578.r-universe.dev",
                            "https://cloud.r-project.org"))
 ```
@@ -20,12 +20,14 @@ The development version is on GitHub:
 ``` r
 
 # install.packages("pak")
-pak::pak("max578/survkit")
+pak::pak("max578/survestimand")
 ```
 
-survkit needs only survival and S7. flexsurv, flexsurvcure, coxme and
-icenReg are optional. A method that needs one of them stops with an
-error naming the package to install.
+survestimand needs only survival and S7. flexsurv, flexsurvcure, coxme
+and icenReg are optional, but the default method, `weibull`, and every
+other parametric, spline and cure method need flexsurv. A method that
+needs a missing package stops with an error naming the package to
+install.
 
 ## Example
 
@@ -35,14 +37,14 @@ and the Karnofsky performance score:
 
 ``` r
 
-library(survkit)
+library(survestimand)
 
 v <- survival::veteran
 v$trt <- factor(v$trt, levels = 1:2, labels = c("standard", "test"))
 
-cx <- survkit(survival::Surv(time, status) ~ trt + karno, v, method = "cox")
+cx <- survestimand(survival::Surv(time, status) ~ trt + karno, v, method = "cox")
 cx
-#> <survkit_fit> method = cox (cox, via survival)
+#> <sest_fit> method = cox (cox, via survival)
 #>   n = 137   events = 128
 #>   power: ok (64.0 events/predictor)
 #>   coefficients:
@@ -56,8 +58,8 @@ interval is from a bootstrap that resamples within each arm:
 
 ``` r
 
-survkit_contrast(cx, v, arm = "trt", tau = 365, n_boot = 200L, seed = 1L)
-#> <survkit_contrast> cox, standardised; interval: bootstrap (200 replicates, seed 1)
+sest_contrast(cx, v, arm = "trt", tau = 365, n_boot = 200L, seed = 1L)
+#> <sest_contrast> cox, standardised; interval: bootstrap (200 replicates, seed 1)
 #>   by arm:
 #>  estimand time      arm estimate    se conf_low conf_high
 #>      rmst  365 standard    122.4 12.08    97.42     146.0
@@ -74,9 +76,9 @@ for the RMST on arm and Karnofsky score (Andersen, Hansen and Klein,
 
 ``` r
 
-survkit_pseudo(survival::Surv(time, status) ~ trt + karno, v, arm = "trt",
+sest_pseudo(survival::Surv(time, status) ~ trt + karno, v, arm = "trt",
                type = "rmst", time = 365)
-#> <survkit_contrast> pseudo, pseudo-observation regression; interval: sandwich
+#> <sest_contrast> pseudo, pseudo-observation regression; interval: sandwich
 #>   by arm:
 #>  estimand time      arm estimate    se conf_low conf_high
 #>      rmst  365 standard    117.2 12.53    92.68     141.8
@@ -94,7 +96,7 @@ for the Karnofsky score:
 
 ``` r
 
-survkit_ph_check(cx)$test
+sest_ph_check(cx)$test
 #>          term      chisq df      p_value
 #> trt       trt  0.3071724  1 0.5794204939
 #> karno   karno 11.9587841  1 0.0005439035
@@ -105,7 +107,7 @@ The pseudo-observation regression does not need proportional hazards,
 but it assumes that censoring does not depend on the covariates.
 
 The vignette *Arm contrasts, competing risks and manifests*
-([`vignette("orchestra-exemplar", package = "survkit")`](https://max578.github.io/survkit/articles/orchestra-exemplar.md))
+([`vignette("orchestra-exemplar", package = "survestimand")`](https://max578.github.io/survestimand/articles/orchestra-exemplar.md))
 repeats this analysis with competing risks and with simulated data whose
 true effects are known.
 
@@ -113,17 +115,17 @@ true effects are known.
 
 | Group | Functions |
 |----|----|
-| Fitting | [`survkit()`](https://max578.github.io/survkit/reference/survkit.md) (fit any registered method), [`survkit_tidy()`](https://max578.github.io/survkit/reference/survkit_tidy.md) (coefficients with hazard or time ratios and intervals), [`survkit_curve()`](https://max578.github.io/survkit/reference/survkit_curve.md) and [`predict()`](https://rdrr.io/r/stats/predict.html) (predicted survival) |
-| Estimands | [`survkit_rmst()`](https://max578.github.io/survkit/reference/survkit_rmst.md) (restricted mean survival time), [`survkit_cuminc()`](https://max578.github.io/survkit/reference/survkit_cuminc.md) (Aalen-Johansen cumulative incidence) |
-| Arm contrasts and tests | [`survkit_contrast()`](https://max578.github.io/survkit/reference/survkit_contrast.md) (survival and RMST by arm), [`survkit_cr_contrast()`](https://max578.github.io/survkit/reference/survkit_cr_contrast.md) (cumulative incidence and time lost to a cause), [`survkit_pseudo()`](https://max578.github.io/survkit/reference/survkit_pseudo.md) (pseudo-observation regression), [`survkit_logrank()`](https://max578.github.io/survkit/reference/survkit_logrank.md) (log-rank test, optionally stratified), [`survkit_ph_check()`](https://max578.github.io/survkit/reference/survkit_ph_check.md) (test of proportional hazards and the hazard ratio in time windows) |
-| Piecewise-exponential models | [`survkit_split()`](https://max578.github.io/survkit/reference/survkit_split.md) (follow-up split into intervals for a Poisson model), [`survkit_from_hazard_draws()`](https://max578.github.io/survkit/reference/survkit_from_hazard_draws.md) (draws of interval hazards to draws of standardised survival, RMST and cumulative incidence) |
-| Simulation | [`survkit_simulate()`](https://max578.github.io/survkit/reference/survkit_simulate.md) (recurrence and death simulated from a data set’s arms and covariates, with the true value of each estimand) |
-| Triangulation and scoring | [`survkit_triangulate()`](https://max578.github.io/survkit/reference/survkit_triangulate.md) (several methods compared on one estimand), [`survkit_ic()`](https://max578.github.io/survkit/reference/survkit_ic.md) (AIC and BIC), [`survkit_stack()`](https://max578.github.io/survkit/reference/survkit_stack.md) (stacks several event types per subject for a marginal Cox model), [`survkit_score()`](https://max578.github.io/survkit/reference/survkit_score.md) (concordance, censoring-weighted Brier score), [`survkit_power()`](https://max578.github.io/survkit/reference/survkit_power.md) (events-per-predictor check) |
-| The method registry | [`survkit_methods()`](https://max578.github.io/survkit/reference/survkit_methods.md), [`survkit_register()`](https://max578.github.io/survkit/reference/survkit_register.md), [`survkit_contract()`](https://max578.github.io/survkit/reference/survkit_contract.md), [`survkit_validate_method()`](https://max578.github.io/survkit/reference/survkit_validate_method.md) |
-| Composition | `as_orchestra_manifest()` methods (results written as manifests with a hash of their numbers; needs orchestraManifest), [`as_survkit_manifest()`](https://max578.github.io/survkit/reference/as_survkit_manifest.md) and [`survkit_manifest()`](https://max578.github.io/survkit/reference/survkit_manifest.md) (draws of parameters and predicted survival) |
-| Refusals | [`survkit_refusal()`](https://max578.github.io/survkit/reference/survkit_refusal.md), [`is_survkit_refusal()`](https://max578.github.io/survkit/reference/is_survkit_refusal.md) (the result returned when a method cannot give an estimate, and a test for it) |
+| Fitting | [`survestimand()`](https://max578.github.io/survestimand/reference/survestimand.md) (fit any registered method), [`sest_tidy()`](https://max578.github.io/survestimand/reference/sest_tidy.md) (coefficients with hazard or time ratios and intervals), [`sest_curve()`](https://max578.github.io/survestimand/reference/sest_curve.md) and [`predict()`](https://rdrr.io/r/stats/predict.html) (predicted survival) |
+| Estimands | [`sest_rmst()`](https://max578.github.io/survestimand/reference/sest_rmst.md) (restricted mean survival time), [`sest_cuminc()`](https://max578.github.io/survestimand/reference/sest_cuminc.md) (Aalen-Johansen cumulative incidence) |
+| Arm contrasts and tests | [`sest_contrast()`](https://max578.github.io/survestimand/reference/sest_contrast.md) (survival and RMST by arm), [`sest_cr_contrast()`](https://max578.github.io/survestimand/reference/sest_cr_contrast.md) (cumulative incidence and time lost to a cause), [`sest_pseudo()`](https://max578.github.io/survestimand/reference/sest_pseudo.md) (pseudo-observation regression), [`sest_logrank()`](https://max578.github.io/survestimand/reference/sest_logrank.md) (log-rank test, optionally stratified), [`sest_ph_check()`](https://max578.github.io/survestimand/reference/sest_ph_check.md) (test of proportional hazards and the hazard ratio in time windows) |
+| Piecewise-exponential models | [`sest_split()`](https://max578.github.io/survestimand/reference/sest_split.md) (follow-up split into intervals for a Poisson model), [`sest_from_hazard_draws()`](https://max578.github.io/survestimand/reference/sest_from_hazard_draws.md) (draws of interval hazards to draws of standardised survival, RMST and cumulative incidence) |
+| Simulation | [`sest_simulate()`](https://max578.github.io/survestimand/reference/sest_simulate.md) (recurrence and death simulated from a data set’s arms and covariates, with the true value of each estimand) |
+| Model comparison and scoring | [`sest_ic()`](https://max578.github.io/survestimand/reference/sest_ic.md) (AIC and BIC), [`sest_stack()`](https://max578.github.io/survestimand/reference/sest_stack.md) (stacks several event types per subject for a marginal Cox model), [`sest_score()`](https://max578.github.io/survestimand/reference/sest_score.md) (concordance, censoring-weighted Brier score), [`sest_power()`](https://max578.github.io/survestimand/reference/sest_power.md) (events-per-predictor check) |
+| The method registry | [`sest_methods()`](https://max578.github.io/survestimand/reference/sest_methods.md), [`sest_register()`](https://max578.github.io/survestimand/reference/sest_register.md), [`sest_contract()`](https://max578.github.io/survestimand/reference/sest_contract.md), [`sest_validate_method()`](https://max578.github.io/survestimand/reference/sest_validate_method.md) |
+| Composition | `as_orchestra_manifest()` methods (results written as manifests with a hash of their numbers; needs orchestraManifest), [`as_sest_manifest()`](https://max578.github.io/survestimand/reference/as_sest_manifest.md) and [`sest_manifest()`](https://max578.github.io/survestimand/reference/sest_manifest.md) (draws of parameters and predicted survival) |
+| Refusals | [`sest_refusal()`](https://max578.github.io/survestimand/reference/sest_refusal.md), [`is_sest_refusal()`](https://max578.github.io/survestimand/reference/is_sest_refusal.md) (the result returned when a method cannot give an estimate, and a test for it) |
 
-[`survkit_methods()`](https://max578.github.io/survkit/reference/survkit_methods.md)
+[`sest_methods()`](https://max578.github.io/survestimand/reference/sest_methods.md)
 lists the registered methods: Kaplan-Meier, Cox and ridge-penalised Cox;
 exponential, Weibull, gamma, generalised gamma, Gompertz, log-normal and
 log-logistic accelerated failure time models; Royston-Parmar splines;
@@ -143,17 +145,17 @@ interval-censored regression.
   engines (parametric, semi-parametric and tree-based) to the parsnip
   modelling interface.
 
-survkit fits its models with survival and, when installed, flexsurv,
-flexsurvcure, coxme and icenReg, and adds arm contrasts, competing-risks
-contrasts, pseudo-observation regression and simulation.
+survestimand fits its models with survival and, when installed,
+flexsurv, flexsurvcure, coxme and icenReg, and adds arm contrasts,
+competing-risks contrasts, pseudo-observation regression and simulation.
 
 ## Citation
 
-`citation("survkit")` gives:
+`citation("survestimand")` gives:
 
-> Moldovan, M. (2026). survkit: Survival Models, Standardised Contrasts
-> and Pseudo-Observations. R package version 0.2.2.
-> <https://github.com/max578/survkit>
+> Moldovan, M. (2026). survestimand: Survival Models, Standardised
+> Contrasts and Pseudo-Observations. R package version 0.1.0.
+> <https://github.com/max578/survestimand>
 
 ## References
 
@@ -165,7 +167,7 @@ analysis of restricted mean survival time based on pseudo-observations.
 ## Contributing
 
 Bug reports and suggestions are welcome through the [issue
-tracker](https://github.com/max578/survkit/issues).
+tracker](https://github.com/max578/survestimand/issues).
 
 ## Licence
 

@@ -8,16 +8,16 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/max578/survkit/blob/main/inst/CITATION)
+[`inst/CITATION`](https://github.com/max578/survestimand/blob/main/inst/CITATION)
 
-Moldovan, M. (2026). survkit: Survival Models, Standardised Contrasts
-and Pseudo-Observations. R package version 0.2.2.
-https://github.com/max578/survkit
+Moldovan, M. (2026). survestimand: Survival Models, Standardised
+Contrasts and Pseudo-Observations. R package version 0.1.0.
+https://github.com/max578/survestimand
 
     @Manual{,
-      title = {{survkit}: Survival Models, Standardised Contrasts and Pseudo-Observations},
+      title = {{survestimand}: Survival Models, Standardised Contrasts and Pseudo-Observations},
       author = {Max Moldovan},
       year = {2026},
-      note = {R package version 0.2.2},
-      url = {https://github.com/max578/survkit},
+      note = {R package version 0.1.0},
+      url = {https://github.com/max578/survestimand},
     }

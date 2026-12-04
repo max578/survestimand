@@ -9,7 +9,7 @@ by sex is descriptive, not causal, because sex is not assigned.
 
 ``` r
 
-library(survkit)
+library(survestimand)
 v <- survival::veteran
 v$trt <- factor(v$trt, levels = 1:2, labels = c("standard", "test"))
 ```
@@ -20,8 +20,8 @@ v$trt <- factor(v$trt, levels = 1:2, labels = c("standard", "test"))
 
 ``` r
 
-survkit_logrank(survival::Surv(time, status) ~ trt, v)
-#> <survkit_logrank>
+sest_logrank(survival::Surv(time, status) ~ trt, v)
+#> <sest_logrank>
 #>     group  n observed expected o_minus_e
 #>  standard 69       64     64.5   -0.5002
 #>      test 68       64     63.5    0.5002
@@ -31,15 +31,15 @@ survkit_logrank(survival::Surv(time, status) ~ trt, v)
 
 A hazard ratio from a Cox model is a single number only if the hazards
 stay proportional.
-[`survkit_ph_check()`](https://max578.github.io/survkit/reference/survkit_ph_check.md)
+[`sest_ph_check()`](https://max578.github.io/survestimand/reference/sest_ph_check.md)
 tests that for each term and shows the hazard ratio in separate time
 windows.
 
 ``` r
 
-cx <- survkit(survival::Surv(time, status) ~ trt + karno + celltype, v,
-              method = "cox")
-ph <- survkit_ph_check(cx, cuts = 90)
+cx <- survestimand(survival::Surv(time, status) ~ trt + karno + celltype, v,
+                   method = "cox")
+ph <- sest_ph_check(cx, cuts = 90)
 ph$test
 #>              term      chisq df      p_value
 #> trt           trt  0.2063074  1 0.6496771412
@@ -76,8 +76,8 @@ The Kaplan-Meier contrast uses no covariates.
 
 ``` r
 
-km <- survkit(survival::Surv(time, status) ~ trt, v, method = "km")
-survkit_contrast(km, v, arm = "trt", times = 180, tau = 365)$contrasts
+km <- survestimand(survival::Surv(time, status) ~ trt, v, method = "km")
+sest_contrast(km, v, arm = "trt", times = 180, tau = 365)$contrasts
 #>   estimand time  arm reference    estimate          se    conf_low  conf_high
 #> 1 survival  180 test  standard  0.02042615  0.07376006  -0.1241409  0.1649932
 #> 2     rmst  365 test  standard -6.56740839 19.76838186 -45.3127249 32.1779081
@@ -89,8 +89,8 @@ bootstrap.
 
 ``` r
 
-survkit_contrast(cx, v, arm = "trt", times = 180, tau = 365,
-                 n_boot = 50L, seed = 1L)$contrasts
+sest_contrast(cx, v, arm = "trt", times = 180, tau = 365,
+              n_boot = 50L, seed = 1L)$contrasts
 #>   estimand time  arm reference     estimate          se    conf_low  conf_high
 #> 1 survival  180 test  standard  -0.06049355  0.03702867  -0.1255059 0.01603817
 #> 2     rmst  365 test  standard -20.44849329 12.60920703 -41.4631336 5.21548479
@@ -103,51 +103,24 @@ not depend on the covariates.
 
 ``` r
 
-po <- survkit_pseudo(survival::Surv(time, status) ~ trt + karno + celltype,
-                     v, arm = "trt", type = "rmst", time = 365)
+po <- sest_pseudo(survival::Surv(time, status) ~ trt + karno + celltype,
+                  v, arm = "trt", type = "rmst", time = 365)
 po$contrasts
 #>   estimand time  arm reference  estimate       se  conf_low conf_high
 #> 1     rmst  365 test  standard -4.117423 16.01744 -35.51102  27.27617
 ```
 
-### Do the models agree?
+### Which parametric model fits best?
 
-[`survkit_triangulate()`](https://max578.github.io/survkit/reference/survkit_triangulate.md)
-puts several methods on the same quantity, the marginal RMST, and flags
-them if they differ by more than two standard errors of the Kaplan-Meier
-estimate.
-
-``` r
-
-survkit_triangulate(survival::Surv(time, status) ~ trt + karno, v,
-                    methods = c("weibull", "lognormal", "cox", "km"), tau = 365)
-#> <survkit_triangulation> methods: weibull, lognormal, cox, km; estimand: marginal
-#>   restricted mean at tau = 365
-#>     method tau     rmst estimand
-#>    weibull 365 116.1471 marginal
-#>  lognormal 365 114.0440 marginal
-#>        cox 365 114.9952 marginal
-#>         km 365 115.6592 marginal
-#> 
-#>   disagreement (flag: spread > 2 Kaplan-Meier standard errors):
-#>  quantity   spread   relative scale_se spread_se flagged
-#>      rmst 2.103067 0.01825399 9.883151 0.2127932   FALSE
-#> 
-#>   verdict: agreement -- methods concur within threshold
-```
-
-Agreement on the marginal RMST does not show that a model is right:
-models with the wrong hazard shape often still estimate it well. The
-proportional-hazards check above is the test of the hazard shape.
-[`survkit_ic()`](https://max578.github.io/survkit/reference/survkit_ic.md)
+[`sest_ic()`](https://max578.github.io/survestimand/reference/sest_ic.md)
 compares the parametric fits by AIC.
 
 ``` r
 
 f <- survival::Surv(time, status) ~ trt + karno
-survkit_ic(weibull = survkit(f, v, method = "weibull"),
-           lognormal = survkit(f, v, method = "lognormal"),
-           loglogistic = survkit(f, v, method = "loglogistic"))
+sest_ic(weibull = survestimand(f, v, method = "weibull"),
+        lognormal = survestimand(f, v, method = "lognormal"),
+        loglogistic = survestimand(f, v, method = "loglogistic"))
 #>           fit      method likelihood   n n_events    loglik k      aic      bic
 #> 1     weibull     weibull       full 137      128 -725.7921 4 1459.584 1471.264
 #> 2   lognormal   lognormal       full 137      128 -721.3610 4 1450.722 1462.402
@@ -168,7 +141,7 @@ draws) give draws of each arm’s standardised RMST.
 ``` r
 
 cuts <- c(30, 90, 180)
-sp <- survkit_split(survival::Surv(time, status) ~ trt + karno, v, cuts = cuts)
+sp <- sest_split(survival::Surv(time, status) ~ trt + karno, v, cuts = cuts)
 g <- stats::glm(event ~ 0 + interval + trt + karno + offset(log_exposure),
                 family = stats::poisson(), data = sp)
 set.seed(2L)
@@ -176,8 +149,8 @@ dr <- matrix(stats::rnorm(500 * length(stats::coef(g))), 500) %*%
   chol(stats::vcov(g))
 dr <- sweep(dr, 2L, stats::coef(g), `+`)
 colnames(dr) <- names(stats::coef(g))
-survkit_from_hazard_draws(dr, cuts, ~ trt + karno, v, arm = "trt",
-                          times = 180, tau = 365)$contrasts
+sest_from_hazard_draws(dr, cuts, ~ trt + karno, v, arm = "trt",
+                       times = 180, tau = 365)$contrasts
 #>   estimand time  arm reference     estimate          se    conf_low   conf_high
 #> 1 survival  180 test  standard  -0.03824797  0.04638268  -0.1296042  0.04530291
 #> 2     rmst  365 test  standard -12.89104444 15.56072326 -43.0076885 15.09211691
@@ -200,8 +173,8 @@ lost to PCM within 20 years, by sex, from the Aalen-Johansen estimator:
 
 ``` r
 
-survkit_cr_contrast(survival::Surv(etime, event) ~ sex, mg, arm = "sex",
-                    cause = "pcm", times = 120, tau = 240)$contrasts
+sest_cr_contrast(survival::Surv(etime, event) ~ sex, mg, arm = "sex",
+                 cause = "pcm", times = 120, tau = 240)$contrasts
 #>    estimand time arm reference    estimate         se    conf_low   conf_high
 #> 1       cif  120   M         F -0.01857542 0.01380988 -0.04564229 0.008491441
 #> 2 time_lost  240   M         F -3.10308068 2.69534502 -8.38585985 2.179698492
@@ -212,21 +185,21 @@ pseudo-values:
 
 ``` r
 
-survkit_cr_contrast(survival::Surv(etime, event) ~ sex + age, mg, arm = "sex",
-                    cause = "pcm", times = 120, tau = 240,
-                    method = "cause_specific_cox", n_boot = 30L)$contrasts
+sest_cr_contrast(survival::Surv(etime, event) ~ sex + age, mg, arm = "sex",
+                 cause = "pcm", times = 120, tau = 240,
+                 method = "cause_specific_cox", n_boot = 30L)$contrasts
 #>    estimand time arm reference    estimate         se    conf_low  conf_high
 #> 1       cif  120   M         F -0.01066983 0.01185566 -0.02766151 0.01007063
 #> 2 time_lost  240   M         F -2.70416245 2.64835406 -6.45748496 1.86202395
-survkit_pseudo(survival::Surv(etime, event) ~ sex + age, mg, arm = "sex",
-               type = "time_lost", time = 240, cause = "pcm")$contrasts
+sest_pseudo(survival::Surv(etime, event) ~ sex + age, mg, arm = "sex",
+            type = "time_lost", time = 240, cause = "pcm")$contrasts
 #>    estimand time arm reference  estimate      se  conf_low conf_high
 #> 1 time_lost  240   M         F -3.256616 2.69951 -8.547558  2.034325
 ```
 
 ## Checking an analysis against planted truths
 
-[`survkit_simulate()`](https://max578.github.io/survkit/reference/survkit_simulate.md)
+[`sest_simulate()`](https://max578.github.io/survestimand/reference/sest_simulate.md)
 replaces the outcomes of a data set with recurrence and death drawn from
 rates you choose (here per year), keeping its arms and covariates. It
 returns the true value of each estimand, computed two ways that must
@@ -235,7 +208,7 @@ agree. Here the test arm lowers the recurrence rate by a hazard ratio of
 
 ``` r
 
-sim <- survkit_simulate(v, "trt", cuts = 1,
+sim <- sest_simulate(v, "trt", cuts = 1,
   rates = list(recurrence = c(0.6, 0.3), death = c(0.1, 0.2),
                death_after = c(1, 0.8)),
   arm_effects = list(recurrence = c(test = log(0.6))),
@@ -259,9 +232,9 @@ estimate compared with its truth.
 
 ``` r
 
-survkit_cr_contrast(survival::Surv(efs_time, efs_event) ~ trt, sim$data,
-                    arm = "trt", cause = "recurrence", times = 2,
-                    tau = 2)$contrasts
+sest_cr_contrast(survival::Surv(efs_time, efs_event) ~ trt, sim$data,
+                 arm = "trt", cause = "recurrence", times = 2,
+                 tau = 2)$contrasts
 #>    estimand time  arm reference   estimate         se   conf_low   conf_high
 #> 1       cif    2 test  standard -0.1815857 0.08337464 -0.3449970 -0.01817439
 #> 2 time_lost    2 test  standard -0.2702403 0.13064289 -0.5262957 -0.01418498
@@ -288,8 +261,8 @@ orchestraManifest::verify_manifest(m)$ok
 
 ``` r
 
-r <- tryCatch(survkit_contrast(km, v, arm = "trt", tau = 2000),
+r <- tryCatch(sest_contrast(km, v, arm = "trt", tau = 2000),
               error = function(e) e)
 orchestraManifest::as_orchestra_manifest(r)@summary$abstain_reason
-#> [1] "survkit:horizon_beyond_data: the horizon 2000 is past the last observed time (553) in at least one arm."
+#> [1] "survestimand:horizon_beyond_data: the horizon 2000 is past the last observed time (553) in at least one arm."
 ```
