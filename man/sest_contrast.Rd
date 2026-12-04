@@ -22,7 +22,8 @@ sest_contrast(
 \code{"cure"} or \code{"nonparametric"} (\code{method = "km"}).}
 
 \item{data}{The data frame the fit was made on: the sample to standardise
-over, and the source of the Kaplan-Meier curves.}
+over, and the source of the Kaplan-Meier curves. Data whose complete rows
+differ from the fit's in number or in events are refused.}
 
 \item{arm}{Name of the arm column in \code{data} (a factor, character or 0/1
 column). For a model-based fit it must be a variable of the model.}

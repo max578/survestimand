@@ -54,7 +54,8 @@
 #' @param fit A [sest_fit] of kind `"cox"`, `"parametric"`, `"spline"`,
 #'   `"cure"` or `"nonparametric"` (`method = "km"`).
 #' @param data The data frame the fit was made on: the sample to standardise
-#'   over, and the source of the Kaplan-Meier curves.
+#'   over, and the source of the Kaplan-Meier curves. Data whose complete rows
+#'   differ from the fit's in number or in events are refused.
 #' @param arm Name of the arm column in `data` (a factor, character or 0/1
 #'   column). For a model-based fit it must be a variable of the model.
 #' @param times Numeric landmark times for the survival contrast.
@@ -130,6 +131,7 @@ sest_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
                          need_in_model = !is_km)
   data <- prep$data
   lv <- prep$levels
+  .sest_check_same_data(fit, data)
   if (is_km) .sest_check_km_rhs(fit@formula, arm)
   cure <- identical(fit@kind, "cure")
 
@@ -203,6 +205,21 @@ sest_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
       "arm."), horizon, last))
   }
   list(data = data, levels = lv)
+}
+
+# The complete rows of `data` are the rows the fit was made on: the same
+# number of rows and of events. Standardisation averages over these rows and
+# the bootstrap refits on them.
+.sest_check_same_data <- function(fit, data) {
+  counts <- .sest_counts(fit@formula, data)
+  if (!identical(counts$n, fit@n) ||
+      (!is.na(fit@n_events) && !identical(counts$n_events, fit@n_events))) {
+    .sest_refuse("different_data", sprintf(paste0(
+      "`data` has %d complete rows with %d events; the fit was made on %d ",
+      "rows with %d events. Pass the data frame the fit was made on."),
+      counts$n, counts$n_events, fit@n, fit@n_events))
+  }
+  invisible(TRUE)
 }
 
 # The Kaplan-Meier contrast compares the arms pooled over everything else, so a

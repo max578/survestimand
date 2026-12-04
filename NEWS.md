@@ -45,6 +45,9 @@ below keep the old names.
   example `k`, `theta`, `ties`), so a bootstrap refit in `sest_contrast()`
   reuses them. The refit evaluated their expressions again in the formula's
   environment and could pick up another object of the same name.
+* `sest_contrast()` refuses `data` whose complete rows differ from the fit's
+  in number or in events (`sest_refusal_different_data`). It standardised
+  over whatever data it was given and refitted the bootstrap on it.
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.

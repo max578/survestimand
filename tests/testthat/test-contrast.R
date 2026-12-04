@@ -163,3 +163,24 @@ test_that("contrasts refuse what they cannot answer", {
   expect_error(sest_contrast(st, v, arm = "trt", tau = 300),
                class = "sest_refusal")
 })
+
+test_that("a contrast on data other than the fitting data is refused", {
+  v <- survival::veteran
+  km <- survestimand(survival::Surv(time, status) ~ trt, v, method = "km")
+  cx <- survestimand(survival::Surv(time, status) ~ trt + karno, v,
+                     method = "cox")
+  expect_error(sest_contrast(km, v[1:85, ], arm = "trt", tau = 90),
+               class = "sest_refusal_different_data")
+  expect_error(sest_contrast(cx, v[1:85, ], arm = "trt", tau = 90,
+                             interval = "none"),
+               class = "sest_refusal_different_data")
+  # Same rows, different events.
+  v2 <- v
+  v2$status[1:5] <- 0
+  expect_error(sest_contrast(cx, v2, arm = "trt", tau = 90, interval = "none"),
+               class = "sest_refusal_different_data")
+  # The fitting data with extra incomplete rows passes.
+  v3 <- rbind(v, transform(v[1:3, ], karno = NA))
+  expect_s3_class(sest_contrast(cx, v3, arm = "trt", tau = 90,
+                                interval = "none"), "sest_contrast")
+})
