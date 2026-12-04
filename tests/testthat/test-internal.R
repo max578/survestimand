@@ -18,9 +18,15 @@ test_that("the AFT ratio-type map splits proportional-hazards from time-scale", 
   expect_identical(.sest_aft_ratio_type("lnorm"), "TR")
 })
 
-test_that("the coefficient sampler degrades without a covariance", {
+test_that("the coefficient sampler refuses a missing or unusable covariance", {
   est <- c(a = 1, b = -2)
-  draws <- .sest_draw_coef(est, NULL, 30L)
+  expect_error(.sest_draw_coef(est, NULL, 30L),
+               class = "sest_refusal_no_covariance")
+  expect_error(.sest_draw_coef(est, diag(c(1, NA)), 30L),
+               class = "sest_refusal_no_covariance")
+  expect_error(.sest_draw_coef(est, matrix(c(1, 2, 2, 1), 2L), 30L),
+               class = "sest_refusal_no_covariance")
+  draws <- .sest_draw_coef(est, diag(2), 30L)
   expect_identical(nrow(draws), 30L)
   expect_setequal(names(draws), c("a", "b"))
 })
