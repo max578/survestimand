@@ -29,12 +29,12 @@ test_that("restricted mean matches the area under the survival curve", {
                      method = "km")
   r <- sest_rmst(km, tau = 365)
   expect_true(is.finite(r$rmst))
-  # Independent trapezoidal integral of the KM curve to tau as an oracle.
+  # Oracle: the exact area under the Kaplan-Meier step function to tau.
   sf <- survival::survfit(survival::Surv(time, status) ~ 1, .fx_lung())
   grid <- sort(unique(pmin(c(sf$time[sf$time <= 365], 365), 365)))
   s <- summary(sf, times = grid, extend = TRUE)$surv
-  trap <- sum(diff(c(0, grid)) * c(1, s[-length(s)]))
-  expect_equal(r$rmst, trap, tolerance = 0.02)
+  area <- sum(diff(c(0, grid)) * c(1, s[-length(s)]))
+  expect_equal(r$rmst, area, tolerance = 1e-10)
 })
 
 test_that("restricted mean works for a parametric fit with an interval", {

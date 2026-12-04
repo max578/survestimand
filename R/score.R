@@ -21,7 +21,8 @@
 #'
 #' @returns A data frame with `time`, `cindex` (Harrell's C using predicted risk
 #'   at that horizon), `brier` (IPCW Brier) and `ipa` (index of prediction
-#'   accuracy).
+#'   accuracy). Under proportional hazards the order of the predicted risks is
+#'   the same at every horizon, so a Cox fit has one C-index for all `times`.
 #'
 #' @details
 #' The inverse-probability-of-censoring-weighted Brier score at horizon

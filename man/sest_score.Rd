@@ -19,7 +19,8 @@ sest_score(fit, data, times)
 \value{
 A data frame with \code{time}, \code{cindex} (Harrell's C using predicted risk
 at that horizon), \code{brier} (IPCW Brier) and \code{ipa} (index of prediction
-accuracy).
+accuracy). Under proportional hazards the order of the predicted risks is
+the same at every horizon, so a Cox fit has one C-index for all \code{times}.
 }
 \description{
 Evaluate a fitted model's predictions at one or more horizons: the concordance
