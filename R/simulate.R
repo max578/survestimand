@@ -117,10 +117,18 @@ sest_simulate <- function(data, arm, cuts = numeric(0), rates,
                  "or one per row.")
   }
   .sest_check_time(tau, "tau")
+  if (!is.numeric(times) || length(times) == 0L || any(!is.finite(times)) ||
+      any(times <= 0)) {
+    .sest_refuse("bad_argument", "`times` must be positive finite times.")
+  }
   a <- data[[arm]]
-  lv <- if (is.factor(a)) levels(droplevels(a)) else sort(unique(a))
+  lv <- as.character(if (is.factor(a)) levels(droplevels(a)) else sort(unique(a)))
   reference <- reference %||% lv[1L]
-  lv <- as.character(c(reference, setdiff(lv, reference)))
+  if (length(reference) != 1L || !as.character(reference) %in% lv) {
+    .sest_refuse("bad_argument", "`reference` must be one level of the arm: ",
+                 paste(lv, collapse = ", "), ".")
+  }
+  lv <- c(as.character(reference), setdiff(lv, as.character(reference)))
   .sest_check_count(n_mc, "n_mc", 1L)
   n_mc <- as.integer(n_mc)
 

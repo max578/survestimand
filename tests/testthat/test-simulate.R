@@ -114,3 +114,16 @@ test_that("the seed reproduces the data and the RNG is restored", {
     args, list(arm_effects = list(recurrence = c(zz = 1))))),
     class = "sest_refusal")
 })
+
+test_that("a reference arm not in the data and non-positive times are refused", {
+  d <- data.frame(arm = factor(rep(c("ctl", "trt"), 20)))
+  args <- list(data = d, arm = "arm", rates = list(recurrence = 0.1,
+               death = 0.05, death_after = 0.2), censor_time = 5,
+               times = 2, tau = 4, n_mc = 1000L)
+  expect_error(do.call(sest_simulate, modifyList(args, list(reference = "placebo"))),
+               class = "sest_refusal_bad_argument")
+  expect_error(do.call(sest_simulate, modifyList(args, list(times = -1))),
+               class = "sest_refusal_bad_argument")
+  expect_error(do.call(sest_simulate, modifyList(args, list(times = c(1, Inf)))),
+               class = "sest_refusal_bad_argument")
+})

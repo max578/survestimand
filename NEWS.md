@@ -53,6 +53,9 @@ below keep the old names.
   `fine_gray` fit. The gate gave `"unknown"` for every competing-risks
   response, so `fine_gray` never warned or abstained. A multi-state response
   without `cause` warns that the gate did not run.
+* `sest_simulate()` refuses a `reference` that is not a level of the arm and
+  `times` that are not positive and finite. It returned truths for an arm
+  that did not exist and ran with `times = -1`.
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.
