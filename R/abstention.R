@@ -116,9 +116,9 @@ sest_power <- function(formula, data, min_epv = 10, cause = NULL) {
 #'   `underpowered`.
 #'
 #' @return A classed list with class `c("sest_refusal_underpowered",
-#'   "sest_refusal", "orchestra_refusal", "error", "condition")` and elements `reason`, `n`, `n_events`,
-#'   `n_predictors`, `events_per_variable`, `min_epv`, `underpowered`
-#'   (always `TRUE`), `message`.
+#'   "sest_refusal", "orchestra_refusal", "error", "condition")` and elements
+#'   `reason`, `n`, `n_events`, `n_predictors`, `events_per_variable`,
+#'   `min_epv`, `underpowered` (always `TRUE`), `message`.
 #'
 #' @section Reason codes:
 #' Every refusal carries a `reason`. The value this function returns has
@@ -140,7 +140,7 @@ sest_power <- function(formula, data, min_epv = 10, cause = NULL) {
 #' | `not_supported` | the function does not answer for this kind of fit or option |
 #' | `not_cox` | [sest_ph_check()] was given a fit that is not `method = "cox"` |
 #' | `no_coefficients` | the fit has no coefficients to draw from |
-#' | `no_covariance` | the fit has no finite, positive semi-definite covariance matrix to draw from |
+#' | `no_covariance` | the fit has no usable covariance matrix to draw from |
 #' | `arm_not_in_model` | the arm is not a term of the formula |
 #' | `horizon_beyond_data` | the horizon is past the last observed time in an arm |
 #' | `empty_window` | a window of [sest_ph_check()] has no events |

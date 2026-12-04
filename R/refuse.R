@@ -15,8 +15,8 @@
 }
 
 # Fits with no survival curve; returns how the curve of the others is
-# computed (see .sest_curve_engine()). Frailty (coxme) and interval-censored (icenReg)
-# fits carry none that survfit() or flexsurv can evaluate. A competing-risk fit
+# computed (see .sest_curve_engine()). Frailty (coxme) and interval-censored
+# (icenReg) fits carry none that survfit() or flexsurv can evaluate. A competing-risk fit
 # models one cause among several, and a recurrent-event fit a rate of repeated
 # events: neither hazard integrates to a survival probability.
 .sest_check_has_curve <- function(fit) {

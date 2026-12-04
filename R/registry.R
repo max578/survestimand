@@ -116,7 +116,8 @@ sest_methods <- function() {
     sest_register(nm, "parametric", "flexsurv",
       fit = .sest_make_flexsurv(parametric[[nm]]),
       note = sprintf("parametric %s, flexsurvreg(dist = '%s')",
-                     if (identical(.sest_aft_ratio_type(parametric[[nm]]), "HR")) "PH" else "AFT",
+                     if (identical(.sest_aft_ratio_type(parametric[[nm]]),
+                                   "HR")) "PH" else "AFT",
                      parametric[[nm]]))
   }
   sest_register("spline", "spline", "flexsurv",

@@ -17,8 +17,9 @@
 #'   [sest_methods()].
 #' @param ... Passed to the backend estimator. `weights`, `id`, `cluster`,
 #'   `istate` and `subset` are read as the backend reads them: a bare name or
-#'   expression is evaluated in `data`, and a vector is used as given. `subset` is applied
-#'   to `data` before the power gate, so the counts describe the rows fitted.
+#'   expression is evaluated in `data`, and a vector is used as given.
+#'   `subset` is applied to `data` before the power gate, so the counts
+#'   describe the rows fitted.
 #'   `fine_gray` refuses the four row arguments.
 #' @param check_power Logical; run the events-per-variable gate (default `TRUE`).
 #' @param warn_underpowered Logical; warn when the gate flags the model

@@ -11,9 +11,9 @@ sest_refusal(power)
 \code{underpowered}.}
 }
 \value{
-A classed list with class \code{c("sest_refusal_underpowered", "sest_refusal", "orchestra_refusal", "error", "condition")} and elements \code{reason}, \code{n}, \code{n_events},
-\code{n_predictors}, \code{events_per_variable}, \code{min_epv}, \code{underpowered}
-(always \code{TRUE}), \code{message}.
+A classed list with class \code{c("sest_refusal_underpowered", "sest_refusal", "orchestra_refusal", "error", "condition")} and elements
+\code{reason}, \code{n}, \code{n_events}, \code{n_predictors}, \code{events_per_variable},
+\code{min_epv}, \code{underpowered} (always \code{TRUE}), \code{message}.
 }
 \description{
 Construct the typed "will not fit" token \code{\link[=survestimand]{survestimand()}} returns when
@@ -41,7 +41,7 @@ reason, for example \code{tryCatch(expr, sest_refusal_no_events = function(e) NU
    \code{not_supported} \tab the function does not answer for this kind of fit or option \cr
    \code{not_cox} \tab \code{\link[=sest_ph_check]{sest_ph_check()}} was given a fit that is not \code{method = "cox"} \cr
    \code{no_coefficients} \tab the fit has no coefficients to draw from \cr
-   \code{no_covariance} \tab the fit has no finite, positive semi-definite covariance matrix to draw from \cr
+   \code{no_covariance} \tab the fit has no usable covariance matrix to draw from \cr
    \code{arm_not_in_model} \tab the arm is not a term of the formula \cr
    \code{horizon_beyond_data} \tab the horizon is past the last observed time in an arm \cr
    \code{empty_window} \tab a window of \code{\link[=sest_ph_check]{sest_ph_check()}} has no events \cr

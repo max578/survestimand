@@ -17,8 +17,9 @@ outcome.}
 }
 \value{
 A data frame with the covariate columns of the right-hand side and
-\code{.id} (the row number in \code{data}; rows with a missing value are dropped), \code{interval} (a factor labelled \code{"(a,b]"}), \code{start},
-\code{stop}, \code{exposure}, \code{log_exposure} and \code{event}.
+\code{.id} (the row number in \code{data}; rows with a missing value are
+dropped), \code{interval} (a factor labelled \code{"(a,b]"}), \code{start}, \code{stop},
+\code{exposure}, \code{log_exposure} and \code{event}.
 }
 \description{
 Cut each subject's follow-up at \code{cuts} and return one row per subject and

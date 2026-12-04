@@ -125,7 +125,8 @@ sest_simulate <- function(data, arm, cuts = numeric(0), rates,
     .sest_refuse("bad_argument", "`times` must be positive finite times.")
   }
   a <- data[[arm]]
-  lv <- as.character(if (is.factor(a)) levels(droplevels(a)) else sort(unique(a)))
+  lv <- if (is.factor(a)) levels(droplevels(a)) else sort(unique(a))
+  lv <- as.character(lv)
   reference <- reference %||% lv[1L]
   if (length(reference) != 1L || !as.character(reference) %in% lv) {
     .sest_refuse("bad_argument", "`reference` must be one level of the arm: ",

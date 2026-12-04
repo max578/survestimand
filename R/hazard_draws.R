@@ -21,8 +21,9 @@
 #' @param cuts Increasing positive interior cut points.
 #'
 #' @returns A data frame with the covariate columns of the right-hand side and
-#'   `.id` (the row number in `data`; rows with a missing value are dropped), `interval` (a factor labelled `"(a,b]"`), `start`,
-#'   `stop`, `exposure`, `log_exposure` and `event`.
+#'   `.id` (the row number in `data`; rows with a missing value are
+#'   dropped), `interval` (a factor labelled `"(a,b]"`), `start`, `stop`,
+#'   `exposure`, `log_exposure` and `event`.
 #'
 #' @examples
 #' sp <- sest_split(survival::Surv(time, status) ~ trt + karno,

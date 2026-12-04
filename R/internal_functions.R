@@ -17,8 +17,8 @@
 # The backend arguments that hold one value per row of `data`.
 .sest_row_args <- c("weights", "id", "cluster", "istate")
 
-# Evaluate the extra arguments of a fit. The row arguments and `subset` follow the
-# modelling convention: a bare name is a column of `data`, anything else is
+# Evaluate the extra arguments of a fit. The row arguments and `subset`
+# follow the modelling convention: a bare name is a column of `data`, anything else is
 # evaluated in the caller's frame. They are evaluated here so the engines
 # receive values, never `...` promises a backend that reads its own call cannot
 # see through. `subset` is applied to `data` (and to `weights` and `id`) here,

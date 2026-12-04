@@ -70,7 +70,7 @@ below keep the old names.
   the method's `kind`, and a registered method on any other backend is
   refused with `sest_refusal_not_supported`. A `"parametric"` method on
   `survival::survreg()`, as in the `sest_register()` example, ended in
-  untyped errors. `sest_register()` checks `kind`.
+  errors without a refusal class. `sest_register()` checks `kind`.
 * `sest_tidy()` reports a ratio only for hazard, time and odds ratios. It
   exponentiated probit-scale spline coefficients and the coefficients of a
   fit that declared no ratio type (an intercept of 1261 read as a ratio).
@@ -90,7 +90,7 @@ below keep the old names.
   (`sest_refusal_horizon_beyond_data`) and a Cox fit with a `(start, stop]`
   response. It extended the last value of the curve past follow-up.
 * `sest_ph_check()` refuses a fit with `ties = "exact"` with
-  `sest_refusal_not_supported`; it stopped with an untyped error. The
+  `sest_refusal_not_supported`; it stopped with a plain error. The
   power-gate refusal carries the class `sest_refusal_underpowered`, like
   every other refusal.
 * `sest_ic()` and `logLik()` count the degrees of freedom the backend
@@ -99,7 +99,7 @@ below keep the old names.
 * `sest_cr_contrast(method = "aalen_johansen")` refuses a formula with
   variables besides the arm, which it ignored. The contrast functions take
   the `reference` of a numeric arm as a number or a string; `"2"` ended in
-  an untyped contrasts error.
+  a plain contrasts error.
 * `cluster` and `istate` are evaluated in `data` and passed to the backend,
   like `weights` and `id`. `cluster = inst` ended in "object not found".
 * `sest_split()` numbers `.id` by the row of `data`, not by the row among

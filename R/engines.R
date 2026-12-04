@@ -98,7 +98,7 @@
   if (inherits(resp, "Surv")) {
     rm <- unclass(resp)
     n <- nrow(rm)
-    status <- rm[, ncol(rm)]                       # last column is the event flag
+    status <- rm[, ncol(rm)]                     # the event flag
     states <- attr(resp, "states")
     if (is.null(states)) {
       n_events <- as.integer(sum(status != 0, na.rm = TRUE))
