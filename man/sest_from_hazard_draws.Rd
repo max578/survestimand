@@ -23,8 +23,8 @@ sest_from_hazard_draws(
 
 \item{cuts}{The interior cut points used to split the data.}
 
-\item{formula}{A one-sided formula, e.g. \code{~ arm + age}, for the covariate
-design. Its model-matrix columns (without the intercept) must be columns
+\item{formula}{A formula, e.g. \code{~ arm + age}, for the covariate design; the
+left-hand side of a two-sided formula is ignored. Its model-matrix columns (without the intercept) must be columns
 of \code{draws}.}
 
 \item{data}{The sample to standardise over.}

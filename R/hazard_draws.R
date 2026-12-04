@@ -99,8 +99,8 @@ sest_split <- function(formula, data, cuts) {
 #'
 #' @param draws A matrix or data frame of draws, one row per draw.
 #' @param cuts The interior cut points used to split the data.
-#' @param formula A one-sided formula, e.g. `~ arm + age`, for the covariate
-#'   design. Its model-matrix columns (without the intercept) must be columns
+#' @param formula A formula, e.g. `~ arm + age`, for the covariate design; the
+#'   left-hand side of a two-sided formula is ignored. Its model-matrix columns (without the intercept) must be columns
 #'   of `draws`.
 #' @param data The sample to standardise over.
 #' @param arm Name of the arm column in `data`.
@@ -150,9 +150,12 @@ sest_from_hazard_draws <- function(draws, cuts, formula, data, arm,
   }
   .sest_check_cuts(cuts)
   .sest_check_data(data)
-  if (!inherits(formula, "formula") || length(formula) != 2L) {
-    .sest_refuse("bad_argument", "`formula` must be a one-sided formula, ",
-                 "for example `~ arm + age`.")
+  if (!inherits(formula, "formula")) {
+    .sest_refuse("bad_argument", "`formula` must be a formula, for example ",
+                 "`~ arm + age`.")
+  }
+  if (length(formula) == 3L) {
+    formula <- formula[-2L]
   }
   if (!is.character(arm) || length(arm) != 1L || !arm %in% names(data)) {
     .sest_refuse("bad_argument", "`arm` must name one column of `data`.")
