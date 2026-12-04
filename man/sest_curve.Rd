@@ -16,7 +16,10 @@ sest_curve(
 \code{"cox"} or \code{"nonparametric"}.}
 
 \item{newdata}{A data frame of covariate profiles. The default is the
-backend's reference profile.}
+profile at the means of the covariates: a numeric 1/2 arm is set to 1.5,
+and a factor enters through the means of its indicator columns (flexsurv
+gives one curve per combination when every covariate is a factor). Give
+\code{newdata} for a profile that exists.}
 
 \item{times}{Numeric times at which to evaluate. The default is an automatic
 grid from the backend.}

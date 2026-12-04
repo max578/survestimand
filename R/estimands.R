@@ -85,7 +85,9 @@ sest_cuminc <- function(formula, data, ...) {
 #'   to. A horizon past the last observed time (in any group, for a
 #'   Kaplan-Meier fit with groups) is refused.
 #' @param newdata A data frame of covariate profiles for the model-based fits.
-#'   The default is the backend's reference profile.
+#'   The default is one profile at the means of the covariates: a numeric 1/2
+#'   arm is set to 1.5, and a factor enters through the means of its indicator
+#'   columns. Give `newdata` for a profile that exists.
 #' @param seed Integer seed for the simulated interval of parametric, spline
 #'   and cure fits. The caller's random-number state is restored.
 #'

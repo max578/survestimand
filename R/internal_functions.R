@@ -5,7 +5,7 @@
 
 # Survival curve from a fitted model, omitting `newdata` when it is NULL: passing
 # an explicit `newdata = NULL` sends survfit down its reconstruction path, which
-# needs the covariates in scope, whereas omitting it uses the reference profile.
+# needs the covariates in scope, whereas omitting it uses the covariate means.
 .sest_survfit <- function(raw, newdata = NULL) {
   if (is.null(newdata)) {
     survival::survfit(raw)

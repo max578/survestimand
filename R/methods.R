@@ -180,7 +180,10 @@ sest_tidy <- function(fit, conf_level = 0.95) {
 #' @param fit A [sest_fit] of kind `"parametric"`, `"spline"`, `"cure"`,
 #'   `"cox"` or `"nonparametric"`.
 #' @param newdata A data frame of covariate profiles. The default is the
-#'   backend's reference profile.
+#'   profile at the means of the covariates: a numeric 1/2 arm is set to 1.5,
+#'   and a factor enters through the means of its indicator columns (flexsurv
+#'   gives one curve per combination when every covariate is a factor). Give
+#'   `newdata` for a profile that exists.
 #' @param times Numeric times at which to evaluate. The default is an automatic
 #'   grid from the backend.
 #' @param type Character quantity to predict: `"survival"` (default),

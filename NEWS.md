@@ -93,6 +93,8 @@ below keep the old names.
   the complete rows, and refuses a time of 0, whose row it dropped.
   `sest_from_hazard_draws()` checks `cuts`, `arm`, `data` and `formula`
   first; unsorted cuts ended in a base R error.
+* The help of `sest_curve()` and `sest_rmst()` says what the default
+  profile is: the covariate means, which for a 1/2 arm is 1.5.
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.
