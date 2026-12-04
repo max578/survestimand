@@ -35,6 +35,8 @@ test_that("a Kaplan-Meier bootstrap with id resamples subjects", {
 })
 
 test_that("a standardised Cox bootstrap with id resamples subjects", {
+  # 800 standardised Cox refits take about 22 s.
+  skip_on_cran()
   s <- .fx_sim_subjects()
   one <- survestimand(survival::Surv(os_time, os_status) ~ arm + age, s$d,
                       method = "cox")
