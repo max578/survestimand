@@ -77,3 +77,19 @@ test_that("a grouped Kaplan-Meier fit scores each subject on its own group's cur
                      v, method = "km")
   expect_equal(sest_score(f1, v, times = 100), sest_score(f2, v, times = 100))
 })
+
+test_that("rows with a missing covariate are dropped from predictions and response alike", {
+  # lung has missing wt.loss: scoring on all rows equals scoring on the
+  # complete rows.
+  df <- survival::lung
+  cc <- df[stats::complete.cases(df[, c("time", "status", "age", "wt.loss")]), ]
+  fit <- survestimand(survival::Surv(time, status) ~ age + wt.loss, cc,
+                      method = "cox", warn_underpowered = FALSE)
+  expect_equal(sest_score(fit, df, times = c(200, 400)),
+               sest_score(fit, cc, times = c(200, 400)))
+  skip_if_not_installed("flexsurv")
+  wb <- survestimand(survival::Surv(time, status) ~ age + wt.loss, cc,
+                     method = "weibull", warn_underpowered = FALSE)
+  expect_equal(sest_score(wb, df, times = c(200, 400)),
+               sest_score(wb, cc, times = c(200, 400)))
+})

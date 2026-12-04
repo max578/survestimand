@@ -60,10 +60,17 @@ sest_score <- function(fit, data, times) {
                  "C-index and Brier score here assume a single event type.")
   }
   .sest_check_has_curve(fit)
-  resp <- stats::model.response(.sest_backend(
+  mf <- .sest_backend(
     stats::model.frame(.sest_surv_formula(fit@formula), data),
-    "the model frame"))
-  rc <- .sest_right_censored(resp)
+    "the model frame")
+  dropped <- attr(mf, "na.action")
+  if (!is.null(dropped)) {
+    data <- data[-dropped, , drop = FALSE]
+  }
+  if (nrow(data) == 0L) {
+    .sest_refuse("no_data", "`data` has no complete rows.")
+  }
+  rc <- .sest_right_censored(stats::model.response(mf))
 
   surv_mat <- .sest_backend(.sest_predict_matrix(fit, data, times),
                             fit@backend)

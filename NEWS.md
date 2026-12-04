@@ -30,6 +30,9 @@ below keep the old names.
   its own group's curve. It spread the stacked group curves over the rows in
   turn, so the C-index and Brier score were wrong (veteran by `trt` at day
   100: C 0.497, own-arm 0.525).
+* `sest_score()` drops rows with a missing response or covariate before it
+  predicts, as it already did for the response. It stopped with a plain
+  "differing number of rows" error on such data.
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.
