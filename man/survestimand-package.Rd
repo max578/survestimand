@@ -3,7 +3,7 @@
 \docType{package}
 \name{survestimand-package}
 \alias{survestimand-package}
-\title{survestimand: Survival Models, Standardised Contrasts and Pseudo-Observations}
+\title{survestimand: Survival Estimands from Many Models Through One Interface}
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 

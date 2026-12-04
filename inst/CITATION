@@ -2,13 +2,13 @@ citHeader("To cite survestimand in publications, use:")
 
 bibentry(
   bibtype  = "Manual",
-  title    = "{survestimand}: Survival Models, Standardised Contrasts and Pseudo-Observations",
+  title    = "{survestimand}: Survival Estimands from Many Models Through One Interface",
   author   = person("Max", "Moldovan"),
   year     = "2026",
   note     = sprintf("R package version %s", meta$Version),
   url      = "https://github.com/max578/survestimand",
   textVersion = paste0(
-    "Moldovan, M. (2026). survestimand: Survival Models, Standardised Contrasts ",
-    "and Pseudo-Observations. R package version ", meta$Version, ". ",
+    "Moldovan, M. (2026). survestimand: Survival Estimands from Many Models ",
+    "Through One Interface. R package version ", meta$Version, ". ",
     "https://github.com/max578/survestimand")
 )

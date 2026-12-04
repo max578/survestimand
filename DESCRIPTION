@@ -1,5 +1,5 @@
 Package: survestimand
-Title: Survival Models, Standardised Contrasts and Pseudo-Observations
+Title: Survival Estimands from Many Models Through One Interface
 Version: 0.1.0
 Authors@R:
     person("Max", "Moldovan", email = "max.moldovan@gmail.com",
