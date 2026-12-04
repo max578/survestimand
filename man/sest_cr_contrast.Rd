@@ -69,7 +69,9 @@ first \eqn{\tau}, spent after an event of cause \eqn{k}.
 \strong{\code{method = "aalen_johansen"}} (unadjusted) computes the Aalen-Johansen
 estimator in each arm. Standard errors are the infinitesimal-jackknife
 errors that \code{survival::survfit()} reports for its multi-state fit (for the
-time lost, the standard error of the restricted mean time in the state).
+time lost, the standard error of the restricted mean time in the state);
+\code{interval = "delta"} combines them as for independent arms, so the label
+names the normal interval, not the delta method.
 
 \strong{\code{method = "cause_specific_cox"}} (standardised) fits one Cox model per
 cause on the right-hand side of \code{formula}, predicts every row's cumulative

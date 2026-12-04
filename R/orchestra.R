@@ -23,7 +23,8 @@
 #' * A survestimand refusal (the power-gate value or a caught refusal condition)
 #'   emits an abstained manifest with an empty `params` and the refusal's
 #'   reason.
-#' * A legacy [sest_manifest] emits `"parameters"` with its draws.
+#' * A [sest_manifest] (from [as_sest_manifest()]) emits `"parameters"` with
+#'   its draws.
 #'
 #' `metadata$grounding` is `orchestraManifest::GROUNDING_UNVERIFIED`.
 #'

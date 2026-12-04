@@ -199,3 +199,11 @@ test_that("a numeric arm takes its reference as a number or a string", {
   c1 <- sest_contrast(cx, v, arm = "trt", tau = 180, interval = "none")
   expect_equal(a$contrasts$estimate, -c1$contrasts$estimate)
 })
+
+test_that("n_boot must be a whole number", {
+  v <- survival::veteran
+  km <- survestimand(survival::Surv(time, status) ~ trt, v, method = "km")
+  expect_error(sest_contrast(km, v, arm = "trt", tau = 90,
+                             interval = "bootstrap", n_boot = 2.5),
+               class = "sest_refusal_bad_argument")
+})

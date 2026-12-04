@@ -27,7 +27,8 @@ are \code{outputs} (one row per draw).
 \item A survestimand refusal (the power-gate value or a caught refusal condition)
 emits an abstained manifest with an empty \code{params} and the refusal's
 reason.
-\item A legacy \link{sest_manifest} emits \code{"parameters"} with its draws.
+\item A \link{sest_manifest} (from \code{\link[=as_sest_manifest]{as_sest_manifest()}}) emits \code{"parameters"} with
+its draws.
 }
 
 \code{metadata$grounding} is \code{orchestraManifest::GROUNDING_UNVERIFIED}.

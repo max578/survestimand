@@ -435,12 +435,8 @@ sest_contrast <- function(fit, data, arm, times = NULL, tau = NULL,
 # Seeded bootstrap within arm. `stat` maps a data frame to a numeric vector.
 # Returns the replicate matrix (rows = replicates) and the failure count.
 .sest_bootstrap <- function(data, arm, n_boot, seed, stat) {
-  if (!is.numeric(n_boot) || length(n_boot) != 1L || n_boot < 2L) {
-    .sest_refuse("bad_argument", "`n_boot` must be at least 2.")
-  }
-  if (!is.numeric(seed) || length(seed) != 1L || is.na(seed)) {
-    .sest_refuse("bad_argument", "`seed` must be a single integer.")
-  }
+  .sest_check_count(n_boot, "n_boot", 2L)
+  .sest_check_seed(seed)
   # The units resampled are rows, or the subjects of `.sest_id` (each a set
   # of rows), drawn within arm unless an arm varies within a subject.
   arm_chr <- as.character(data[[arm]])

@@ -108,6 +108,8 @@ below keep the old names.
   kind of fit: `profile` (the row of `newdata`, or the group) and `group`
   (the group label of a Kaplan-Meier fit, otherwise `NA`). It returned
   `group` or `profile` depending on the fit and always a 95 % interval.
+* `sest_contrast()` and `sest_cr_contrast()` refuse an `n_boot` that is not
+  a whole number.
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.
