@@ -114,3 +114,28 @@ test_that("interval_censored refuses a right-censored response", {
                  method = "interval_censored", warn_underpowered = FALSE),
     class = "sest_refusal_bad_response")
 })
+
+test_that("sest_rmst refuses a horizon past follow-up and a (start, stop] Cox fit", {
+  df <- .fx_lung()
+  km <- survestimand(survival::Surv(time, status) ~ 1, df, method = "km")
+  expect_error(sest_rmst(km, tau = 5000),
+               class = "sest_refusal_horizon_beyond_data")
+  kg <- survestimand(survival::Surv(time, status) ~ sex, df, method = "km")
+  last <- min(tapply(df$time, df$sex, max))
+  expect_s3_class(sest_rmst(kg, tau = last), "data.frame")
+  expect_error(sest_rmst(kg, tau = last + 1),
+               class = "sest_refusal_horizon_beyond_data")
+  cx <- survestimand(survival::Surv(time, status) ~ age, df, method = "cox",
+                     warn_underpowered = FALSE)
+  expect_error(sest_rmst(cx, tau = 5000),
+               class = "sest_refusal_horizon_beyond_data")
+  cp <- survestimand(survival::Surv(start, stop, event) ~ rx,
+                     survival::bladder2, method = "cox",
+                     warn_underpowered = FALSE)
+  expect_error(sest_rmst(cp, tau = 10), class = "sest_refusal_not_supported")
+  skip_if_not_installed("flexsurv")
+  w <- survestimand(survival::Surv(time, status) ~ age, df, method = "weibull",
+                    warn_underpowered = FALSE)
+  expect_error(sest_rmst(w, tau = 5000),
+               class = "sest_refusal_horizon_beyond_data")
+})

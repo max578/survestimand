@@ -79,8 +79,11 @@ sest_cuminc <- function(formula, data, ...) {
 #'
 #' @param fit A [sest_fit] of kind `"parametric"`, `"spline"`, `"cure"`,
 #'   `"cox"` or `"nonparametric"`. Frailty, interval-censored, competing-risk
-#'   and recurrent-event fits have no survival curve and are refused.
-#' @param tau Numeric horizon (a single positive time) the mean is restricted to.
+#'   and recurrent-event fits, and Cox fits with a `(start, stop]` response,
+#'   have no single survival curve and are refused.
+#' @param tau Numeric horizon (a single positive time) the mean is restricted
+#'   to. A horizon past the last observed time (in any group, for a
+#'   Kaplan-Meier fit with groups) is refused.
 #' @param newdata A data frame of covariate profiles for the model-based fits.
 #'   The default is the backend's reference profile.
 #' @param seed Integer seed for the simulated interval of parametric, spline
@@ -107,6 +110,23 @@ sest_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
   .sest_check_time(tau, "tau")
   engine <- .sest_check_has_curve(fit)
   .sest_check_seed(seed)
+  if (identical(engine, "cox") &&
+      identical(attr(fit@fit$y, "type"), "counting")) {
+    .sest_refuse("not_supported", "a (start, stop] Cox fit has no single ",
+                 "survival curve to integrate: its covariates may change ",
+                 "over time.")
+  }
+  last <- .sest_last_time(fit, engine)
+  if (tau > last) {
+    .sest_refuse("horizon_beyond_data", sprintf(paste0(
+      "`tau` = %g is past the last observed time (%g%s); choose a `tau` ",
+      "within follow-up."), tau, last,
+      if (identical(engine, "km") && !is.null(fit@fit$strata)) {
+        " in at least one group"
+      } else {
+        ""
+      }))
+  }
 
   # Parametric / spline / cure: the backend's own restricted mean and interval.
   if (identical(engine, "flexsurv")) {
@@ -128,6 +148,21 @@ sest_rmst <- function(fit, tau, newdata = NULL, seed = 1L) {
     .sest_backend(.sest_survfit(fit@fit, newdata), fit@backend)
   }
   .sest_backend(.sest_rmst_from_survfit(sf, tau), "survival")
+}
+
+# The last observed time of the data a fit was made on; for a Kaplan-Meier
+# fit with groups, the earliest of the groups' last times.
+.sest_last_time <- function(fit, engine) {
+  raw <- fit@fit
+  switch(engine,
+    flexsurv = max(raw$data$Y[, "stop"]),
+    cox = max(raw$y[, 1L]),
+    km = if (is.null(raw$strata)) {
+      max(raw$time)
+    } else {
+      min(vapply(split(raw$time, rep(seq_along(raw$strata), raw$strata)),
+                 max, numeric(1L)))
+    })
 }
 
 # Restricted mean and its standard error from a survfit, read off the survival

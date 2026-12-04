@@ -73,6 +73,9 @@ below keep the old names.
 * `sest_tidy()` names a flexsurv baseline parameter by the scale of its
   estimate, for example `log(shape)` and `logit(theta)`. The log-scale
   estimates were reported under the plain names `shape` and `scale`.
+* `sest_rmst()` refuses a `tau` past the last observed time
+  (`sest_refusal_horizon_beyond_data`) and a Cox fit with a `(start, stop]`
+  response. It extended the last value of the curve past follow-up.
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.

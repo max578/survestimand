@@ -9,9 +9,12 @@ sest_rmst(fit, tau, newdata = NULL, seed = 1L)
 \arguments{
 \item{fit}{A \link{sest_fit} of kind \code{"parametric"}, \code{"spline"}, \code{"cure"},
 \code{"cox"} or \code{"nonparametric"}. Frailty, interval-censored, competing-risk
-and recurrent-event fits have no survival curve and are refused.}
+and recurrent-event fits, and Cox fits with a \verb{(start, stop]} response,
+have no single survival curve and are refused.}
 
-\item{tau}{Numeric horizon (a single positive time) the mean is restricted to.}
+\item{tau}{Numeric horizon (a single positive time) the mean is restricted
+to. A horizon past the last observed time (in any group, for a
+Kaplan-Meier fit with groups) is refused.}
 
 \item{newdata}{A data frame of covariate profiles for the model-based fits.
 The default is the backend's reference profile.}
