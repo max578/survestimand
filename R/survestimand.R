@@ -92,6 +92,12 @@ survestimand <- function(formula, data, method = "weibull", ...,
     aux_pars = res$aux_pars %||% character(0),
     power = power, formula = formula)
   # Set after construction: the S7 constructor drops a property named `call`.
-  out@call <- match.call()
+  # The call records the values of the backend arguments, so a refit reuses
+  # them wherever it runs.
+  cl <- match.call()
+  for (nm in setdiff(names(ev$dots), c("", "weights", "id"))) {
+    cl[[nm]] <- call("quote", ev$dots[[nm]])
+  }
+  out@call <- cl
   out
 }

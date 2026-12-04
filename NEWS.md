@@ -41,6 +41,10 @@ below keep the old names.
   the row of `newdata` they are for, and labels the curves of a Kaplan-Meier
   fit by a variable with a `group` column. Every curve was labelled
   `profile = 1`.
+* A fit records the values of the backend arguments it was given (for
+  example `k`, `theta`, `ties`), so a bootstrap refit in `sest_contrast()`
+  reuses them. The refit evaluated their expressions again in the formula's
+  environment and could pick up another object of the same name.
 * `method = "cox_ridge"` codes factors as treatment-contrast dummies.
   Previously a factor was penalised as a single numeric column.
 * `weights` and `id` are evaluated in `data` and passed to every method.

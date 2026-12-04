@@ -44,3 +44,26 @@ test_that("a contrast on a fit made with subset is refused", {
   expect_error(sest_contrast(fit, v, arm = "trt", tau = 300, n_boot = 5L),
                class = "sest_refusal_not_supported")
 })
+
+test_that("a refit reuses the values the fit was given, not same-named objects elsewhere", {
+  df <- .fx_lung()
+  f_env <- new.env()
+  assign("th", 1e-4, envir = f_env)
+  fo <- survival::Surv(time, status) ~ age + sex
+  environment(fo) <- f_env
+  fit_in_frame <- function() {
+    th <- 50
+    survestimand(fo, df, method = "cox_ridge", theta = th,
+                 warn_underpowered = FALSE)
+  }
+  fit <- fit_in_frame()
+  expect_equal(coef(.sest_refit(fit, df)), coef(fit))
+  skip_if_not_installed("flexsurv")
+  assign("kk", 0L, envir = f_env)
+  sp_in_frame <- function() {
+    kk <- 2L
+    survestimand(fo, df, method = "spline", k = kk, warn_underpowered = FALSE)
+  }
+  sp <- sp_in_frame()
+  expect_equal(coef(.sest_refit(sp, df)), coef(sp), tolerance = 1e-6)
+})
