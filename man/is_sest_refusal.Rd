@@ -23,6 +23,7 @@ is_sest_refusal(42)
 \code{\link[=sest_refusal]{sest_refusal()}}.
 
 Other model-fitting:
+\code{\link[=sest_calibration]{sest_calibration()}},
 \code{\link[=sest_cuminc]{sest_cuminc()}},
 \code{\link[=sest_ic]{sest_ic()}},
 \code{\link[=sest_power]{sest_power()}},

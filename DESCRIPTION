@@ -1,6 +1,6 @@
 Package: survestimand
 Title: Survival Estimands from Many Models Through One Interface
-Version: 0.1.0
+Version: 0.2.0
 Authors@R:
     person("Max", "Moldovan", email = "max.moldovan@gmail.com",
            role = c("aut", "cre"),
@@ -19,13 +19,15 @@ Description: Fits time-to-event models through one interface: Cox
     and restricted mean survival time (RMST) by arm and their differences,
     standardised over the sample or from Kaplan-Meier, with delta-method or
     bootstrap intervals; cumulative incidence of a cause and time lost to it;
-    and pseudo-observation regression (Andersen, Hansen and Klein 2004
+    state occupation and time in state in an illness-death model; and
+    pseudo-observation regression (Andersen, Hansen and Klein 2004
     <doi:10.1007/s10985-004-4771-0>). It also provides the log-rank test, the
     test of proportional hazards (Grambsch and Therneau 1994
     <doi:10.1093/biomet/81.3.515>), a piecewise-exponential layout whose
     hazard draws give standardised survival quantities, simulated
-    illness-death data with known true values, information criteria, and
-    censoring-weighted prediction scores. Fits with
+    illness-death data with known true values, information criteria,
+    censoring-weighted prediction scores with Uno's concordance (Uno et al.
+    2011 <doi:10.1002/sim.4154>), and calibration of predicted risk. Fits with
     too few events per predictor raise a warning or a typed refusal.
 License: MIT + file LICENSE
 Encoding: UTF-8
@@ -35,6 +37,7 @@ Depends:
     R (>= 4.2.0)
 Imports:
     S7,
+    splines,
     stats,
     survival
 Suggests:

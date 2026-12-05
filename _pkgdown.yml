@@ -23,6 +23,7 @@ reference:
   - sest_contrast
   - sest_cr_contrast
   - sest_pseudo
+  - sest_occupation
   - sest_logrank
   - sest_ph_check
 - title: Piecewise-exponential models
@@ -39,6 +40,7 @@ reference:
   - sest_ic
   - sest_stack
   - sest_score
+  - sest_calibration
   - sest_power
 - title: The method registry
   desc: The extension point and its contract.

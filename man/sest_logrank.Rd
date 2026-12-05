@@ -55,6 +55,7 @@ arising in its consideration. \emph{Cancer Chemotherapy Reports} 1966; 50(3):
 Other estimands-and-tests:
 \code{\link[=sest_contrast]{sest_contrast()}},
 \code{\link[=sest_cr_contrast]{sest_cr_contrast()}},
+\code{\link[=sest_occupation]{sest_occupation()}},
 \code{\link[=sest_ph_check]{sest_ph_check()}},
 \code{\link[=sest_pseudo]{sest_pseudo()}}
 }
