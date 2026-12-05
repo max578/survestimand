@@ -29,8 +29,8 @@ sest_cr_contrast(
 - formula:
 
   `survival::Surv(time, event) ~ arm + covariates`, with `event` a
-  factor whose first level is censoring. The Aalen-Johansen method uses
-  the arm only.
+  factor whose first level is censoring. For the Aalen-Johansen method
+  the right-hand side is the arm alone; other variables are refused.
 
 - data:
 
@@ -97,7 +97,9 @@ estimator in each arm. Standard errors are the infinitesimal-jackknife
 errors that
 [`survival::survfit()`](https://rdrr.io/pkg/survival/man/survfit.html)
 reports for its multi-state fit (for the time lost, the standard error
-of the restricted mean time in the state).
+of the restricted mean time in the state); `interval = "delta"` combines
+them as for independent arms, so the label names the normal interval,
+not the delta method.
 
 **`method = "cause_specific_cox"`** (standardised) fits one Cox model
 per cause on the right-hand side of `formula`, predicts every row's

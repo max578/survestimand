@@ -35,7 +35,9 @@ sest_score(fit, data, times)
 
 A data frame with `time`, `cindex` (Harrell's C using predicted risk at
 that horizon), `brier` (IPCW Brier) and `ipa` (index of prediction
-accuracy).
+accuracy). Under proportional hazards the order of the predicted risks
+is the same at every horizon, so a Cox fit has one C-index for all
+`times`.
 
 ## Details
 
@@ -77,7 +79,7 @@ fit <- survestimand(survival::Surv(time, status) ~ age + sex, survival::lung,
                method = "cox")
 sest_score(fit, survival::lung, times = c(200, 400, 600))
 #>   time   cindex     brier        ipa
-#> 1  200 0.602853 0.2094928 0.03700922
-#> 2  400 0.602853 0.2318152 0.01245320
-#> 3  600 0.602853 0.1646295 0.01890319
+#> 1  200 0.602853 0.2094573 0.03698539
+#> 2  400 0.602853 0.2319303 0.01233122
+#> 3  600 0.602853 0.1647980 0.01887124
 ```

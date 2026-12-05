@@ -77,7 +77,8 @@ Kaplan-Meier fit gives the unadjusted contrast.</p>
 
 <dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
 <dd><p>The data frame the fit was made on: the sample to standardise
-over, and the source of the Kaplan-Meier curves.</p></dd>
+over, and the source of the Kaplan-Meier curves. Data whose complete rows
+differ from the fit's in number or in events are refused.</p></dd>
 
 
 <dt id="arg-arm">arm<a class="anchor" aria-label="anchor" href="#arg-arm"></a></dt>
@@ -148,9 +149,9 @@ the RMST (Klein and Moeschberger 2003, section 4.5). The fit's right-hand
 side must be the arm or <code>1</code>; a fit that also splits by another variable,
 a <code>strata()</code> term included, is refused.</p>
 <p><strong>Intervals.</strong> <code>"delta"</code> (Kaplan-Meier only) treats the arms as independent
-samples and adds the variances. It treats weights as counts, so with
-non-integer weights it is refused and the default is <code>"bootstrap"</code>, the
-boundary at which <code><a href="https://rdrr.io/pkg/survival/man/survfit.html" class="external-link">survival::survfit()</a></code> moves to a robust variance.
+samples and adds the variances. It treats weights as counts, so it is
+refused with non-integer weights, where <code><a href="https://rdrr.io/pkg/survival/man/survfit.html" class="external-link">survival::survfit()</a></code> also moves to
+a robust variance; the default is then <code>"bootstrap"</code>.
 <code>"bootstrap"</code> resamples rows (with their weights) within arm,
 or, for a fit made with <code>id</code>, whole subjects: within arm when the arm is
 constant within each subject, across arms otherwise. It
@@ -162,9 +163,9 @@ reported; more than 10 percent failures is a refusal.</p>
 <p>Stratified Cox fits are refused, and so are fits made with <code>subset</code> (fit on
 the subset rows as <code>data</code> instead). A <code>(start, stop]</code> response is refused:
 with a time-varying arm the contrast is not an effect of assignment, and
-sustained-treatment strategies need g-methods (for example the packages
-TrialEmulation or lmtp). Horizons beyond the last observed time in any arm
-are refused.</p>
+sustained-treatment strategies need methods for time-varying treatment,
+which 'TrialEmulation' and 'lmtp' provide. Horizons beyond the last
+observed time in any arm are refused.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

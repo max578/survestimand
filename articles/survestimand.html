@@ -64,11 +64,11 @@
 
     
     
-<p><code>survestimand</code> gives one interface over the established
-survival stack. You choose a method by name; the toolkit picks the
-backend, runs a small-sample power check, and hands back a single typed
-object that prints, summarises, predicts and tidies the same way
-regardless of which estimator produced it.</p>
+<p><code><a href="../reference/survestimand.html">survestimand()</a></code> fits a survival model chosen by name,
+checks the number of events per parameter, and returns a fit object that
+<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>,
+<code><a href="../reference/sest_tidy.html">sest_tidy()</a></code> and <code><a href="../reference/sest_curve.html">sest_curve()</a></code> read the same way
+for every method.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/max578/survestimand" class="external-link">survestimand</a></span><span class="op">)</span></span></code></pre></div>
 <p>This vignette covers fitting, prediction and the summaries of a
@@ -121,7 +121,8 @@ manifests</em>, covers the comparison of two arms.</p>
 <div class="section level2">
 <h2 id="a-first-fit">A first fit<a class="anchor" aria-label="anchor" href="#a-first-fit"></a>
 </h2>
-<p>A Weibull accelerated-failure-time model on the lung-cancer data:</p>
+<p>A Weibull accelerated-failure-time model on the lung-cancer data (the
+parametric methods need the flexsurv package):</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/survestimand.html">survestimand</a></span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>, <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/lung.html" class="external-link">lung</a></span>,</span>
 <span>                    method <span class="op">=</span> <span class="st">"weibull"</span><span class="op">)</span></span>
@@ -137,11 +138,11 @@ confidence intervals; <code><a href="../reference/sest_curve.html">sest_curve()<
 on a time grid.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sest_tidy.html">sest_tidy</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt;    term component    estimate   std_error ratio_type     ratio  conf_low</span></span>
-<span><span class="co">#&gt; 1 shape auxiliary  0.28229534 0.061883272       &lt;NA&gt;        NA        NA</span></span>
-<span><span class="co">#&gt; 2 scale auxiliary  6.27485306 0.481366950       &lt;NA&gt;        NA        NA</span></span>
-<span><span class="co">#&gt; 3   age covariate -0.01225703 0.006957472         TR 0.9878178 0.9744389</span></span>
-<span><span class="co">#&gt; 4   sex covariate  0.38208514 0.127476840         TR 1.4653368 1.1413767</span></span>
+<span><span class="co">#&gt;         term component    estimate   std_error ratio_type     ratio  conf_low</span></span>
+<span><span class="co">#&gt; 1 log(shape) auxiliary  0.28229534 0.061883272       &lt;NA&gt;        NA        NA</span></span>
+<span><span class="co">#&gt; 2 log(scale) auxiliary  6.27485306 0.481366950       &lt;NA&gt;        NA        NA</span></span>
+<span><span class="co">#&gt; 3        age covariate -0.01225703 0.006957472         TR 0.9878178 0.9744389</span></span>
+<span><span class="co">#&gt; 4        sex covariate  0.38208514 0.127476840         TR 1.4653368 1.1413767</span></span>
 <span><span class="co">#&gt;   conf_high</span></span>
 <span><span class="co">#&gt; 1        NA</span></span>
 <span><span class="co">#&gt; 2        NA</span></span>
@@ -172,14 +173,13 @@ same:</p>
 <div class="section level2">
 <h2 id="the-small-sample-gate">The small-sample gate<a class="anchor" aria-label="anchor" href="#the-small-sample-gate"></a>
 </h2>
-<p>Survival models identify from events, not rows. Peduzzi et al.’s
-events-per-variable (EPV) heuristic –
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">V</mi></mrow><mo>=</mo><mstyle displaystyle="true"><mfrac><mtext mathvariant="normal">number of events</mtext><mtext mathvariant="normal">number of predictors</mtext></mfrac></mstyle><mo>,</mo></mrow><annotation encoding="application/x-tex">\mathrm{EPV} = \dfrac{\text{number of events}}{\text{number of predictors}},</annotation></semantics></math>
-with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">V</mi></mrow><mo>≥</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">\mathrm{EPV} \geq 10</annotation></semantics></math>
-as the conventional floor – is the standard guard against coefficients
-and standard errors that cannot be trusted from too few failures. On a
-small subset the gate flags the fit as under-powered:</p>
+<p>The information in survival data comes from the events, not the rows.
+The events per variable,
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">V</mi></mrow><mo>=</mo><mstyle displaystyle="true"><mfrac><mtext mathvariant="normal">number of events</mtext><mtext mathvariant="normal">number of estimated parameters</mtext></mfrac></mstyle><mo>,</mo></mrow><annotation encoding="application/x-tex">\mathrm{EPV} = \dfrac{\text{number of events}}{\text{number of estimated parameters}},</annotation></semantics></math>
+is checked against a floor of 10, a heuristic from simulations of the
+Cox model (Peduzzi et al. 1995) in which fewer events per parameter gave
+biased coefficients and inaccurate standard errors. On a small subset
+the gate flags the fit as under-powered:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">small</span> <span class="op">&lt;-</span> <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/lung.html" class="external-link">lung</a></span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">25</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/sest_power.html">sest_power</a></span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">ph.ecog</span>, <span class="va">small</span><span class="op">)</span></span>
@@ -205,33 +205,42 @@ small subset the gate flags the fit as under-powered:</p>
 <span><span class="co">#&gt; [1] "underpowered"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $advice</span></span>
-<span><span class="co">#&gt; [1] "only 7.3 events per predictor (&lt; 10): coefficients and standard errors are unreliable -- prefer a simpler model, a penalised fit, or abstain."</span></span></code></pre></div>
-<p><code><a href="../reference/survestimand.html">survestimand()</a></code> runs this automatically and warns, so you
-can simplify, penalise, or abstain rather than trust over-fit
-estimates.</p>
+<span><span class="co">#&gt; [1] "only 7.3 events per predictor (&lt; 10): the coefficients and their standard errors are unreliable. Use fewer predictors, a penalised fit (method = \"cox_ridge\"), or on_underpowered = \"abstain\"."</span></span></code></pre></div>
+<p><code><a href="../reference/survestimand.html">survestimand()</a></code> runs this check on every fit and warns
+when the count is below the floor;
+<code>on_underpowered = "abstain"</code> returns a refusal instead of a
+fit.</p>
 </div>
 <div class="section level2">
 <h2 id="visualising-a-fit">Visualising a fit<a class="anchor" aria-label="anchor" href="#visualising-a-fit"></a>
 </h2>
 <p>The Kaplan-Meier curves show what a single hazard ratio or time ratio
 would summarise. Here the lung-cancer patients are split at the median
-age:</p>
+age, and <code><a href="../reference/sest_curve.html">sest_curve()</a></code> returns one curve per group, labelled
+in its <code>group</code> column:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lung2</span> <span class="op">&lt;-</span> <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/lung.html" class="external-link">lung</a></span></span>
 <span><span class="va">lung2</span><span class="op">$</span><span class="va">age_group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">lung2</span><span class="op">$</span><span class="va">age</span> <span class="op">&gt;=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">lung2</span><span class="op">$</span><span class="va">age</span><span class="op">)</span>,</span>
 <span>                                 <span class="st">"older"</span>, <span class="st">"younger"</span><span class="op">)</span>,</span>
 <span>                          levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"younger"</span>, <span class="st">"older"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">km_fit</span> <span class="op">&lt;-</span> <span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/survfit.html" class="external-link">survfit</a></span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age_group</span>, <span class="va">lung2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">km_fit</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#1b9e77"</span>, <span class="st">"#d95f02"</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fl">2</span>, conf.int <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>    xlab <span class="op">=</span> <span class="st">"Days"</span>, ylab <span class="op">=</span> <span class="st">"Survival probability"</span>,</span>
-<span>    main <span class="op">=</span> <span class="st">"Kaplan-Meier survival by age group"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"bottomleft"</span>, legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">lung2</span><span class="op">$</span><span class="va">age_group</span><span class="op">)</span>,</span>
-<span>      col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#1b9e77"</span>, <span class="st">"#d95f02"</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fl">2</span>, bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">km_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/survestimand.html">survestimand</a></span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age_group</span>, <span class="va">lung2</span>,</span>
+<span>                       method <span class="op">=</span> <span class="st">"km"</span><span class="op">)</span></span>
+<span><span class="va">curves</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sest_curve.html">sest_curve</a></span><span class="op">(</span><span class="va">km_fit</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">900</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#1b9e77"</span>, <span class="st">"#d95f02"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="cn">NULL</span>, xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">900</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, xlab <span class="op">=</span> <span class="st">"Days"</span>,</span>
+<span>     ylab <span class="op">=</span> <span class="st">"Survival probability"</span>,</span>
+<span>     main <span class="op">=</span> <span class="st">"Kaplan-Meier survival by age group"</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">j</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">cj</span> <span class="op">&lt;-</span> <span class="va">curves</span><span class="op">[</span><span class="va">curves</span><span class="op">$</span><span class="va">profile</span> <span class="op">==</span> <span class="va">j</span>, <span class="op">]</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">cj</span><span class="op">$</span><span class="va">time</span>, <span class="va">cj</span><span class="op">$</span><span class="va">value</span>, type <span class="op">=</span> <span class="st">"s"</span>, col <span class="op">=</span> <span class="va">cols</span><span class="op">[</span><span class="va">j</span><span class="op">]</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"bottomleft"</span>, legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">curves</span><span class="op">$</span><span class="va">group</span><span class="op">)</span>, col <span class="op">=</span> <span class="va">cols</span>, lwd <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>       bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="survestimand_files/figure-html/fig-km-1.png" class="r-plt" alt="Kaplan-Meier survival by age group in the lung-cancer data, with pointwise 95 percent confidence bands. The older group does worse in the first 150 days; from about 200 days the two curves run close together." width="660"><p class="caption">
-Kaplan-Meier survival by age group in the lung-cancer data, with
-pointwise 95 percent confidence bands. The older group does worse in the
-first 150 days; from about 200 days the two curves run close together.
+<img src="survestimand_files/figure-html/fig-km-1.png" class="r-plt" alt="Kaplan-Meier survival by age group in the lung-cancer data. The older group does worse in the first 150 days; from about 200 days the two curves run close together." width="660"><p class="caption">
+Kaplan-Meier survival by age group in the lung-cancer data. The older
+group does worse in the first 150 days; from about 200 days the two
+curves run close together.
 </p>
 </div>
 <p>The older group’s survival falls faster in the first 150 days, after
@@ -285,10 +294,8 @@ treating it as censoring:</p>
 <span><span class="co">#&gt; 4    4   all   pcm 0.002169246 0.001251056</span></span>
 <span><span class="co">#&gt; 5    5   all   pcm 0.002892329 0.001444071</span></span>
 <span><span class="co">#&gt; 6    6   all   pcm 0.003615411 0.001613935</span></span></code></pre></div>
-<p>Stacking the two causes’ cumulative incidence shows how much of the
-total event probability each accounts for at any time, and confirms that
-the two curves sum to a proper (non-decreasing, bounded) overall failure
-probability:</p>
+<p>Stacked, the two curves show how much of the probability of either
+event each cause accounts for at any time:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pcm</span> <span class="op">&lt;-</span> <span class="va">ci</span><span class="op">[</span><span class="va">ci</span><span class="op">$</span><span class="va">cause</span> <span class="op">==</span> <span class="st">"pcm"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"cif"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">death</span> <span class="op">&lt;-</span> <span class="va">ci</span><span class="op">[</span><span class="va">ci</span><span class="op">$</span><span class="va">cause</span> <span class="op">==</span> <span class="st">"death"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"cif"</span><span class="op">)</span><span class="op">]</span></span>
@@ -313,7 +320,7 @@ events are deaths; the cumulative incidence of pcm stays below 0.2.
 </div>
 </div>
 <div class="section level2">
-<h2 id="decision-relevant-summaries">Decision-relevant summaries<a class="anchor" aria-label="anchor" href="#decision-relevant-summaries"></a>
+<h2 id="restricted-mean-survival-time">Restricted mean survival time<a class="anchor" aria-label="anchor" href="#restricted-mean-survival-time"></a>
 </h2>
 <p>The restricted mean survival time (RMST) to a horizon
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
@@ -325,8 +332,8 @@ a summary that stays defined when the median is never reached:</p>
 <code class="sourceCode R"><span><span class="va">km</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/survestimand.html">survestimand</a></span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="fl">1</span>, <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/lung.html" class="external-link">lung</a></span>,</span>
 <span>                   method <span class="op">=</span> <span class="st">"km"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sest_rmst.html">sest_rmst</a></span><span class="op">(</span><span class="va">km</span>, tau <span class="op">=</span> <span class="fl">365</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   tau group     rmst       se conf_low conf_high</span></span>
-<span><span class="co">#&gt; 1 365   all 263.2219 7.798859 247.9364  278.5073</span></span></code></pre></div>
+<span><span class="co">#&gt;   tau profile group     rmst       se conf_low conf_high</span></span>
+<span><span class="co">#&gt; 1 365       1  &lt;NA&gt; 263.2219 7.798859 247.9364  278.5073</span></span></code></pre></div>
 <p>Predictions can be scored for discrimination and calibration. The
 concordance index, the censoring-weighted (IPCW) Brier score, and its
 index of prediction accuracy are returned together. The Brier score at
@@ -353,25 +360,33 @@ rescales against a covariate-free reference
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sest_score.html">sest_score</a></span><span class="op">(</span><span class="va">cox</span>, <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/lung.html" class="external-link">lung</a></span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">400</span>, <span class="fl">600</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   time   cindex     brier        ipa</span></span>
-<span><span class="co">#&gt; 1  200 0.602853 0.2094928 0.03700922</span></span>
-<span><span class="co">#&gt; 2  400 0.602853 0.2318152 0.01245320</span></span>
-<span><span class="co">#&gt; 3  600 0.602853 0.1646295 0.01890319</span></span></code></pre></div>
+<span><span class="co">#&gt; 1  200 0.602853 0.2094573 0.03698539</span></span>
+<span><span class="co">#&gt; 2  400 0.602853 0.2319303 0.01233122</span></span>
+<span><span class="co">#&gt; 3  600 0.602853 0.1647980 0.01887124</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="extending-the-toolkit">Extending the toolkit<a class="anchor" aria-label="anchor" href="#extending-the-toolkit"></a>
+<h2 id="adding-a-method">Adding a method<a class="anchor" aria-label="anchor" href="#adding-a-method"></a>
 </h2>
-<p>Adding a method is one registry call; the public interface does not
-change.</p>
+<p><code><a href="../reference/sest_register.html">sest_register()</a></code> adds a method under a new name:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sest_register.html">sest_register</a></span><span class="op">(</span><span class="st">"exp_survreg"</span>, kind <span class="op">=</span> <span class="st">"parametric"</span>, backend <span class="op">=</span> <span class="st">"survival"</span>,</span>
 <span>  fit <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">formula</span>, <span class="va">data</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survreg</a></span><span class="op">(</span><span class="va">formula</span>, data <span class="op">=</span> <span class="va">data</span>, dist <span class="op">=</span> <span class="st">"exponential"</span>, <span class="va">...</span><span class="op">)</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>raw <span class="op">=</span> <span class="va">raw</span>, coef <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">raw</span><span class="op">)</span>, vcov <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">raw</span><span class="op">)</span>,</span>
 <span>         loglik <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">raw</span><span class="op">)</span><span class="op">)</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span>,</span>
-<span>         n_events <span class="op">=</span> <span class="cn">NA_integer_</span>, kind <span class="op">=</span> <span class="st">"parametric"</span>, backend <span class="op">=</span> <span class="st">"survival"</span><span class="op">)</span></span>
+<span>         n_events <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="fl">2</span><span class="op">)</span>, kind <span class="op">=</span> <span class="st">"parametric"</span>,</span>
+<span>         backend <span class="op">=</span> <span class="st">"survival"</span>, ratio_type <span class="op">=</span> <span class="st">"TR"</span>, aux_pars <span class="op">=</span> <span class="st">"(Intercept)"</span><span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span></span>
 <span><span class="st">"exp_survreg"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="../reference/sest_methods.html">sest_methods</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">method</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<p>Peduzzi P, Concato J, Feinstein AR, Holford TR. Importance of events
+per independent variable in proportional hazards regression analysis II.
+Accuracy and precision of regression estimates. <em>Journal of Clinical
+Epidemiology</em> 1995; 48(12): 1503-1510. <a href="https://doi.org/10.1016/0895-4356(95)00048-8" class="external-link uri">https://doi.org/10.1016/0895-4356(95)00048-8</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

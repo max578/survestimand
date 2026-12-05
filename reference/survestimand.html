@@ -58,7 +58,7 @@ returned as a single typed object (<a href="sest_fit.html">sest_fit</a>) with co
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">survestimand</span><span class="op">(</span></span>
 <span>  <span class="va">formula</span>,</span>
 <span>  <span class="va">data</span>,</span>
-<span>  method <span class="op">=</span> <span class="st">"weibull"</span>,</span>
+<span>  method <span class="op">=</span> <span class="st">"cox"</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  check_power <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  warn_underpowered <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -79,16 +79,17 @@ returned as a single typed object (<a href="sest_fit.html">sest_fit</a>) with co
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
-<dd><p>Character registry key (default <code>"weibull"</code>); see
+<dd><p>Character registry key (default <code>"cox"</code>); see
 <code><a href="sest_methods.html">sest_methods()</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Passed to the backend estimator. <code>weights</code>, <code>id</code> and <code>subset</code>
-are read as the backend reads them: a bare name or expression is
-evaluated in <code>data</code>, and a vector is used as given. <code>subset</code> is applied
-to <code>data</code> before the power gate, so the counts describe the rows fitted.
-<code>fine_gray</code> refuses <code>weights</code> and <code>id</code>.</p></dd>
+<dd><p>Passed to the backend estimator. <code>weights</code>, <code>id</code>, <code>cluster</code>,
+<code>istate</code> and <code>subset</code> are read as the backend reads them: a bare name or
+expression is evaluated in <code>data</code>, and a vector is used as given.
+<code>subset</code> is applied to <code>data</code> before the power gate, so the counts
+describe the rows fitted.
+<code>fine_gray</code> refuses the four row arguments.</p></dd>
 
 
 <dt id="arg-check-power">check_power<a class="anchor" aria-label="anchor" href="#arg-check-power"></a></dt>
@@ -101,12 +102,10 @@ under-powered (default <code>TRUE</code>). Ignored when <code>on_underpowered = 
 
 
 <dt id="arg-on-underpowered">on_underpowered<a class="anchor" aria-label="anchor" href="#arg-on-underpowered"></a></dt>
-<dd><p>One of <code>"warn"</code> (default) or <code>"abstain"</code>. <code>"warn"</code>
-preserves the historical behaviour: the model is fitted regardless, with
-a warning when <code>warn_underpowered</code> is <code>TRUE</code>. <code>"abstain"</code> declines to
-fit at all when the gate flags the model under-powered, returning a
-<code><a href="sest_refusal.html">sest_refusal()</a></code> instead – the typed token an orchestra-level caller
-can recognise via <code>is_orchestra_decline()</code>.</p></dd>
+<dd><p>One of <code>"warn"</code> (default) or <code>"abstain"</code>. With
+<code>"warn"</code> the model is fitted, with a warning when <code>warn_underpowered</code> is
+<code>TRUE</code>. With <code>"abstain"</code> a model the gate flags under-powered is not
+fitted, and a <code><a href="sest_refusal.html">sest_refusal()</a></code> is returned instead.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -117,8 +116,7 @@ can recognise via <code>is_orchestra_decline()</code>.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The left-hand side of <code>formula</code> is a <code><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">survival::Surv()</a></code> response. Extra
-arguments in <code>...</code> pass straight to the backend estimator, so any backend
-option remains reachable.</p>
+arguments in <code>...</code> pass to the backend estimator.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -136,18 +134,28 @@ option remains reachable.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/lung.html" class="external-link">lung</a></span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">survestimand</span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>, <span class="va">df</span>, method <span class="op">=</span> <span class="st">"weibull"</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">survestimand</span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>, <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/lung.html" class="external-link">lung</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;sest_fit&gt; method = cox (cox, via survival)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   n = 228   events = 165</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   power: ok (82.5 events/predictor)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   coefficients:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     age     sex </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.0170 -0.5132 </span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         age         sex </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.01704533 -0.51321852 </span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"flexsurv"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu">survestimand</span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>, <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/lung.html" class="external-link">lung</a></span>,</span></span>
+<span class="r-in"><span>               method <span class="op">=</span> <span class="st">"weibull"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;sest_fit&gt; method = weibull (parametric, via flexsurv)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   n = 228   events = 165</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   power: ok (82.5 events/predictor)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   coefficients:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   shape   scale     age     sex </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0.2823  6.2749 -0.0123  0.3821 </span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       shape       scale         age         sex </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.28229534  6.27485306 -0.01225703  0.38208514 </span>
+<span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

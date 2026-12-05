@@ -1,10 +1,10 @@
 # Emit an ensemble manifest from a fitted model
 
-Produce a draw ensemble for orchestra composition. Coefficients are
-drawn from their Gaussian sampling approximation (mean = estimate,
-covariance = `vcov`), and the result is shaped to the ensemble-manifest
-contract (a parameter draw frame with provenance) so a
-`pesto_ensemble_manifest`-compatible adapter can consume it.
+Draw the coefficients of a fit from their Gaussian sampling
+approximation (mean = estimate, covariance = `vcov`; a fit without a
+finite covariance matrix is refused) and return them, with provenance,
+as a
+[sest_manifest](https://max578.github.io/survestimand/reference/sest_manifest.md).
 
 ## Usage
 

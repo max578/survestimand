@@ -72,8 +72,9 @@ and their differences from a reference arm.</p>
 
 <dl><dt id="arg-formula">formula<a class="anchor" aria-label="anchor" href="#arg-formula"></a></dt>
 <dd><p><code>survival::Surv(time, event) ~ arm + covariates</code>, with
-<code>event</code> a factor whose first level is censoring. The Aalen-Johansen method
-uses the arm only.</p></dd>
+<code>event</code> a factor whose first level is censoring. For the Aalen-Johansen
+method the right-hand side is the arm alone; other variables are
+refused.</p></dd>
 
 
 <dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
@@ -135,7 +136,9 @@ first \(\tau\), spent after an event of cause \(k\).</p>
 <p><strong><code>method = "aalen_johansen"</code></strong> (unadjusted) computes the Aalen-Johansen
 estimator in each arm. Standard errors are the infinitesimal-jackknife
 errors that <code><a href="https://rdrr.io/pkg/survival/man/survfit.html" class="external-link">survival::survfit()</a></code> reports for its multi-state fit (for the
-time lost, the standard error of the restricted mean time in the state).</p>
+time lost, the standard error of the restricted mean time in the state);
+<code>interval = "delta"</code> combines them as for independent arms, so the label
+names the normal interval, not the delta method.</p>
 <p><strong><code>method = "cause_specific_cox"</code></strong> (standardised) fits one Cox model per
 cause on the right-hand side of <code>formula</code>, predicts every row's cumulative
 incidence with arm set to \(a\) (as the product-integral

@@ -18,7 +18,8 @@ are outputs (one row per draw).
 A survestimand refusal (the power-gate value or a caught refusal condition)
 emits an abstained manifest with an empty params and the refusal's
 reason.
-A legacy sest_manifest emits &quot;parameters&quot; with its draws.
+A sest_manifest (from as_sest_manifest()) emits &quot;parameters&quot; with
+its draws.
 
 
 metadata$grounding is orchestraManifest::GROUNDING_UNVERIFIED.
@@ -43,7 +44,8 @@ are outputs (one row per draw).
 A survestimand refusal (the power-gate value or a caught refusal condition)
 emits an abstained manifest with an empty params and the refusal's
 reason.
-A legacy sest_manifest emits &quot;parameters&quot; with its draws.
+A sest_manifest (from as_sest_manifest()) emits &quot;parameters&quot; with
+its draws.
 
 
 metadata$grounding is orchestraManifest::GROUNDING_UNVERIFIED.
@@ -106,7 +108,8 @@ are <code>outputs</code> (one row per draw).</p></li>
 <li><p>A survestimand refusal (the power-gate value or a caught refusal condition)
 emits an abstained manifest with an empty <code>params</code> and the refusal's
 reason.</p></li>
-<li><p>A legacy <a href="sest_manifest.html">sest_manifest</a> emits <code>"parameters"</code> with its draws.</p></li>
+<li><p>A <a href="sest_manifest.html">sest_manifest</a> (from <code><a href="as_sest_manifest.html">as_sest_manifest()</a></code>) emits <code>"parameters"</code> with
+its draws.</p></li>
 </ul><p><code>metadata$grounding</code> is <code><a href="https://rdrr.io/pkg/orchestraManifest/man/GROUNDING_UNVERIFIED.html" class="external-link">orchestraManifest::GROUNDING_UNVERIFIED</a></code>.</p>
 <p>Call <code>orchestraManifest::as_orchestra_manifest(x, run_id = NULL)</code> with a
 survestimand result <code>x</code>. <code>run_id</code> is <code>NULL</code>, or a single string naming the

@@ -60,7 +60,8 @@ pooled sample; `"identity"`, `"log"` and `"rank"` are the alternatives.
 Because every risk set lies inside one window, these fits equal the
 window-by-covariate interaction model with a common baseline.
 
-Stratified, counting-process, weighted and penalised fits are refused.
+Stratified, counting-process, weighted and penalised fits, and fits with
+`ties = "exact"`, are refused.
 
 ## References
 

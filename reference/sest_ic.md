@@ -25,7 +25,9 @@ A data frame with `fit`, `method`, `likelihood`, `n`, `n_events`,
 ## Details
 
 \\AIC = -2\ell + 2k\\ and \\BIC = -2\ell + k \log n\\, with \\k\\ the
-number of coefficients and \\n\\ the number of observations (the
+degrees of freedom the backend reports for its log-likelihood (the
+number of coefficients, or the effective degrees of freedom of a
+penalised or frailty fit) and \\n\\ the number of observations (the
 convention of flexsurv; survival's
 [`BIC()`](https://rdrr.io/r/stats/AIC.html) for a Cox fit uses the
 number of events instead). The `likelihood` column says what \\\ell\\

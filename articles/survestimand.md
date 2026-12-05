@@ -1,10 +1,15 @@
 # Getting started with survestimand
 
-`survestimand` gives one interface over the established survival stack.
-You choose a method by name; the toolkit picks the backend, runs a
-small-sample power check, and hands back a single typed object that
-prints, summarises, predicts and tidies the same way regardless of which
-estimator produced it.
+[`survestimand()`](https://max578.github.io/survestimand/reference/survestimand.md)
+fits a survival model chosen by name, checks the number of events per
+parameter, and returns a fit object that
+[`print()`](https://rdrr.io/r/base/print.html),
+[`summary()`](https://rdrr.io/r/base/summary.html),
+[`coef()`](https://rdrr.io/r/stats/coef.html),
+[`sest_tidy()`](https://max578.github.io/survestimand/reference/sest_tidy.md)
+and
+[`sest_curve()`](https://max578.github.io/survestimand/reference/sest_curve.md)
+read the same way for every method.
 
 ``` r
 
@@ -63,7 +68,8 @@ sest_methods()
 
 ## A first fit
 
-A Weibull accelerated-failure-time model on the lung-cancer data:
+A Weibull accelerated-failure-time model on the lung-cancer data (the
+parametric methods need the flexsurv package):
 
 ``` r
 
@@ -86,11 +92,11 @@ gives predicted survival on a time grid.
 ``` r
 
 sest_tidy(fit)
-#>    term component    estimate   std_error ratio_type     ratio  conf_low
-#> 1 shape auxiliary  0.28229534 0.061883272       <NA>        NA        NA
-#> 2 scale auxiliary  6.27485306 0.481366950       <NA>        NA        NA
-#> 3   age covariate -0.01225703 0.006957472         TR 0.9878178 0.9744389
-#> 4   sex covariate  0.38208514 0.127476840         TR 1.4653368 1.1413767
+#>         term component    estimate   std_error ratio_type     ratio  conf_low
+#> 1 log(shape) auxiliary  0.28229534 0.061883272       <NA>        NA        NA
+#> 2 log(scale) auxiliary  6.27485306 0.481366950       <NA>        NA        NA
+#> 3        age covariate -0.01225703 0.006957472         TR 0.9878178 0.9744389
+#> 4        sex covariate  0.38208514 0.127476840         TR 1.4653368 1.1413767
 #>   conf_high
 #> 1        NA
 #> 2        NA
@@ -122,15 +128,15 @@ sest_tidy(cox)
 
 ## The small-sample gate
 
-Survival models identify from events, not rows. Peduzzi et al.’s
-events-per-variable (EPV) heuristic –
+The information in survival data comes from the events, not the rows.
+The events per variable,
 ``` math
-\mathrm{EPV} = \dfrac{\text{number of events}}{\text{number of predictors}},
+\mathrm{EPV} = \dfrac{\text{number of events}}{\text{number of estimated parameters}},
 ```
-with $`\mathrm{EPV} \geq 10`$ as the conventional floor – is the
-standard guard against coefficients and standard errors that cannot be
-trusted from too few failures. On a small subset the gate flags the fit
-as under-powered:
+is checked against a floor of 10, a heuristic from simulations of the
+Cox model (Peduzzi et al. 1995) in which fewer events per parameter gave
+biased coefficients and inaccurate standard errors. On a small subset
+the gate flags the fit as under-powered:
 
 ``` r
 
@@ -158,18 +164,20 @@ sest_power(survival::Surv(time, status) ~ age + sex + ph.ecog, small)
 #> [1] "underpowered"
 #> 
 #> $advice
-#> [1] "only 7.3 events per predictor (< 10): coefficients and standard errors are unreliable -- prefer a simpler model, a penalised fit, or abstain."
+#> [1] "only 7.3 events per predictor (< 10): the coefficients and their standard errors are unreliable. Use fewer predictors, a penalised fit (method = \"cox_ridge\"), or on_underpowered = \"abstain\"."
 ```
 
 [`survestimand()`](https://max578.github.io/survestimand/reference/survestimand.md)
-runs this automatically and warns, so you can simplify, penalise, or
-abstain rather than trust over-fit estimates.
+runs this check on every fit and warns when the count is below the
+floor; `on_underpowered = "abstain"` returns a refusal instead of a fit.
 
 ## Visualising a fit
 
 The Kaplan-Meier curves show what a single hazard ratio or time ratio
 would summarise. Here the lung-cancer patients are split at the median
-age:
+age, and
+[`sest_curve()`](https://max578.github.io/survestimand/reference/sest_curve.md)
+returns one curve per group, labelled in its `group` column:
 
 ``` r
 
@@ -177,22 +185,28 @@ lung2 <- survival::lung
 lung2$age_group <- factor(ifelse(lung2$age >= stats::median(lung2$age),
                                  "older", "younger"),
                           levels = c("younger", "older"))
-km_fit <- survival::survfit(survival::Surv(time, status) ~ age_group, lung2)
-plot(km_fit, col = c("#1b9e77", "#d95f02"), lwd = 2, conf.int = TRUE,
-    xlab = "Days", ylab = "Survival probability",
-    main = "Kaplan-Meier survival by age group")
-legend("bottomleft", legend = levels(lung2$age_group),
-      col = c("#1b9e77", "#d95f02"), lwd = 2, bty = "n")
+km_fit <- survestimand(survival::Surv(time, status) ~ age_group, lung2,
+                       method = "km")
+curves <- sest_curve(km_fit, times = seq(0, 900, by = 5))
+cols <- c("#1b9e77", "#d95f02")
+plot(NULL, xlim = c(0, 900), ylim = c(0, 1), xlab = "Days",
+     ylab = "Survival probability",
+     main = "Kaplan-Meier survival by age group")
+for (j in 1:2) {
+  cj <- curves[curves$profile == j, ]
+  lines(cj$time, cj$value, type = "s", col = cols[j], lwd = 2)
+}
+legend("bottomleft", legend = unique(curves$group), col = cols, lwd = 2,
+       bty = "n")
 ```
 
-![Kaplan-Meier survival by age group in the lung-cancer data, with
-pointwise 95 percent confidence bands. The older group does worse in the
-first 150 days; from about 200 days the two curves run close
-together.](survestimand_files/figure-html/fig-km-1.png)
+![Kaplan-Meier survival by age group in the lung-cancer data. The older
+group does worse in the first 150 days; from about 200 days the two
+curves run close together.](survestimand_files/figure-html/fig-km-1.png)
 
-Kaplan-Meier survival by age group in the lung-cancer data, with
-pointwise 95 percent confidence bands. The older group does worse in the
-first 150 days; from about 200 days the two curves run close together.
+Kaplan-Meier survival by age group in the lung-cancer data. The older
+group does worse in the first 150 days; from about 200 days the two
+curves run close together.
 
 The older group’s survival falls faster in the first 150 days, after
 which the curves come together and cross. The log-rank test does not
@@ -254,10 +268,8 @@ head(ci)
 #> 6    6   all   pcm 0.003615411 0.001613935
 ```
 
-Stacking the two causes’ cumulative incidence shows how much of the
-total event probability each accounts for at any time, and confirms that
-the two curves sum to a proper (non-decreasing, bounded) overall failure
-probability:
+Stacked, the two curves show how much of the probability of either event
+each cause accounts for at any time:
 
 ``` r
 
@@ -286,7 +298,7 @@ Aalen-Johansen cumulative incidence of plasma-cell malignancy (pcm) and
 death, stacked so the top line is the probability of either event. Most
 events are deaths; the cumulative incidence of pcm stays below 0.2.
 
-## Decision-relevant summaries
+## Restricted mean survival time
 
 The restricted mean survival time (RMST) to a horizon $`\tau`$ is the
 area under the survival curve on $`[0, \tau]`$,
@@ -300,8 +312,8 @@ a summary that stays defined when the median is never reached:
 km <- survestimand(survival::Surv(time, status) ~ 1, survival::lung,
                    method = "km")
 sest_rmst(km, tau = 365)
-#>   tau group     rmst       se conf_low conf_high
-#> 1 365   all 263.2219 7.798859 247.9364  278.5073
+#>   tau profile group     rmst       se conf_low conf_high
+#> 1 365       1  <NA> 263.2219 7.798859 247.9364  278.5073
 ```
 
 Predictions can be scored for discrimination and calibration. The
@@ -326,15 +338,15 @@ reference $`BS_0`$:
 
 sest_score(cox, survival::lung, times = c(200, 400, 600))
 #>   time   cindex     brier        ipa
-#> 1  200 0.602853 0.2094928 0.03700922
-#> 2  400 0.602853 0.2318152 0.01245320
-#> 3  600 0.602853 0.1646295 0.01890319
+#> 1  200 0.602853 0.2094573 0.03698539
+#> 2  400 0.602853 0.2319303 0.01233122
+#> 3  600 0.602853 0.1647980 0.01887124
 ```
 
-## Extending the toolkit
+## Adding a method
 
-Adding a method is one registry call; the public interface does not
-change.
+[`sest_register()`](https://max578.github.io/survestimand/reference/sest_register.md)
+adds a method under a new name:
 
 ``` r
 
@@ -343,8 +355,17 @@ sest_register("exp_survreg", kind = "parametric", backend = "survival",
     raw <- survival::survreg(formula, data = data, dist = "exponential", ...)
     list(raw = raw, coef = coef(raw), vcov = vcov(raw),
          loglik = as.numeric(logLik(raw)), n = nrow(data),
-         n_events = NA_integer_, kind = "parametric", backend = "survival")
+         n_events = sum(data$status == 2), kind = "parametric",
+         backend = "survival", ratio_type = "TR", aux_pars = "(Intercept)")
   })
 "exp_survreg" %in% sest_methods()$method
 #> [1] TRUE
 ```
+
+## References
+
+Peduzzi P, Concato J, Feinstein AR, Holford TR. Importance of events per
+independent variable in proportional hazards regression analysis II.
+Accuracy and precision of regression estimates. *Journal of Clinical
+Epidemiology* 1995; 48(12): 1503-1510.
+<https://doi.org/10.1016/0895-4356(95)00048-8>

@@ -3,11 +3,11 @@
 on_underpowered = &quot;abstain&quot; and the events-per-variable gate
 (sest_power()) flags the model as under-powered. Not signalled as a
 condition – returned as an ordinary value, so a caller inspects it with
-is_sest_refusal() rather than a tryCatch()."><meta property="og:description" content="Construct the typed &quot;will not fit&quot; token survestimand() returns when
+is_sest_refusal() and needs no tryCatch()."><meta property="og:description" content="Construct the typed &quot;will not fit&quot; token survestimand() returns when
 on_underpowered = &quot;abstain&quot; and the events-per-variable gate
 (sest_power()) flags the model as under-powered. Not signalled as a
 condition – returned as an ordinary value, so a caller inspects it with
-is_sest_refusal() rather than a tryCatch()."><meta property="og:image" content="https://max578.github.io/survestimand/logo.png"></head><body>
+is_sest_refusal() and needs no tryCatch()."><meta property="og:image" content="https://max578.github.io/survestimand/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -50,7 +50,7 @@ is_sest_refusal() rather than a tryCatch()."><meta property="og:image" content="
 <code>on_underpowered = "abstain"</code> and the events-per-variable gate
 (<code><a href="sest_power.html">sest_power()</a></code>) flags the model as under-powered. Not signalled as a
 condition – returned as an ordinary value, so a caller inspects it with
-<code><a href="is_sest_refusal.html">is_sest_refusal()</a></code> rather than a <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch()</a></code>.</p>
+<code><a href="is_sest_refusal.html">is_sest_refusal()</a></code> and needs no <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch()</a></code>.</p>
     </div>
 
     <div class="section level2">
@@ -69,10 +69,18 @@ condition – returned as an ordinary value, so a caller inspects it with
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A classed list with class <code>c("sest_refusal", "orchestra_refusal", "error", "condition")</code> and elements <code>reason</code>, <code>n</code>, <code>n_events</code>,
-<code>n_predictors</code>, <code>events_per_variable</code>, <code>min_epv</code>, <code>underpowered</code>
-(always <code>TRUE</code>), <code>message</code>.</p>
+    <p>A classed list with class <code>c("sest_refusal_underpowered", "sest_refusal", "orchestra_refusal", "error", "condition")</code> and elements
+<code>reason</code>, <code>n</code>, <code>n_events</code>, <code>n_predictors</code>, <code>events_per_variable</code>,
+<code>min_epv</code>, <code>underpowered</code> (always <code>TRUE</code>), <code>message</code>.</p>
     </div>
+    <div class="section level2">
+    <h2 id="reason-codes">Reason codes<a class="anchor" aria-label="anchor" href="#reason-codes"></a></h2>
+
+
+<p>Every refusal carries a <code>reason</code>. The value this function returns has
+<code>reason = "underpowered"</code>. The other refusals are signalled as errors of
+class <code>sest_refusal_&lt;reason&gt;</code> and <code>sest_refusal</code>, so a caller can catch one
+reason, for example <code>tryCatch(expr, sest_refusal_no_events = function(e) NULL)</code>.</p><table class="table table"><tr><td>Reason</td><td>Raised when</td></tr><tr><td><code>underpowered</code></td><td>the events-per-variable gate flags the model</td></tr><tr><td><code>bad_argument</code></td><td>an argument has the wrong type, length or range</td></tr><tr><td><code>bad_response</code></td><td>the response is not a <code><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">survival::Surv()</a></code> object of the type the function takes, or its times are infinite or negative</td></tr><tr><td><code>no_data</code></td><td><code>data</code> has no complete rows</td></tr><tr><td><code>no_events</code></td><td>the response has no events</td></tr><tr><td><code>not_estimable</code></td><td>no coefficient of the model can be estimated</td></tr><tr><td><code>unknown_method</code></td><td>the method is not in the registry (<code><a href="sest_methods.html">sest_methods()</a></code>)</td></tr><tr><td><code>backend_missing</code></td><td>the package the method needs is not installed</td></tr><tr><td><code>backend_error</code></td><td>the backend stopped; the message carries its error</td></tr><tr><td><code>not_supported</code></td><td>the function does not answer for this kind of fit or option</td></tr><tr><td><code>not_cox</code></td><td><code><a href="sest_ph_check.html">sest_ph_check()</a></code> was given a fit that is not <code>method = "cox"</code></td></tr><tr><td><code>no_coefficients</code></td><td>the fit has no coefficients to draw from</td></tr><tr><td><code>no_covariance</code></td><td>the fit has no usable covariance matrix to draw from</td></tr><tr><td><code>arm_not_in_model</code></td><td>the arm is not a term of the formula</td></tr><tr><td><code>horizon_beyond_data</code></td><td>the horizon is past the last observed time in an arm</td></tr><tr><td><code>empty_window</code></td><td>a window of <code><a href="sest_ph_check.html">sest_ph_check()</a></code> has no events</td></tr><tr><td><code>one_group</code></td><td>the log-rank test was given a single group</td></tr><tr><td><code>singular_variance</code></td><td>a log-rank group has no events at risk</td></tr><tr><td><code>rank_deficient</code></td><td>the pseudo-observation design matrix is rank deficient</td></tr><tr><td><code>bootstrap_failed</code></td><td>a bootstrap refit failed; the message gives the first error</td></tr><tr><td><code>different_data</code></td><td><code><a href="sest_ic.html">sest_ic()</a></code> was given fits on different numbers of rows</td></tr><tr><td><code>name_clash</code></td><td><code>data</code> already has a column <code><a href="sest_stack.html">sest_stack()</a></code> adds</td></tr><tr><td><code>truth_routes_disagree</code></td><td><code><a href="sest_simulate.html">sest_simulate()</a></code>'s exact and Monte Carlo truths disagree</td></tr></table></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="survestimand.html">survestimand()</a></code>, <code><a href="sest_power.html">sest_power()</a></code>, <code><a href="is_sest_refusal.html">is_sest_refusal()</a></code>.</p>
@@ -89,7 +97,8 @@ condition – returned as an ordinary value, so a caller inspects it with
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html" class="external-link">rexp</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span>, status <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">1</span>, <span class="fl">0.2</span><span class="op">)</span>,</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html" class="external-link">rexp</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span>, status <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">1</span>, <span class="fl">0.2</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                 x1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span>, x2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="sest_power.html">sest_power</a></span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span>, <span class="va">df</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">sest_refusal</span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></span>

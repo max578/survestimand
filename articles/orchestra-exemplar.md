@@ -264,5 +264,5 @@ orchestraManifest::verify_manifest(m)$ok
 r <- tryCatch(sest_contrast(km, v, arm = "trt", tau = 2000),
               error = function(e) e)
 orchestraManifest::as_orchestra_manifest(r)@summary$abstain_reason
-#> [1] "survestimand:horizon_beyond_data: the horizon 2000 is past the last observed time (553) in at least one arm."
+#> [1] "survestimand:horizon_beyond_data: the horizon 2000 is past the last observed time (553) in at least one arm; choose `times` and `tau` no later than 553."
 ```

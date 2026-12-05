@@ -16,7 +16,7 @@ with consistent `print`, `summary`, `coef`, `vcov`, `predict` and
 survestimand(
   formula,
   data,
-  method = "weibull",
+  method = "cox",
   ...,
   check_power = TRUE,
   warn_underpowered = TRUE,
@@ -36,16 +36,16 @@ survestimand(
 
 - method:
 
-  Character registry key (default `"weibull"`); see
+  Character registry key (default `"cox"`); see
   [`sest_methods()`](https://max578.github.io/survestimand/reference/sest_methods.md).
 
 - ...:
 
-  Passed to the backend estimator. `weights`, `id` and `subset` are read
-  as the backend reads them: a bare name or expression is evaluated in
-  `data`, and a vector is used as given. `subset` is applied to `data`
-  before the power gate, so the counts describe the rows fitted.
-  `fine_gray` refuses `weights` and `id`.
+  Passed to the backend estimator. `weights`, `id`, `cluster`, `istate`
+  and `subset` are read as the backend reads them: a bare name or
+  expression is evaluated in `data`, and a vector is used as given.
+  `subset` is applied to `data` before the power gate, so the counts
+  describe the rows fitted. `fine_gray` refuses the four row arguments.
 
 - check_power:
 
@@ -58,13 +58,11 @@ survestimand(
 
 - on_underpowered:
 
-  One of `"warn"` (default) or `"abstain"`. `"warn"` preserves the
-  historical behaviour: the model is fitted regardless, with a warning
-  when `warn_underpowered` is `TRUE`. `"abstain"` declines to fit at all
-  when the gate flags the model under-powered, returning a
+  One of `"warn"` (default) or `"abstain"`. With `"warn"` the model is
+  fitted, with a warning when `warn_underpowered` is `TRUE`. With
+  `"abstain"` a model the gate flags under-powered is not fitted, and a
   [`sest_refusal()`](https://max578.github.io/survestimand/reference/sest_refusal.md)
-  instead – the typed token an orchestra-level caller can recognise via
-  `is_orchestra_decline()`.
+  is returned instead.
 
 ## Value
 
@@ -78,8 +76,7 @@ when `on_underpowered = "abstain"` and the power gate is not satisfied.
 
 The left-hand side of `formula` is a
 [`survival::Surv()`](https://rdrr.io/pkg/survival/man/Surv.html)
-response. Extra arguments in `...` pass straight to the backend
-estimator, so any backend option remains reachable.
+response. Extra arguments in `...` pass to the backend estimator.
 
 ## See also
 
@@ -101,16 +98,25 @@ Other model-fitting:
 ## Examples
 
 ``` r
-df <- survival::lung
-fit <- survestimand(survival::Surv(time, status) ~ age + sex, df, method = "weibull")
+fit <- survestimand(survival::Surv(time, status) ~ age + sex, survival::lung)
 fit
+#> <sest_fit> method = cox (cox, via survival)
+#>   n = 228   events = 165
+#>   power: ok (82.5 events/predictor)
+#>   coefficients:
+#>     age     sex 
+#>  0.0170 -0.5132 
+coef(fit)
+#>         age         sex 
+#>  0.01704533 -0.51321852 
+if (requireNamespace("flexsurv", quietly = TRUE)) {
+  survestimand(survival::Surv(time, status) ~ age + sex, survival::lung,
+               method = "weibull")
+}
 #> <sest_fit> method = weibull (parametric, via flexsurv)
 #>   n = 228   events = 165
 #>   power: ok (82.5 events/predictor)
 #>   coefficients:
 #>   shape   scale     age     sex 
 #>  0.2823  6.2749 -0.0123  0.3821 
-coef(fit)
-#>       shape       scale         age         sex 
-#>  0.28229534  6.27485306 -0.01225703  0.38208514 
 ```

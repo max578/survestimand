@@ -41,13 +41,65 @@
 <p>First release under the new name. It follows survkit 0.2.2, whose entries below keep the old names.</p>
 <div class="section level3">
 <h3 id="breaking-changes-0-1-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-1-0"></a></h3>
-<ul><li>The package is renamed from survkit to survestimand. <code>survkit()</code> is now <code><a href="../reference/survestimand.html">survestimand()</a></code>, and every other <code>survkit_*</code> function is now <code>sest_*</code> (for example <code><a href="../reference/sest_contrast.html">sest_contrast()</a></code>, <code><a href="../reference/sest_rmst.html">sest_rmst()</a></code>), as are <code><a href="../reference/as_sest_manifest.html">as_sest_manifest()</a></code>, <code><a href="../reference/is_sest_refusal.html">is_sest_refusal()</a></code> and the refusal classes (<code>sest_refusal_&lt;reason&gt;</code>). The old names are gone, with no aliases.</li>
-<li>
-<code>survkit_triangulate()</code> is removed. In simulations with a misspecified model it flagged at most 6.5 % of replicates (0 % at the default threshold), so it did not detect misfit.</li>
+<ul><li>
+<p>The default <code>method</code> of <code><a href="../reference/survestimand.html">survestimand()</a></code> is <code>"cox"</code>, which needs only survival. It was <code>"weibull"</code>, which needs the suggested flexsurv.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># before: a Weibull fit, or an error without flexsurv</span></span>
+<span><span class="fu"><a href="../reference/survestimand.html">survestimand</a></span><span class="op">(</span><span class="fu">Surv</span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span>, <span class="va">lung</span><span class="op">)</span></span>
+<span><span class="co"># now: a Cox fit; ask for Weibull by name</span></span>
+<span><span class="fu"><a href="../reference/survestimand.html">survestimand</a></span><span class="op">(</span><span class="fu">Surv</span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span>, <span class="va">lung</span>, method <span class="op">=</span> <span class="st">"weibull"</span><span class="op">)</span></span></code></pre></div>
+</li>
+<li><p>The package is renamed from survkit to survestimand. <code>survkit()</code> is now <code><a href="../reference/survestimand.html">survestimand()</a></code>, and every other <code>survkit_*</code> function is now <code>sest_*</code> (for example <code><a href="../reference/sest_contrast.html">sest_contrast()</a></code>, <code><a href="../reference/sest_rmst.html">sest_rmst()</a></code>), as are <code><a href="../reference/as_sest_manifest.html">as_sest_manifest()</a></code>, <code><a href="../reference/is_sest_refusal.html">is_sest_refusal()</a></code> and the refusal classes (<code>sest_refusal_&lt;reason&gt;</code>). The old names are gone, with no aliases.</p></li>
+<li><p><code>survkit_triangulate()</code> is removed. In simulations with a misspecified model it flagged at most 6.5 % of replicates (0 % at the default threshold), so it did not detect misfit.</p></li>
+<li><p>Every exported function checks its inputs and refuses malformed or degenerate ones with a typed condition: an argument of the wrong type or range, a response with infinite or negative times, data with no complete rows or no events, an unregistered method, a missing backend. An error raised inside a backend is signalled again as <code>sest_refusal_backend_error</code> and carries the backend’s message. <code><a href="../reference/sest_refusal.html">?sest_refusal</a></code> lists the reason codes.</p></li>
+<li><p><code><a href="../reference/sest_curve.html">sest_curve()</a></code> and <code><a href="../reference/sest_rmst.html">sest_rmst()</a></code> refuse competing-risk and recurrent-event fits, whose hazards do not integrate to a survival probability. <code><a href="../reference/sest_score.html">sest_score()</a></code> refuses frailty, interval-censored and recurrent-event fits.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-0-1-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-1-0"></a></h3>
 <ul><li>
+<code><a href="../reference/sest_score.html">sest_score()</a></code> on a Kaplan-Meier fit with groups scores each subject on its own group’s curve. It spread the stacked group curves over the rows in turn, so the C-index and Brier score were wrong (veteran by <code>trt</code> at day 100: C 0.497, own-arm 0.525).</li>
+<li>
+<code><a href="../reference/sest_score.html">sest_score()</a></code> drops rows with a missing response or covariate before it predicts, as it already did for the response. It stopped with a plain “differing number of rows” error on such data.</li>
+<li>
+<code><a href="../reference/sest_score.html">sest_score()</a></code> estimates the censoring distribution with events before censoring at a tied time and weights a death by the censoring survival just before it, so the Brier score and IPA equal those of riskRegression. They differed in the fourth decimal place on data with tied times.</li>
+<li>
+<code><a href="../reference/sest_curve.html">sest_curve()</a></code> numbers the curves of a parametric, spline or cure fit by the row of <code>newdata</code> they are for, and labels the curves of a Kaplan-Meier fit by a variable with a <code>group</code> column. Every curve was labelled <code>profile = 1</code>.</li>
+<li>A fit records the values of the backend arguments it was given (for example <code>k</code>, <code>theta</code>, <code>ties</code>), so a bootstrap refit in <code><a href="../reference/sest_contrast.html">sest_contrast()</a></code> reuses them. The refit evaluated their expressions again in the formula’s environment and could pick up another object of the same name.</li>
+<li>
+<code><a href="../reference/sest_contrast.html">sest_contrast()</a></code> refuses <code>data</code> whose complete rows differ from the fit’s in number or in events (<code>sest_refusal_different_data</code>). It standardised over whatever data it was given and refitted the bootstrap on it.</li>
+<li>
+<code><a href="../reference/sest_power.html">sest_power()</a></code> gains <code>cause</code>: for a multi-state response it counts the events of that cause, and <code><a href="../reference/survestimand.html">survestimand()</a></code> passes the <code>cause</code> of a <code>fine_gray</code> fit. The gate gave <code>"unknown"</code> for every competing-risks response, so <code>fine_gray</code> never warned or abstained. A multi-state response without <code>cause</code> warns that the gate did not run.</li>
+<li>
+<code><a href="../reference/sest_simulate.html">sest_simulate()</a></code> refuses a <code>reference</code> that is not a level of the arm and <code>times</code> that are not positive and finite. It returned truths for an arm that did not exist and ran with <code>times = -1</code>.</li>
+<li>Survival curves, restricted means, scores and contrasts are computed from the class of the backend object (flexsurv, <code>coxph</code> or <code>survfit</code>), not from the method’s <code>kind</code>, and a registered method on any other backend is refused with <code>sest_refusal_not_supported</code>. A <code>"parametric"</code> method on <code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg()</a></code>, as in the <code><a href="../reference/sest_register.html">sest_register()</a></code> example, ended in errors without a refusal class. <code><a href="../reference/sest_register.html">sest_register()</a></code> checks <code>kind</code>.</li>
+<li>
+<code><a href="../reference/sest_tidy.html">sest_tidy()</a></code> reports a ratio only for hazard, time and odds ratios. It exponentiated probit-scale spline coefficients and the coefficients of a fit that declared no ratio type (an intercept of 1261 read as a ratio).</li>
+<li>
+<code><a href="../reference/sest_tidy.html">sest_tidy()</a></code> reports no ratio for <code>method = "gamma"</code>. flexsurv puts its covariates on the rate, so exp(coefficient) is the inverse of a time ratio; it was labelled a time ratio (<code>lung</code>, sex: 0.65 for a time ratio of about 1.54).</li>
+<li>
+<code><a href="../reference/as_sest_manifest.html">as_sest_manifest()</a></code> draws the coefficients from their covariance with base R, and refuses a fit without a finite covariance matrix (<code>sest_refusal_no_covariance</code>). Without MASS it drew independent normals that ignored the covariance, and without a covariance it drew with unit variance, in both cases silently.</li>
+<li>
+<code><a href="../reference/sest_tidy.html">sest_tidy()</a></code> names a flexsurv baseline parameter by the scale of its estimate, for example <code>log(shape)</code> and <code>logit(theta)</code>. The log-scale estimates were reported under the plain names <code>shape</code> and <code>scale</code>.</li>
+<li>
+<code><a href="../reference/sest_rmst.html">sest_rmst()</a></code> refuses a <code>tau</code> past the last observed time (<code>sest_refusal_horizon_beyond_data</code>) and a Cox fit with a <code>(start, stop]</code> response. It extended the last value of the curve past follow-up.</li>
+<li>
+<code><a href="../reference/sest_ph_check.html">sest_ph_check()</a></code> refuses a fit with <code>ties = "exact"</code> with <code>sest_refusal_not_supported</code>; it stopped with a plain error. The power-gate refusal carries the class <code>sest_refusal_underpowered</code>, like every other refusal.</li>
+<li>
+<code><a href="../reference/sest_ic.html">sest_ic()</a></code> and <code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik()</a></code> count the degrees of freedom the backend reports, so a <code>cox_ridge</code> or <code>frailty</code> fit uses its effective degrees of freedom. They counted the coefficients.</li>
+<li>
+<code>sest_cr_contrast(method = "aalen_johansen")</code> refuses a formula with variables besides the arm, which it ignored. The contrast functions take the <code>reference</code> of a numeric arm as a number or a string; <code>"2"</code> ended in a plain contrasts error.</li>
+<li>
+<code>cluster</code> and <code>istate</code> are evaluated in <code>data</code> and passed to the backend, like <code>weights</code> and <code>id</code>. <code>cluster = inst</code> ended in “object not found”.</li>
+<li>
+<code><a href="../reference/sest_split.html">sest_split()</a></code> numbers <code>.id</code> by the row of <code>data</code>, not by the row among the complete rows, and refuses a time of 0, whose row it dropped. <code><a href="../reference/sest_from_hazard_draws.html">sest_from_hazard_draws()</a></code> checks <code>cuts</code>, <code>arm</code>, <code>data</code> and <code>formula</code> first; unsorted cuts ended in a base R error.</li>
+<li>The help of <code><a href="../reference/sest_curve.html">sest_curve()</a></code> and <code><a href="../reference/sest_rmst.html">sest_rmst()</a></code> says what the default profile is: the covariate means, which for a 1/2 arm is 1.5.</li>
+<li>
+<code><a href="../reference/sest_rmst.html">sest_rmst()</a></code> gains <code>conf_level</code> and returns the same columns for every kind of fit: <code>profile</code> (the row of <code>newdata</code>, or the group) and <code>group</code> (the group label of a Kaplan-Meier fit, otherwise <code>NA</code>). It returned <code>group</code> or <code>profile</code> depending on the fit and always a 95 % interval.</li>
+<li>
+<code><a href="../reference/sest_contrast.html">sest_contrast()</a></code> and <code><a href="../reference/sest_cr_contrast.html">sest_cr_contrast()</a></code> refuse an <code>n_boot</code> that is not a whole number.</li>
+<li>Refusals name a likely cause and a remedy: a horizon past follow-up, a failed bootstrap, fits on different rows, a model with nothing to estimate, and disagreeing simulation truths. A character <code>subset</code> is refused.</li>
+<li>The default <code>n_mc</code> of <code><a href="../reference/sest_simulate.html">sest_simulate()</a></code> is <code>1e5</code>. At <code>1e6</code> the two-arm help example peaked about 330 MB higher.</li>
+<li>
 <code>method = "cox_ridge"</code> codes factors as treatment-contrast dummies. Previously a factor was penalised as a single numeric column.</li>
 <li>
 <code>weights</code> and <code>id</code> are evaluated in <code>data</code> and passed to every method. Andersen-Gill no longer picks up an unrelated column called <code>id</code>.</li>
@@ -66,7 +118,16 @@
 <code><a href="../reference/sest_rmst.html">sest_rmst()</a></code> for parametric fits gains a <code>seed</code> argument and returns a standard error.</li>
 <li>
 <code>as_sest_manifest(seed = )</code> no longer changes the global random-number state.</li>
-<li>These cases now stop with a classed error instead of returning a wrong result or an error from the underlying package: <code><a href="../reference/sest_rmst.html">sest_rmst()</a></code> and <code><a href="../reference/sest_score.html">sest_score()</a></code> on competing-risk fits, <code><a href="../reference/sest_ph_check.html">sest_ph_check()</a></code> on fits with a clustered (robust) variance, <code><a href="../reference/sest_rmst.html">sest_rmst()</a></code> and <code><a href="../reference/sest_curve.html">sest_curve()</a></code> on frailty and interval-censored fits, and <code>weights</code>, <code>id</code> or <code>subset</code> passed to <code><a href="../reference/sest_cr_contrast.html">sest_cr_contrast()</a></code>.</li>
+<li>These cases now stop with a classed error instead of returning a wrong result or the backend’s own error: <code><a href="../reference/sest_rmst.html">sest_rmst()</a></code> and <code><a href="../reference/sest_score.html">sest_score()</a></code> on competing-risk fits, <code><a href="../reference/sest_ph_check.html">sest_ph_check()</a></code> on fits with a clustered (robust) variance, <code><a href="../reference/sest_rmst.html">sest_rmst()</a></code> and <code><a href="../reference/sest_curve.html">sest_curve()</a></code> on frailty and interval-censored fits, and <code>weights</code>, <code>id</code> or <code>subset</code> passed to <code><a href="../reference/sest_cr_contrast.html">sest_cr_contrast()</a></code>.</li>
+<li>Interval-censored fits record the backend’s log-likelihood, so <code><a href="../reference/sest_ic.html">sest_ic()</a></code> gives them an AIC. It was missing.</li>
+<li>
+<code><a href="../reference/sest_score.html">sest_score()</a></code> stops with an error when the concordance cannot be computed. It returned <code>NA</code>.</li>
+<li>
+<code><a href="../reference/sest_simulate.html">sest_simulate()</a></code> refuses an effect named for a transition the model does not have, which it ignored, and a non-positive <code>n_mc</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="other-changes-0-1-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-0-1-0"></a></h3>
+<ul><li>DESCRIPTION drops <code>Remotes:</code>. orchestraManifest, a suggested package, installs from <a href="https://max578.r-universe.dev" class="external-link uri">https://max578.r-universe.dev</a>, which DESCRIPTION lists under <code>Additional_repositories</code>.</li>
 </ul></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -2,7 +2,7 @@
 
 Turn one row per subject with a time and status for each event type into
 one row per subject and event type, for the marginal Cox model of Wei,
-Lin and Weissfeld (1989) or Lin's model:
+Lin and Weissfeld (1989),
 `coxph(Surv(time, status) ~ x + strata(etype) + cluster(id))`, whose
 robust variance accounts for the events of one subject being correlated.
 

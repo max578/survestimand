@@ -10,12 +10,12 @@
 Source:
 [`inst/CITATION`](https://github.com/max578/survestimand/blob/main/inst/CITATION)
 
-Moldovan, M. (2026). survestimand: Survival Models, Standardised
-Contrasts and Pseudo-Observations. R package version 0.1.0.
+Moldovan, M. (2026). survestimand: Survival Estimands from Many Models
+Through One Interface. R package version 0.1.0.
 https://github.com/max578/survestimand
 
     @Manual{,
-      title = {{survestimand}: Survival Models, Standardised Contrasts and Pseudo-Observations},
+      title = {{survestimand}: Survival Estimands from Many Models Through One Interface},
       author = {Max Moldovan},
       year = {2026},
       note = {R package version 0.1.0},

@@ -31,8 +31,11 @@ sest_curve(
 
 - newdata:
 
-  A data frame of covariate profiles. The default is the backend's
-  reference profile.
+  A data frame of covariate profiles. The default is the profile at the
+  means of the covariates: a numeric 1/2 arm is set to 1.5, and a factor
+  enters through the means of its indicator columns (flexsurv gives one
+  curve per combination when every covariate is a factor). Give
+  `newdata` for a profile that exists.
 
 - times:
 
@@ -47,8 +50,10 @@ sest_curve(
 
 ## Value
 
-A data frame with `time`, `value` (named for `type` when returned by the
-backend) and a `profile` index.
+A data frame with `time` (or `quantile`), `value` and `profile`, the row
+of `newdata` the curve is for. For a fit with groups (a Kaplan-Meier fit
+by a variable, or a stratified Cox fit) a `group` column gives each
+curve's group, and a Kaplan-Meier `profile` numbers the groups.
 
 ## See also
 

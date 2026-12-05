@@ -1,15 +1,18 @@
 # Assess a fit's small-sample power (events per variable)
 
-Assess whether a survival model is identifiable from the available
-events. Returns the event count, the predictor count, the
-events-per-variable ratio and a verdict.
+Count the events per estimated parameter of a survival model and compare
+the count with a floor. The floor of 10 is a heuristic from simulations
+of the Cox model (Peduzzi et al. 1995), not a guarantee: below it the
+coefficients were biased and their standard errors inaccurate in those
+simulations.
 [`survestimand()`](https://max578.github.io/survestimand/reference/survestimand.md)
-attaches this to every fit and warns when a model is under-powered.
+attaches the result to every fit and warns when a model falls below the
+floor.
 
 ## Usage
 
 ``` r
-sest_power(formula, data, min_epv = 10)
+sest_power(formula, data, min_epv = 10, cause = NULL)
 ```
 
 ## Arguments
@@ -28,6 +31,13 @@ sest_power(formula, data, min_epv = 10)
 
   Numeric events-per-variable floor (default `10`).
 
+- cause:
+
+  For a multi-state response, the level of the event whose events are
+  counted.
+  [`survestimand()`](https://max578.github.io/survestimand/reference/survestimand.md)
+  passes the `cause` of a `fine_gray` fit.
+
 ## Value
 
 A list: `n`, `n_events`, `n_predictors`, `events_per_variable`,
@@ -38,26 +48,27 @@ A list: `n`, `n_events`, `n_predictors`, `events_per_variable`,
 
 The event count comes from the last column of the
 [`survival::Surv()`](https://rdrr.io/pkg/survival/man/Surv.html)
-response. When that column is a multi-state factor (competing risks) the
-event count cannot be read as a single 0/1 flag, so the verdict is
-`"unknown"` rather than a guess. For a counting-process response
-(recurrent events) the count is the number of event rows, not the number
-of distinct subjects.
+response. For a multi-state response (competing risks) it is the number
+of events of `cause`; without `cause` the count is not defined and the
+verdict is `"unknown"`. For a counting-process response (recurrent
+events) the count is the number of event rows, not the number of
+distinct subjects.
 
 The predictor count is the number of parameters the right-hand side asks
 the model to estimate: the columns of the fixed-effect model matrix, so
 a factor with k levels counts k - 1 and an interaction counts its
-columns, plus one variance for each random-effect term such as
-`(1 | g)`. `strata()` and `cluster()` terms estimate no coefficient and
-are not counted. A penalised spline counts its basis columns, not its
+columns, plus one variance for each random-effect term (`(1 | g)` counts
+one). `strata()` and `cluster()` terms estimate no coefficient and are
+not counted. A penalised spline counts its basis columns, not its
 effective degrees of freedom.
 
 ## References
 
-Peduzzi P, Concato J, Kemper E, Holford TR, Feinstein AR. A simulation
-study of the number of events per variable in logistic regression
-analysis. *Journal of Clinical Epidemiology* 1996; 49(12): 1373-1379.
-[doi:10.1016/S0895-4356(96)00236-3](https://doi.org/10.1016/S0895-4356%2896%2900236-3)
+Peduzzi P, Concato J, Feinstein AR, Holford TR. Importance of events per
+independent variable in proportional hazards regression analysis II.
+Accuracy and precision of regression estimates. *Journal of Clinical
+Epidemiology* 1995; 48(12): 1503-1510.
+[doi:10.1016/0895-4356(95)00048-8](https://doi.org/10.1016/0895-4356%2895%2900048-8)
 
 ## See also
 
@@ -77,6 +88,7 @@ Other model-fitting:
 ## Examples
 
 ``` r
+set.seed(1)
 df <- data.frame(time = rexp(40), status = rbinom(40, 1, 0.3),
                  x1 = rnorm(40), x2 = rnorm(40))
 sest_power(survival::Surv(time, status) ~ x1 + x2, df)$verdict

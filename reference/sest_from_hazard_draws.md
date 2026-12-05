@@ -38,9 +38,9 @@ sest_from_hazard_draws(
 
 - formula:
 
-  A one-sided formula, e.g. `~ arm + age`, for the covariate design. Its
-  model-matrix columns (without the intercept) must be columns of
-  `draws`.
+  A formula, e.g. `~ arm + age`, for the covariate design; the left-hand
+  side of a two-sided formula is ignored. Its model-matrix columns
+  (without the intercept) must be columns of `draws`.
 
 - data:
 

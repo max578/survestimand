@@ -4,7 +4,7 @@ Fit a registered method on the supplied data and check that its
 normalised result honours the registry contract
 ([`sest_contract()`](https://max578.github.io/survestimand/reference/sest_contract.md)):
 every required field is present and of the right type. When the method's
-backend is not installed the check is skipped rather than failed.
+backend is not installed the check is skipped and `ok` is `NA`.
 
 ## Usage
 

@@ -24,9 +24,9 @@ pak::pak("max578/survestimand")
 ```
 
 survestimand needs only survival and S7. flexsurv, flexsurvcure, coxme
-and icenReg are optional, but the default method, `weibull`, and every
-other parametric, spline and cure method need flexsurv. A method that
-needs a missing package stops with an error naming the package to
+and icenReg are optional: the parametric, spline and cure methods need
+flexsurv, and the default method, `cox`, needs only survival. A method
+that needs a missing package stops with an error naming the package to
 install.
 
 ## Example
@@ -133,6 +133,13 @@ mixture cure; shared frailty; Fine-Gray and cause-specific hazards for
 competing risks; Andersen-Gill for recurrent events; and
 interval-censored regression.
 
+## Stability
+
+survestimand is experimental and its interface may change before version
+1.0.0. Every change that breaks existing code is listed in
+[NEWS.md](https://max578.github.io/survestimand/NEWS.md) under a
+“Breaking changes” heading for the version that makes it.
+
 ## Related packages
 
 - [survival](https://CRAN.R-project.org/package=survival) provides
@@ -153,9 +160,8 @@ competing-risks contrasts, pseudo-observation regression and simulation.
 
 `citation("survestimand")` gives:
 
-> Moldovan, M. (2026). survestimand: Survival Models, Standardised
-> Contrasts and Pseudo-Observations. R package version 0.1.0.
-> <https://github.com/max578/survestimand>
+> Moldovan M (2026). survestimand: Survival Estimands from Many Models
+> Through One Interface. <https://github.com/max578/survestimand>.
 
 ## References
 

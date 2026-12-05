@@ -31,8 +31,9 @@ sest_split(formula, data, cuts)
 ## Value
 
 A data frame with the covariate columns of the right-hand side and `.id`
-(row of `data`), `interval` (a factor labelled `"(a,b]"`), `start`,
-`stop`, `exposure`, `log_exposure` and `event`.
+(the row number in `data`; rows with a missing value are dropped),
+`interval` (a factor labelled `"(a,b]"`), `start`, `stop`, `exposure`,
+`log_exposure` and `event`.
 
 ## Details
 

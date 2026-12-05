@@ -34,8 +34,10 @@ detect later changes.
   condition) emits an abstained manifest with an empty `params` and the
   refusal's reason.
 
-- A legacy
+- A
   [sest_manifest](https://max578.github.io/survestimand/reference/sest_manifest.md)
+  (from
+  [`as_sest_manifest()`](https://max578.github.io/survestimand/reference/as_sest_manifest.md))
   emits `"parameters"` with its draws.
 
 `metadata$grounding` is

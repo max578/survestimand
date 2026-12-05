@@ -77,7 +77,10 @@ curve and are refused.</p>
 
 <dt id="arg-newdata">newdata<a class="anchor" aria-label="anchor" href="#arg-newdata"></a></dt>
 <dd><p>A data frame of covariate profiles. The default is the
-backend's reference profile.</p></dd>
+profile at the means of the covariates: a numeric 1/2 arm is set to 1.5,
+and a factor enters through the means of its indicator columns (flexsurv
+gives one curve per combination when every covariate is a factor). Give
+<code>newdata</code> for a profile that exists.</p></dd>
 
 
 <dt id="arg-times">times<a class="anchor" aria-label="anchor" href="#arg-times"></a></dt>
@@ -93,8 +96,11 @@ parametric, spline or cure fit.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A data frame with <code>time</code>, <code>value</code> (named for <code>type</code> when returned by
-the backend) and a <code>profile</code> index.</p>
+    <p>A data frame with <code>time</code> (or <code>quantile</code>), <code>value</code> and <code>profile</code>,
+the row of <code>newdata</code> the curve is for. For a fit with groups (a
+Kaplan-Meier fit by a variable, or a stratified Cox fit) a <code>group</code> column
+gives each curve's group, and a Kaplan-Meier <code>profile</code> numbers the
+groups.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

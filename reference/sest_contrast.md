@@ -34,7 +34,8 @@ sest_contrast(
 - data:
 
   The data frame the fit was made on: the sample to standardise over,
-  and the source of the Kaplan-Meier curves.
+  and the source of the Kaplan-Meier curves. Data whose complete rows
+  differ from the fit's in number or in events are refused.
 
 - arm:
 
@@ -107,25 +108,24 @@ splits by another variable, a `strata()` term included, is refused.
 
 **Intervals.** `"delta"` (Kaplan-Meier only) treats the arms as
 independent samples and adds the variances. It treats weights as counts,
-so with non-integer weights it is refused and the default is
-`"bootstrap"`, the boundary at which
+so it is refused with non-integer weights, where
 [`survival::survfit()`](https://rdrr.io/pkg/survival/man/survfit.html)
-moves to a robust variance. `"bootstrap"` resamples rows (with their
-weights) within arm, or, for a fit made with `id`, whole subjects:
-within arm when the arm is constant within each subject, across arms
-otherwise. It refits the model with the same call, and recomputes every
-quantity: the standard error is the bootstrap standard deviation and the
-interval is the percentile interval. It is seeded by `seed`, and the
-caller's random-number state is restored afterwards. A replicate whose
-refit fails is counted and reported; more than 10 percent failures is a
-refusal.
+also moves to a robust variance; the default is then `"bootstrap"`.
+`"bootstrap"` resamples rows (with their weights) within arm, or, for a
+fit made with `id`, whole subjects: within arm when the arm is constant
+within each subject, across arms otherwise. It refits the model with the
+same call, and recomputes every quantity: the standard error is the
+bootstrap standard deviation and the interval is the percentile
+interval. It is seeded by `seed`, and the caller's random-number state
+is restored afterwards. A replicate whose refit fails is counted and
+reported; more than 10 percent failures is a refusal.
 
 Stratified Cox fits are refused, and so are fits made with `subset` (fit
 on the subset rows as `data` instead). A `(start, stop]` response is
 refused: with a time-varying arm the contrast is not an effect of
-assignment, and sustained-treatment strategies need g-methods (for
-example the packages TrialEmulation or lmtp). Horizons beyond the last
-observed time in any arm are refused.
+assignment, and sustained-treatment strategies need methods for
+time-varying treatment, which 'TrialEmulation' and 'lmtp' provide.
+Horizons beyond the last observed time in any arm are refused.
 
 ## References
 

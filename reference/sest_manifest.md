@@ -1,11 +1,10 @@
 # Represent an ensemble-manifest emission
 
-A self-contained, manifest-compatible emission for orchestra
-composition: a draw ensemble of parameters and predicted survival, with
-provenance. Produced by
-[`as_sest_manifest()`](https://max578.github.io/survestimand/reference/as_sest_manifest.md);
-convertible to a `pesto_ensemble_manifest` when that contract is
-available (see the manifest emitter).
+A draw ensemble of parameters and predicted survival, with provenance,
+produced by
+[`as_sest_manifest()`](https://max578.github.io/survestimand/reference/as_sest_manifest.md).
+With 'orchestraManifest' installed it converts to an
+[`orchestraManifest::orchestra_manifest`](https://rdrr.io/pkg/orchestraManifest/man/orchestra_manifest.html).
 
 ## Usage
 

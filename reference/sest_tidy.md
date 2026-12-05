@@ -2,12 +2,14 @@
 
 Return the coefficient table with standard errors, the exponentiated
 effect and Wald confidence intervals. Covariate rows and baseline
-distribution parameters are separated by a `component` column, and the
-`ratio_type` column records whether a covariate effect reads as a hazard
-ratio (proportional hazards) or a time ratio (accelerated failure time).
-Auxiliary parameters (a log-scale, a shape) are never exponentiated into
-the ratio column, so a parametric fit no longer reports a meaningless
-"ratio" for its scale.
+distribution parameters are separated by a `component` column (a
+baseline parameter that flexsurv estimates on the log or logit scale is
+named so, for example `log(shape)`), and the `ratio_type` column records
+whether a covariate effect reads as a hazard ratio (proportional
+hazards), a time ratio (accelerated failure time) or an odds ratio.
+Baseline parameters get no ratio, and neither do the covariates of the
+flexsurv `gamma` family, which act on its rate (exp(coefficient) is the
+inverse of a time ratio).
 
 ## Usage
 
@@ -31,7 +33,9 @@ sest_tidy(fit, conf_level = 0.95)
 A data frame with columns `term`, `component` (`"covariate"` /
 `"auxiliary"`), `estimate`, `std_error`, `ratio_type`, `ratio`,
 `conf_low` and `conf_high`. For auxiliary parameters `ratio_type`,
-`ratio` and the interval are `NA`.
+`ratio` and the interval are `NA`, and so are `ratio` and the interval
+when the ratio type is not `"HR"`, `"TR"` or `"OR"` (a probit spline, or
+a fit that declares none).
 
 ## See also
 

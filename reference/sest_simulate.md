@@ -26,7 +26,7 @@ sest_simulate(
   tau,
   reference = NULL,
   seed = 1L,
-  n_mc = 1e+06
+  n_mc = 1e+05
 )
 ```
 
@@ -96,7 +96,9 @@ sest_simulate(
 
 - n_mc:
 
-  Monte Carlo draws per arm for the second route.
+  Monte Carlo draws per arm for the second route. Peak memory grows in
+  proportion: about 36 MB per 100,000 draws in the two-arm example
+  below.
 
 ## Value
 
@@ -143,6 +145,7 @@ disagreement beyond five Monte Carlo standard errors is a refusal.
 ## Examples
 
 ``` r
+set.seed(1)
 d <- data.frame(arm = factor(rep(c("ctl", "trt"), 100)),
                 age = stats::rnorm(200, 60, 10))
 sim <- sest_simulate(d, "arm", cuts = 2,
@@ -153,29 +156,29 @@ sim <- sest_simulate(d, "arm", cuts = 2,
   censor_time = 8, times = 5, tau = 5, seed = 1L, n_mc = 1e5)
 sim$truth
 #>         estimand time arm reference       exact         mc        mc_se
-#> 1    os_survival    5 ctl      <NA>  0.68746220  0.6875100 0.0014657495
-#> 2        os_rmst    5 ctl      <NA>  4.24213865  4.2430323 0.0042648517
-#> 3        rec_cif    5 ctl      <NA>  0.34864236  0.3495700 0.0015078895
-#> 4  rec_time_lost    5 ctl      <NA>  1.17838187  1.1851174 0.0056532620
-#> 5    os_survival    5 trt      <NA>  0.74148980  0.7412200 0.0013849723
-#> 6        os_rmst    5 trt      <NA>  4.38041914  4.3811344 0.0039603859
-#> 7        rec_cif    5 trt      <NA>  0.25018254  0.2517000 0.0013724030
-#> 8  rec_time_lost    5 trt      <NA>  0.83228046  0.8383299 0.0050246952
-#> 9    os_survival    5 trt       ctl  0.05402760  0.0537100 0.0007730837
-#> 10       os_rmst    5 trt       ctl  0.13828049  0.1381021 0.0013960813
-#> 11       rec_cif    5 trt       ctl -0.09845982 -0.0978700 0.0009396401
-#> 12 rec_time_lost    5 trt       ctl -0.34610141 -0.3467876 0.0022812994
+#> 1    os_survival    5 ctl      <NA>  0.68822356  0.6880900 0.0014650061
+#> 2        os_rmst    5 ctl      <NA>  4.24420982  4.2444992 0.0042613017
+#> 3        rec_cif    5 ctl      <NA>  0.34877005  0.3499000 0.0015082184
+#> 4  rec_time_lost    5 ctl      <NA>  1.17866892  1.1856969 0.0056533609
+#> 5    os_survival    5 trt      <NA>  0.74234458  0.7420600 0.0013835059
+#> 6        os_rmst    5 trt      <NA>  4.38267339  4.3827940 0.0039561958
+#> 7        rec_cif    5 trt      <NA>  0.25027739  0.2518100 0.0013726019
+#> 8  rec_time_lost    5 trt      <NA>  0.83248924  0.8384671 0.0050243747
+#> 9    os_survival    5 trt       ctl  0.05412103  0.0539700 0.0007716076
+#> 10       os_rmst    5 trt       ctl  0.13846357  0.1382948 0.0013948920
+#> 11       rec_cif    5 trt       ctl -0.09849265 -0.0980900 0.0009405809
+#> 12 rec_time_lost    5 trt       ctl -0.34617969 -0.3472298 0.0022823774
 #>              z
-#> 1   0.03261291
-#> 2   0.20953692
-#> 3   0.61519043
-#> 4   1.19144743
-#> 5  -0.19480718
-#> 6   0.18059133
-#> 7   1.10569792
-#> 8   1.20393659
-#> 9  -0.41082865
-#> 10 -0.12780954
-#> 11  0.62771259
-#> 12 -0.30077161
+#> 1  -0.09116347
+#> 2   0.06790484
+#> 3   0.74919591
+#> 4   1.24314597
+#> 5  -0.20569697
+#> 6   0.03049309
+#> 7   1.11656955
+#> 8   1.18976877
+#> 9  -0.19573154
+#> 10 -0.12096015
+#> 11  0.42809131
+#> 12 -0.46009425
 ```
