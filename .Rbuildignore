@@ -11,4 +11,5 @@
 ^\.cursor$
 ^LICENSE\.md$
 ^cran-comments\.md$
+^critical_review_.*\.md$
 ^tools$
