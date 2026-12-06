@@ -27,9 +27,13 @@
 #' assigning everyone that arm), and each non-reference arm minus the
 #' reference: `os_survival` (overall survival at each of `times`), `os_rmst`
 #' (restricted mean survival to `tau`), `rec_cif` (probability of recurrence
-#' by each of `times`, death without recurrence competing) and
+#' by each of `times`, death without recurrence competing),
 #' `rec_time_lost` (time lost to recurrence by `tau`, the area under
-#' `rec_cif`).
+#' `rec_cif`), `efs_survival` (probability of being alive without recurrence
+#' at each of `times`) and `efs_rmst` (restricted mean time alive without
+#' recurrence to `tau`). The probability of being alive after a recurrence is
+#' `os_survival - efs_survival`, and the mean time alive after a recurrence
+#' is `os_rmst - efs_rmst`.
 #'
 #' **Two routes.** The exact route evolves the state probabilities through
 #' each constant-rate piece in closed form and integrates them in closed form.
@@ -255,7 +259,7 @@ sest_simulate <- function(data, arm, cuts = numeric(0), rates,
 `%|NA|%` <- function(a, b) ifelse(is.na(a), b, a)
 
 .sest_idm_times <- function(times, tau) {
-  c(times, tau, times, tau)
+  c(times, tau, times, tau, times, tau)
 }
 
 # Closed-form state probabilities and areas through constant-rate pieces.
@@ -263,11 +267,11 @@ sest_simulate <- function(data, arm, cuts = numeric(0), rates,
 .sest_idm_exact <- function(r, edges, times, tau) {
   ex <- function(x, u) ifelse(x > 1e-12, -expm1(-x * u) / x, u)
   piece_eval <- function(t_end) {
-    # Returns per-row p0, p1, F_rec at t_end and the areas of (p0 + p1) and
-    # F_rec over [0, t_end].
+    # Returns per-row p0, p1, F_rec at t_end and the areas of (p0 + p1), F_rec
+    # and p0 over [0, t_end].
     n <- nrow(r[[1L]])
     p0 <- rep(1, n)
-    p1 <- f <- area_os <- area_f <- numeric(n)
+    p1 <- f <- area_os <- area_f <- area_efs <- numeric(n)
     for (k in seq_len(length(edges) - 1L)) {
       if (edges[k] >= t_end) break
       u <- min(t_end, edges[k + 1L]) - edges[k]
@@ -286,19 +290,23 @@ sest_simulate <- function(data, arm, cuts = numeric(0), rates,
       frac <- ifelse(kk > 0, a / ifelse(kk > 0, kk, 1), 0)
       area_os <- area_os + p0 * ex(kk, u) + p0 * int_p01 + p1 * ex(cc, u)
       area_f <- area_f + f * u + p0 * frac * (u - ex(kk, u))
+      area_efs <- area_efs + p0 * ex(kk, u)
       f <- f + p0 * frac * (1 - e_k)
       p1 <- p0 * p01 + p1 * e_c
       p0 <- p0 * e_k
     }
-    list(os = mean(p0 + p1), f = mean(f), area_os = mean(area_os),
-         area_f = mean(area_f))
+    list(os = mean(p0 + p1), f = mean(f), efs = mean(p0),
+         area_os = mean(area_os), area_f = mean(area_f),
+         area_efs = mean(area_efs))
   }
   s <- lapply(times, piece_eval)
   m <- piece_eval(tau)
   c(stats::setNames(vapply(s, `[[`, numeric(1), "os"), rep("os_survival", length(times))),
     os_rmst = m$area_os,
     stats::setNames(vapply(s, `[[`, numeric(1), "f"), rep("rec_cif", length(times))),
-    rec_time_lost = m$area_f)
+    rec_time_lost = m$area_f,
+    stats::setNames(vapply(s, `[[`, numeric(1), "efs"), rep("efs_survival", length(times))),
+    efs_rmst = m$area_efs)
 }
 
 # Draw a time from start `s` under piecewise-constant rates `rr` (rows x
@@ -345,11 +353,14 @@ sest_simulate <- function(data, arm, cuts = numeric(0), rates,
   rec_first <- h$t_rec < h$t_death0
   d_time <- ifelse(rec_first, h$t_death1, h$t_death0)
   r_time <- ifelse(rec_first, h$t_rec, Inf)
+  e_time <- pmin(h$t_rec, h$t_death0)
   cbind(
     vapply(times, function(t) as.numeric(d_time > t), numeric(length(d_time))),
     pmin(d_time, tau),
     vapply(times, function(t) as.numeric(r_time <= t), numeric(length(d_time))),
-    pmax(tau - r_time, 0))
+    pmax(tau - r_time, 0),
+    vapply(times, function(t) as.numeric(e_time > t), numeric(length(d_time))),
+    pmin(e_time, tau))
 }
 
 # Histories for the rows of `data` under their own arms.

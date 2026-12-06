@@ -22,8 +22,9 @@ test_that("exact and Monte Carlo truths agree with fading and a modifier", {
   expect_s3_class(sim, "sest_simulation")
   expect_lt(max(abs(sim$truth$z)), 4)
   expect_setequal(unique(sim$truth$estimand),
-                  c("os_survival", "os_rmst", "rec_cif", "rec_time_lost"))
-  expect_identical(nrow(sim$truth), 3L * 6L + 2L * 6L)
+                  c("os_survival", "os_rmst", "rec_cif", "rec_time_lost",
+                    "efs_survival", "efs_rmst"))
+  expect_identical(nrow(sim$truth), 3L * 9L + 2L * 9L)
   expect_true(all(c("efs_time", "efs_event", "os_time", "os_status") %in%
                     names(sim$data)))
   expect_true(all(sim$data$os_time <= 8 & sim$data$efs_time <= sim$data$os_time))
@@ -48,6 +49,11 @@ test_that("special cases match closed forms", {
                tolerance = 1e-12)
   expect_equal(tr$exact[tr$estimand == "rec_time_lost"],
                a1 / h * (4 - (1 - exp(-h * 4)) / h), tolerance = 1e-12)
+  # Event-free survival is exponential with rate recurrence + death.
+  expect_equal(tr$exact[tr$estimand == "efs_survival"], exp(-h * 3),
+               tolerance = 1e-12)
+  expect_equal(tr$exact[tr$estimand == "efs_rmst"], (1 - exp(-h * 4)) / h,
+               tolerance = 1e-12)
 })
 
 test_that("the equal-rate branch matches a numerical convolution", {

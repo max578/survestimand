@@ -65,6 +65,7 @@ Epidemiology} 1995; 48(12): 1503-1510.
 
 Other model-fitting:
 \code{\link[=is_sest_refusal]{is_sest_refusal()}},
+\code{\link[=sest_calibration]{sest_calibration()}},
 \code{\link[=sest_cuminc]{sest_cuminc()}},
 \code{\link[=sest_ic]{sest_ic()}},
 \code{\link[=sest_refusal]{sest_refusal()}},

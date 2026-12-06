@@ -114,28 +114,13 @@ sest_pseudo <- function(formula, data, arm,
   d <- data
   d[[arm]] <- factor(as.character(d[[arm]]), levels = as.character(lv))
   rhs <- stats::delete.response(stats::terms(formula))
-  x <- stats::model.matrix(rhs, d)
-  fit <- .sest_ols_hc0(x, ps)
-  # Standardised arm means: average design row with the arm set to a.
-  xbar <- vapply(lv, function(l) {
-    da <- d
-    da[[arm]] <- factor(rep(as.character(l), nrow(da)), levels = as.character(lv))
-    colMeans(stats::model.matrix(rhs, da))
-  }, numeric(ncol(x)))
-  z <- stats::qnorm(1 - (1 - conf_level) / 2)
-  est_a <- drop(crossprod(xbar, fit$coef))
-  se_a <- sqrt(diag(crossprod(xbar, fit$vcov %*% xbar)))
-  arms <- data.frame(estimand = type, time = time, arm = as.character(lv),
-                     estimate = est_a, se = se_a, conf_low = est_a - z * se_a,
-                     conf_high = est_a + z * se_a, stringsAsFactors = FALSE)
-  dx <- xbar[, -1L, drop = FALSE] - xbar[, 1L]
-  est_c <- drop(crossprod(dx, fit$coef))
-  se_c <- sqrt(diag(crossprod(dx, fit$vcov %*% dx)))
-  con <- data.frame(estimand = type, time = time, arm = as.character(lv[-1L]),
-                    reference = as.character(lv[1L]), estimate = unname(est_c),
-                    se = unname(se_c), conf_low = unname(est_c - z * se_c),
-                    conf_high = unname(est_c + z * se_c),
-                    stringsAsFactors = FALSE)
+  std <- .sest_pseudo_standardise(rhs, d, arm, lv, ps, conf_level)
+  arms <- cbind(estimand = type, time = time, std$arms,
+                stringsAsFactors = FALSE)
+  con <- cbind(estimand = type, time = time, std$contrasts,
+               stringsAsFactors = FALSE)
+  x <- std$x
+  fit <- std$fit
   rownames(arms) <- NULL
   structure(
     list(arms = arms, contrasts = con, interval = "sandwich",
@@ -148,6 +133,36 @@ sest_pseudo <- function(formula, data, arm,
                                    stringsAsFactors = FALSE),
          pseudo = ps),
     class = "sest_contrast")
+}
+
+# Regress pseudo-observations `y` on the design of `rhs` and standardise over
+# the rows of `d`: each arm's mean is the average design row with the arm set
+# to that level, times the coefficients; contrasts are differences from the
+# first level of `lv`, with the HC0 sandwich error.
+.sest_pseudo_standardise <- function(rhs, d, arm, lv, y, conf_level) {
+  x <- stats::model.matrix(rhs, d)
+  fit <- .sest_ols_hc0(x, y)
+  xbar <- vapply(lv, function(l) {
+    da <- d
+    da[[arm]] <- factor(rep(as.character(l), nrow(da)), levels = as.character(lv))
+    colMeans(stats::model.matrix(rhs, da))
+  }, numeric(ncol(x)))
+  z <- stats::qnorm(1 - (1 - conf_level) / 2)
+  est_a <- drop(crossprod(xbar, fit$coef))
+  se_a <- sqrt(diag(crossprod(xbar, fit$vcov %*% xbar)))
+  arms <- data.frame(arm = as.character(lv), estimate = unname(est_a),
+                     se = unname(se_a), conf_low = unname(est_a - z * se_a),
+                     conf_high = unname(est_a + z * se_a),
+                     stringsAsFactors = FALSE)
+  dx <- xbar[, -1L, drop = FALSE] - xbar[, 1L]
+  est_c <- drop(crossprod(dx, fit$coef))
+  se_c <- sqrt(diag(crossprod(dx, fit$vcov %*% dx)))
+  con <- data.frame(arm = as.character(lv[-1L]),
+                    reference = as.character(lv[1L]), estimate = unname(est_c),
+                    se = unname(se_c), conf_low = unname(est_c - z * se_c),
+                    conf_high = unname(est_c + z * se_c),
+                    stringsAsFactors = FALSE)
+  list(arms = arms, contrasts = con, x = x, fit = fit)
 }
 
 # Least squares with the HC0 sandwich covariance.
