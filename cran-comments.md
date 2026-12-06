@@ -7,6 +7,8 @@
   `R CMD check --as-cran --ignore-vignettes` on the same tarball.
 * r-universe (https://max578.r-universe.dev): Linux R-devel (4.7.0) and
   R-release, macOS release and oldrel, Windows devel, release and oldrel.
+* win-builder: Windows Server 2022 x64, R-devel (2026-11-17 r90926 ucrt),
+  on the submitted tarball: 1 note (the incoming-feasibility note below).
 
 ## R CMD check results
 
@@ -15,6 +17,7 @@
 | NOTE | Category | Justification |
 | --- | --- | --- |
 | checking CRAN incoming feasibility ... NOTE: New submission | intrinsic | First submission of survestimand. |
+| checking CRAN incoming feasibility ... NOTE: Possibly misspelled words in DESCRIPTION: Estimands, Grambsch, Kaplan, RMST, Therneau | false positive | "Estimands" is the statistical term in the title; Grambsch, Kaplan and Therneau are author surnames; RMST is spelled out where it first appears. |
 | checking CRAN incoming feasibility ... NOTE: Suggests or Enhances not in mainstream repositories: orchestraManifest | intrinsic | orchestraManifest is optional. It is listed in Additional_repositories (https://max578.r-universe.dev), every use is behind `requireNamespace()`, and the check passes without it. |
 
 The check without the suggested packages gave the same result plus one note
