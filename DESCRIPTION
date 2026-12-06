@@ -39,7 +39,8 @@ Imports:
     S7,
     splines,
     stats,
-    survival
+    survival,
+    utils
 Suggests:
     flexsurv,
     coxme,
